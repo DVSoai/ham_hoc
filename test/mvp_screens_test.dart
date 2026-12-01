@@ -6,11 +6,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right, Unit, unit;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/common/widgets/content_loading.dart';
 import 'package:ham_hoc/core/error/failures.dart';
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
+import 'package:ham_hoc/features/hangul/presentation/bloc/hangul_cubit.dart';
+import 'package:ham_hoc/features/lesson_player/presentation/bloc/lesson_player_cubit.dart';
+import 'package:ham_hoc/features/wordbook/presentation/bloc/wordbook_cubit.dart';
 import 'package:ham_hoc/features/wordbook/domain/entities/wordbook_entry.dart';
 import 'package:ham_hoc/features/wordbook/domain/repositories/wordbook_repository.dart';
 import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart';
@@ -120,6 +124,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final check = find.widgetWithText(FilledButton, 'Kiểm tra');
+    final cubit = tester.element(check).read<LessonPlayerCubit>();
     final apple = find.text('Quả táo');
     expect(apple, findsOneWidget);
     expect(tester.widget<FilledButton>(check).onPressed, isNull);
@@ -134,6 +139,13 @@ void main() {
     await tester.tap(check);
     await tester.pumpAndSettle();
     expect(find.text('Hoàn thành bài học!'), findsOneWidget);
+    expect(cubit.isClosed, isTrue);
+
+    router.replace(LessonPlayerRoute());
+    await tester.pumpAndSettle();
+    final reopenedCubit = tester.element(check).read<LessonPlayerCubit>();
+    expect(reopenedCubit, isNot(same(cubit)));
+    expect(tester.widget<FilledButton>(check).onPressed, isNull);
   });
 
   testWidgets('the flashcard only shows the meaning after flipping', (
@@ -199,6 +211,9 @@ void main() {
     final home = stackFor('Lộ trình học');
     await openTab('Bảng chữ');
     final alphabet = stackFor('Bảng Hangul (Tiếng Hàn)');
+    final hangulCubit = tester
+        .element(find.text('Bảng Hangul (Tiếng Hàn)'))
+        .read<HangulCubit>();
     await tester.tap(find.text('Nguyên âm (10)'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Bảng Pinyin'));
@@ -211,6 +226,9 @@ void main() {
 
     await openTab('Sổ từ');
     final wordbook = stackFor('Sổ từ của tôi');
+    final wordbookCubit = tester
+        .element(find.byType(TextField))
+        .read<WordbookCubit>();
     await tester.enterText(find.byType(TextField), '좋아해요');
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Ôn tập flashcard'));
@@ -231,12 +249,25 @@ void main() {
     expect(stackFor('Lộ trình học'), same(home));
     await openTab('Bảng chữ');
     expect(stackFor('Bảng Hangul (Tiếng Hàn)'), same(alphabet));
+    expect(
+      tester.element(find.text('Bảng Hangul (Tiếng Hàn)')).read<HangulCubit>(),
+      same(hangulCubit),
+    );
     expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
     await openTab('Sổ từ');
     expect(stackFor('Sổ từ của tôi'), same(wordbook));
+    expect(
+      tester.element(find.byType(TextField)).read<WordbookCubit>(),
+      same(wordbookCubit),
+    );
     expect(find.text('좋아해요'), findsOneWidget);
     await openTab('Hồ sơ');
     expect(stackFor('Bạn học'), same(profile));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    expect(hangulCubit.isClosed, isTrue);
+    expect(wordbookCubit.isClosed, isTrue);
   });
 
   testWidgets('learning preview shows shimmer, error and a working retry', (

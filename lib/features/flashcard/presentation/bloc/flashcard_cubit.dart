@@ -1,11 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 
 enum FlashcardFeedback { pending, again, remembered }
 
 typedef FlashcardState = ({bool flipped, FlashcardFeedback feedback});
 
-@injectable
 class FlashcardCubit extends Cubit<FlashcardState> {
   FlashcardCubit()
     : super((flipped: false, feedback: FlashcardFeedback.pending));

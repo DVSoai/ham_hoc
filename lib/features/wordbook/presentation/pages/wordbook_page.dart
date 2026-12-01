@@ -12,6 +12,7 @@ import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
+import '../../domain/usecases/get_wordbook_page.dart';
 import '../bloc/wordbook_cubit.dart';
 
 @RoutePage()
@@ -20,7 +21,7 @@ class WordbookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<WordbookCubit>()..refresh(),
+    create: (_) => WordbookCubit(sl<GetWordbookPage>())..refresh(),
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(

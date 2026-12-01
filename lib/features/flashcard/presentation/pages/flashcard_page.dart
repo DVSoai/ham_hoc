@@ -9,7 +9,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/di/injector.dart';
 import '../bloc/flashcard_cubit.dart';
 
 @RoutePage()
@@ -18,7 +17,7 @@ class FlashcardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<FlashcardCubit>(),
+    create: (_) => FlashcardCubit(),
     child: BlocBuilder<FlashcardCubit, FlashcardState>(
       builder: (context, state) {
         final cubit = context.read<FlashcardCubit>();

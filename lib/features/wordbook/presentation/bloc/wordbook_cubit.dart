@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/bloc/cubit_with_api.dart';
 import '../../../../core/base/list/i_list_mixin.dart';
@@ -57,7 +56,6 @@ class WordbookState implements IListState<WordbookEntry> {
   );
 }
 
-@injectable
 class WordbookCubit extends CubitWithApi<WordbookState>
     with IListMixin<WordbookEntry, WordbookState> {
   WordbookCubit(this._getPage) : super(const WordbookState());

@@ -7,7 +7,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/hangul_cubit.dart';
 
@@ -75,7 +74,7 @@ class HangulPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<HangulCubit>(),
+    create: (_) => HangulCubit(),
     child: BlocBuilder<HangulCubit, HangulTab>(
       builder: (context, state) {
         final cubit = context.read<HangulCubit>();

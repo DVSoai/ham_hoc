@@ -9,7 +9,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/daily_goal_cubit.dart';
 
@@ -19,7 +18,7 @@ class DailyGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<DailyGoalCubit>(),
+    create: (_) => DailyGoalCubit(),
     child: BlocBuilder<DailyGoalCubit, DailyGoalState>(
       builder: (context, state) {
         final cubit = context.read<DailyGoalCubit>();

@@ -8,7 +8,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/lesson_player_cubit.dart';
@@ -35,7 +34,7 @@ class LessonPlayerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<LessonPlayerCubit>(),
+    create: (_) => LessonPlayerCubit(),
     child: BlocBuilder<LessonPlayerCubit, int?>(
       builder: (context, state) {
         final cubit = context.read<LessonPlayerCubit>();

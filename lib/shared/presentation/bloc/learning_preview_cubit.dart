@@ -1,12 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 
 import '../../../core/base/bloc/cubit_with_api.dart';
 import '../../../core/base/state/section_state.dart';
 import '../../../core/usecase/usecase.dart';
 import '../../domain/usecases/load_learning_preview.dart';
 
-@injectable
 class LearningPreviewCubit extends CubitWithApi<SectionState<Unit>> {
   LearningPreviewCubit(this._loadPreview) : super(const SectionState());
 

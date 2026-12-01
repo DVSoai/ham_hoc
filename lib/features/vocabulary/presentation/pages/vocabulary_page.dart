@@ -10,7 +10,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/vocabulary_cubit.dart';
 
@@ -20,7 +19,7 @@ class VocabularyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<VocabularyCubit>(),
+    create: (_) => VocabularyCubit(),
     child: BlocBuilder<VocabularyCubit, bool>(
       builder: (context, state) {
         final cubit = context.read<VocabularyCubit>();

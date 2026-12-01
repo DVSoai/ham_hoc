@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/base/state/section_state.dart';
 import '../../core/di/injector.dart';
+import '../../shared/domain/usecases/load_learning_preview.dart';
 import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'content_loading.dart';
 
@@ -14,7 +15,7 @@ class LearningPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<LearningPreviewCubit>()..load(),
+    create: (_) => LearningPreviewCubit(sl<LoadLearningPreview>())..load(),
     child: child,
   );
 }
