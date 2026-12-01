@@ -92,18 +92,51 @@ class HomeRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [LessonPlayerPage]
-class LessonPlayerRoute extends PageRouteInfo<void> {
-  const LessonPlayerRoute({List<PageRouteInfo>? children})
-    : super(LessonPlayerRoute.name, initialChildren: children);
+class LessonPlayerRoute extends PageRouteInfo<LessonPlayerRouteArgs> {
+  LessonPlayerRoute({
+    Key? key,
+    bool isPlacement = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         LessonPlayerRoute.name,
+         args: LessonPlayerRouteArgs(key: key, isPlacement: isPlacement),
+         initialChildren: children,
+       );
 
   static const String name = 'LessonPlayerRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const LessonPlayerPage();
+      final args = data.argsAs<LessonPlayerRouteArgs>(
+        orElse: () => const LessonPlayerRouteArgs(),
+      );
+      return LessonPlayerPage(key: args.key, isPlacement: args.isPlacement);
     },
   );
+}
+
+class LessonPlayerRouteArgs {
+  const LessonPlayerRouteArgs({this.key, this.isPlacement = false});
+
+  final Key? key;
+
+  final bool isPlacement;
+
+  @override
+  String toString() {
+    return 'LessonPlayerRouteArgs{key: $key, isPlacement: $isPlacement}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LessonPlayerRouteArgs) return false;
+    return key == other.key && isPlacement == other.isPlacement;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ isPlacement.hashCode;
 }
 
 /// generated route for

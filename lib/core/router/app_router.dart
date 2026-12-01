@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart' show Key;
 
 import '../../features/daily_goal/presentation/pages/daily_goal_page.dart';
 import '../../features/flashcard/presentation/pages/flashcard_page.dart';

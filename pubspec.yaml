@@ -27,6 +27,8 @@ dependencies:
   injectable: ^3.0.0
   supabase_flutter: ^2.12.4
   easy_refresh: ^3.5.1
+  flutter_svg: ^2.5.1
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

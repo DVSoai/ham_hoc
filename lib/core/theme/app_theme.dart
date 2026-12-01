@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
+  static const smallRadius = 12.0;
   static const mediumRadius = 16.0;
   static const largeRadius = 24.0;
 

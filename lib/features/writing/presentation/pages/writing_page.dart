@@ -1,13 +1,47 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
-import '../../../../common/widgets/route_placeholder.dart';
+import '../../../../common/widgets/learning_widgets.dart';
+import '../../../../core/base/screen/app_background.dart';
+import '../../../../core/base/screen/base_app_bar.dart';
+import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../widgets/horse_stroke_animation.dart';
 
 @RoutePage()
 class WritingPage extends StatelessWidget {
   const WritingPage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const RoutePlaceholder(titleKey: 'route_writing');
+  Widget build(BuildContext context) => const AppBackground(
+    child: BaseScaffold(
+      configs: BaseScaffoldConfigs(
+        appBar: BaseAppBar(title: 'Luyện viết'),
+        useSafeArea: true,
+        body: LearningContent([
+          LearningHeading('Luyện viết chữ Hán 马'),
+          LearningCard(highlight: true, child: HorseStrokeAnimation()),
+          LearningHeading('Thứ tự nét'),
+          LearningCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('1. 横折 (héngzhé, ngang gập)'),
+                SizedBox(height: 12),
+                Text('2. 竖折折钩 (shùzhézhégōu, sổ gập móc)'),
+                SizedBox(height: 12),
+                Text('3. 横 (héng, ngang)'),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              Text('马 [mǎ]', style: TextStyle(color: AppColors.indigoDark)),
+              PronunciationButton(text: '马', locale: 'zh-CN'),
+            ],
+          ),
+        ]),
+      ),
+    ),
+  );
 }

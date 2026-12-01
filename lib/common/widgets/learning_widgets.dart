@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import 'i_list_view.dart';
+
+class LearningContent extends StatelessWidget {
+  const LearningContent(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => IListView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    itemCount: children.length,
+    itemBuilder: (_, index) => children[index],
+    separator: const SizedBox(height: 14),
+  );
+}
+
+class LearningCard extends StatelessWidget {
+  const LearningCard({super.key, required this.child, this.highlight = false});
+
+  final Widget child;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: highlight ? AppColors.indigoSoft : AppColors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppTheme.mediumRadius),
+      side: BorderSide(color: highlight ? AppColors.indigo : AppColors.locked),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: const EdgeInsets.all(16), child: child),
+  );
+}
+
+class LearningHeading extends StatelessWidget {
+  const LearningHeading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+      color: AppColors.text,
+      fontWeight: FontWeight.w700,
+    ),
+  );
+}
+
+class LearningFooter extends StatelessWidget {
+  const LearningFooter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+    child: child,
+  );
+}
+
+class LearningProgress extends StatelessWidget {
+  const LearningProgress({super.key, required this.value, required this.label});
+
+  final double value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => LinearProgressIndicator(
+    value: value,
+    semanticsLabel: label,
+    minHeight: 8,
+    borderRadius: BorderRadius.circular(AppTheme.smallRadius),
+    backgroundColor: AppColors.locked,
+  );
+}
+
+class BookLogo extends StatelessWidget {
+  const BookLogo({super.key, this.size = 56});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.indigo,
+        borderRadius: BorderRadius.circular(AppTheme.largeRadius),
+      ),
+      child: Icon(
+        Icons.menu_book_rounded,
+        size: size * .55,
+        color: AppColors.white,
+      ),
+    ),
+  );
+}
+
+class LearningChoice extends StatelessWidget {
+  const LearningChoice({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    this.subtitle,
+    this.iconColor,
+  });
+
+  final String label;
+  final String? subtitle;
+  final IconData icon;
+  final Color? iconColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? AppColors.indigoSoft : AppColors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppTheme.mediumRadius),
+      side: BorderSide(color: selected ? AppColors.indigo : AppColors.locked),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: ListTile(
+        leading: Icon(icon, color: iconColor ?? AppColors.indigo),
+        title: Text(label),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        trailing: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          color: selected ? AppColors.indigo : AppColors.textSecondary,
+        ),
+        onTap: onTap,
+      ),
+    ),
+  );
+}
+
+class PronunciationButton extends StatelessWidget {
+  const PronunciationButton({
+    super.key,
+    required this.text,
+    this.locale = 'ko-KR',
+  });
+
+  final String text;
+  final String locale;
+
+  static final _speech = FlutterTts();
+
+  Future<void> _play(BuildContext context) async {
+    try {
+      await _speech.stop();
+      final available = await _speech.isLanguageAvailable(locale);
+      if (available == true || available == 1) {
+        await _speech.setLanguage(locale);
+        if (await _speech.speak(text) == 1) return;
+      }
+    } on PlatformException {
+      // Show the same fallback when the device's speech engine is unavailable.
+    } on MissingPluginException {
+      // The preview can run without a native speech engine.
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Thiết bị chưa có giọng đọc cho ngôn ngữ này.'),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Nghe phát âm',
+    onPressed: () => _play(context),
+    icon: const Icon(Icons.volume_up_rounded, color: AppColors.indigo),
+  );
+}

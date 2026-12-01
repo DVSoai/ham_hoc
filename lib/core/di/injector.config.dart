@@ -13,6 +13,8 @@
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:ham_hoc/core/di/register_module.dart' as _i54;
 import 'package:ham_hoc/core/router/app_router.dart' as _i198;
+import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart'
+    as _i338;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
@@ -28,6 +30,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.sharedPreferences,
       preResolve: true,
     );
+    gh.lazySingleton<_i338.GetWordbookPage>(() => registerModule.wordbookPage);
     gh.lazySingleton<_i198.AppRouter>(() => registerModule.appRouter);
     return this;
   }
