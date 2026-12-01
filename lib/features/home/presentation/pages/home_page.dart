@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -31,10 +32,7 @@ class HomePage extends StatelessWidget {
                 tooltip: 'Thiết lập lộ trình',
                 icon: const Badge(
                   smallSize: 8,
-                  child: Icon(
-                    Icons.notifications_none_rounded,
-                    color: AppColors.indigoDark,
-                  ),
+                  child: Icon(LucideIcons.bell, color: AppColors.indigoDark),
                 ),
                 onPressed: () =>
                     context.router.root.push(const OnboardingRoute()),
@@ -54,6 +52,8 @@ class HomePage extends StatelessWidget {
             ],
             (data) => [
               LearningHeading(data.greeting),
+              _HomeProgress(data),
+
               LearningCard(
                 padding: EdgeInsets.zero,
                 child: Column(
@@ -98,7 +98,7 @@ class HomePage extends StatelessWidget {
                               IconButton(
                                 tooltip: 'Mở lộ trình học',
                                 icon: const Icon(
-                                  Icons.play_circle_fill,
+                                  LucideIcons.playCircle,
                                   color: AppColors.indigo,
                                   size: 37,
                                 ),
@@ -120,31 +120,58 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
               ),
-              for (final (index, entry) in data.path.take(3).indexed)
+              for (final (index, entry)
+                  in data.path.take(data.unitTotal).indexed)
                 LearningCard(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 5,
                   ),
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const LearningArt('star', width: 44, height: 44),
-                    title: Text(
-                      'Bài ${index + 1}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    subtitle: Text(
-                      entry.title,
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontWeight: FontWeight.w700,
+                  highlight: entry.status == LessonStatus.current,
+                  tint: switch (entry.status) {
+                    LessonStatus.completed => AppColors.success.withAlpha(17),
+                    LessonStatus.locked => AppColors.locked.withAlpha(85),
+                    _ => null,
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        enabled: entry.status != LessonStatus.locked,
+                        leading: switch (entry.status) {
+                          LessonStatus.locked => const Icon(LucideIcons.lock),
+                          LessonStatus.completed => const Icon(
+                            LucideIcons.checkCircle2,
+                            color: AppColors.success,
+                          ),
+                          _ => const LearningArt('star', width: 38, height: 38),
+                        },
+                        title: Text('Bài ${index + 1} · ${entry.title}'),
+                        subtitle: switch (entry.status) {
+                          LessonStatus.completed => const Text('Hoàn thành'),
+                          LessonStatus.locked => const Text('Chưa mở khóa'),
+                          _ => null,
+                        },
+                        onTap: entry.status == LessonStatus.locked
+                            ? null
+                            : () => _openStep(context, entry.destination),
+                        trailing: entry.status == LessonStatus.available
+                            ? const Icon(
+                                LucideIcons.playCircle,
+                                color: AppColors.indigo,
+                              )
+                            : null,
                       ),
-                    ),
-                    trailing: const Icon(
-                      Icons.play_circle_outline_rounded,
-                      color: AppColors.indigo,
-                    ),
-                    onTap: () => _openStep(context, entry.destination),
+                      if (entry.status == LessonStatus.current) ...[
+                        LearningPrimaryButton(
+                          label: 'Bắt đầu học',
+                          onPressed: () =>
+                              _openStep(context, entry.destination),
+                        ),
+                        const SizedBox(height: 5),
+                      ],
+                    ],
                   ),
                 ),
               TextButton(
@@ -157,7 +184,7 @@ class HomePage extends StatelessWidget {
                   children: [
                     for (final entry
                         in data.path
-                            .skip(3)
+                            .skip(data.unitTotal)
                             .where((entry) => entry.destination != null))
                       LearningActionTile(
                         label: entry.title,
@@ -168,19 +195,19 @@ class HomePage extends StatelessWidget {
                       ),
                     LearningActionTile(
                       label: 'Bảng Pinyin',
-                      icon: Icons.translate,
+                      icon: LucideIcons.languages,
                       onTap: () =>
                           context.router.root.push(const PinyinRoute()),
                     ),
                     LearningActionTile(
                       label: 'Luyện viết',
-                      icon: Icons.draw_outlined,
+                      icon: LucideIcons.pencil,
                       onTap: () =>
                           context.router.root.push(const WritingRoute()),
                     ),
                     LearningActionTile(
                       label: 'Bảng Hangul',
-                      icon: Icons.translate_rounded,
+                      icon: LucideIcons.languages,
                       onTap: () => context.tabsRouter.setActiveIndex(1),
                     ),
                   ],
@@ -196,13 +223,13 @@ class HomePage extends StatelessWidget {
 
 IconData _pathIcon(LearningPathDestination? destination) =>
     switch (destination) {
-      LearningPathDestination.alphabet => Icons.translate_rounded,
-      LearningPathDestination.vocabulary => Icons.abc_rounded,
-      LearningPathDestination.grammar => Icons.subject_rounded,
-      LearningPathDestination.practice => Icons.quiz_outlined,
-      LearningPathDestination.story => Icons.forum_outlined,
-      LearningPathDestination.review => Icons.style_outlined,
-      null => Icons.lock_outline,
+      LearningPathDestination.alphabet => LucideIcons.languages,
+      LearningPathDestination.vocabulary => LucideIcons.caseSensitive,
+      LearningPathDestination.grammar => LucideIcons.alignLeft,
+      LearningPathDestination.practice => LucideIcons.listChecks,
+      LearningPathDestination.story => LucideIcons.messagesSquare,
+      LearningPathDestination.review => LucideIcons.layers,
+      null => LucideIcons.lock,
     };
 
 PageRouteInfo? _pathRoute(LearningPathDestination? destination) =>
@@ -223,4 +250,102 @@ void _openStep(BuildContext context, LearningPathDestination? destination) {
   }
   final route = _pathRoute(destination);
   if (route != null) context.router.root.push(route);
+}
+
+class _HomeProgress extends StatelessWidget {
+  const _HomeProgress(this.data);
+
+  final HomeContent data;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final columns =
+              constraints.maxWidth >= 330 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 17
+              ? 4
+              : 2;
+          const gap = 6.0;
+          return GridView.count(
+            crossAxisCount: columns,
+            crossAxisSpacing: gap,
+            mainAxisSpacing: gap,
+            mainAxisExtent: 88,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _HomeStat(
+                label: 'Streak',
+                value: '${data.streakDays} ngày',
+                art: 'streak',
+              ),
+              _HomeStat(label: 'Tim', value: '${data.hearts}', art: 'heart'),
+              _HomeStat(label: 'XP', value: '${data.xp}', art: 'star'),
+              _HomeStat(label: 'Gem', value: '${data.gems}', art: 'gem'),
+            ],
+          );
+        },
+      ),
+      LearningCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(
+                  'Mục tiêu hôm nay',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text('${data.todayXp} / ${data.goalXp} XP'),
+              ],
+            ),
+            LearningProgress(
+              value: data.todayXp / data.goalXp,
+              label: 'Tiến độ mục tiêu hôm nay',
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _HomeStat extends StatelessWidget {
+  const _HomeStat({
+    required this.label,
+    required this.value,
+    required this.art,
+  });
+
+  final String label;
+  final String value;
+  final String art;
+
+  @override
+  Widget build(BuildContext context) => LearningCard(
+    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        LearningArt(art, width: 26, height: 26),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    ),
+  );
 }

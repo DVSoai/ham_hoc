@@ -33,11 +33,18 @@ final class HomeContent {
 }
 
 final class LearningPathEntry {
-  const LearningPathEntry({required this.title, this.destination});
+  const LearningPathEntry({
+    required this.title,
+    required this.status,
+    this.destination,
+  });
 
   final String title;
+  final LessonStatus status;
   final LearningPathDestination? destination;
 }
+
+enum LessonStatus { completed, current, available, locked }
 
 enum LearningPathDestination {
   alphabet,

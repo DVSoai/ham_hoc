@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/common/widgets/learning_widgets.dart'
-    show LearningChoice;
+    show LearningChoice, LearningFlag;
 import 'package:ham_hoc/common/widgets/content_loading.dart';
 import 'package:ham_hoc/core/error/failures.dart';
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
@@ -85,7 +88,7 @@ void main() {
   ) async {
     final router = await pumpApp(tester);
     const paths = {
-      '/': 'Lộ trình học',
+      '/': 'Chào mừng, Bạn học!',
       '/onboarding': 'Bạn muốn học ngôn ngữ nào?',
       '/placement': 'Bạn đã biết một chút chưa?',
       '/daily-goal': 'Mục tiêu học tập của bạn là gì?',
@@ -141,6 +144,32 @@ void main() {
     expect(find.text('Bạn muốn học ngôn ngữ nào?'), findsOneWidget);
   });
 
+  testWidgets('onboarding shows all three decodable bundled flags', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.push(const OnboardingRoute());
+    await tester.pumpAndSettle();
+    final flags = tester.widgetList<LearningFlag>(find.byType(LearningFlag));
+    expect(flags.map((flag) => flag.country), ['gb', 'kr', 'cn']);
+    expect(flags.every((flag) => flag.size == 42), isTrue);
+    await tester.runAsync(() async {
+      for (final flag in flags) {
+        final asset = await rootBundle.load(
+          'assets/images/flags/${flag.country}.png',
+        );
+        final codec = await ui.instantiateImageCodec(
+          asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
+        );
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 320);
+        frame.image.dispose();
+        codec.dispose();
+      }
+    });
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the lesson check button requires an answer', (tester) async {
     final router = await pumpApp(tester);
     router.push(LessonPlayerRoute());
@@ -151,13 +180,13 @@ void main() {
     final apple = find.text('Quả táo');
     expect(apple, findsOneWidget);
     expect(tester.widget<FilledButton>(check).onPressed, isNull);
-    expect(find.byIcon(Icons.radio_button_checked), findsNothing);
+    expect(find.byIcon(LucideIcons.circleDot), findsNothing);
 
     await tester.ensureVisible(find.text('Quả cam'));
     await tester.tap(find.text('Quả cam'));
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(check).onPressed, isNotNull);
-    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circleDot), findsOneWidget);
 
     await tester.tap(check);
     await tester.pumpAndSettle();
@@ -238,7 +267,7 @@ void main() {
     StackRouter stackFor(String label) =>
         tester.element(find.text(label)).router;
 
-    final home = stackFor('Lộ trình học');
+    final home = stackFor('Chào mừng, Bạn học!');
     await openTab('Học');
     final alphabet = stackFor('Bảng Hangul (Tiếng Hàn)');
     final hangulCubit = tester
@@ -283,7 +312,7 @@ void main() {
     expect(find.text('Bạn học'), findsOneWidget);
 
     await openTab('Trang chủ');
-    expect(stackFor('Lộ trình học'), same(home));
+    expect(stackFor('Chào mừng, Bạn học!'), same(home));
     await openTab('Học');
     expect(stackFor('Bảng Hangul (Tiếng Hàn)'), same(alphabet));
     expect(

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_actions.dart';
@@ -79,12 +80,12 @@ class SettingsPage extends StatelessWidget {
   );
 
   IconData _icon(SettingsItemId item) => switch (item) {
-    SettingsItemId.account => Icons.account_circle_outlined,
-    SettingsItemId.notifications => Icons.notifications_none_rounded,
-    SettingsItemId.sound => Icons.volume_up_outlined,
-    SettingsItemId.offline => Icons.download_rounded,
-    SettingsItemId.language => Icons.language_rounded,
-    SettingsItemId.support => Icons.help_outline_rounded,
-    SettingsItemId.about => Icons.info_outline_rounded,
+    SettingsItemId.account => LucideIcons.userCircle,
+    SettingsItemId.notifications => LucideIcons.bell,
+    SettingsItemId.sound => LucideIcons.volume2,
+    SettingsItemId.offline => LucideIcons.download,
+    SettingsItemId.language => LucideIcons.languages,
+    SettingsItemId.support => LucideIcons.helpCircle,
+    SettingsItemId.about => LucideIcons.info,
   };
 }

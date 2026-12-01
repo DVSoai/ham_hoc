@@ -14,6 +14,7 @@ class FakeVocabularyDatasource
           illustration: 'apple_slice',
           sentence: '저는 사과를 좋아해요.',
           translation: 'Tôi thích ăn táo.',
+          sentenceRomanization: 'jeoneun sagwareul joahaeyo.',
         ),
       );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/theme/app_colors.dart';
@@ -67,7 +68,14 @@ class LearningCard extends StatelessWidget {
 }
 
 class LearningHeading extends StatelessWidget {
-  const LearningHeading(this.text, {super.key, this.centered = false});
+  const LearningHeading(
+    this.text, {
+    super.key,
+    this.centered = false,
+    this.color = AppColors.indigoDark,
+  });
+
+  final Color color;
 
   final bool centered;
 
@@ -78,7 +86,7 @@ class LearningHeading extends StatelessWidget {
     text,
     textAlign: centered ? TextAlign.center : TextAlign.start,
     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-      color: AppColors.indigoDark,
+      color: color,
       fontWeight: FontWeight.w800,
     ),
   );
@@ -170,9 +178,10 @@ class LearningChoice extends StatelessWidget {
         leading: leading ?? Icon(icon, color: iconColor ?? AppColors.indigo),
         title: Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: AppColors.text,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         subtitle: subtitle == null
             ? null
@@ -184,7 +193,7 @@ class LearningChoice extends StatelessWidget {
                 ),
               ),
         trailing: Icon(
-          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          selected ? LucideIcons.circleDot : LucideIcons.circle,
           color: selected ? AppColors.indigo : AppColors.textSecondary,
         ),
         onTap: onTap,
@@ -199,10 +208,12 @@ class PronunciationButton extends StatelessWidget {
     required this.text,
     this.locale = 'ko-KR',
     this.size = 42,
+    this.tooltip = 'Nghe phát âm',
   });
 
   final String text;
   final String locale;
+  final String tooltip;
   final double size;
 
   Future<void> _play(BuildContext context) async {
@@ -213,7 +224,7 @@ class PronunciationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'Nghe phát âm',
+    tooltip: tooltip,
     style: IconButton.styleFrom(
       backgroundColor: AppColors.indigoSoft,
       fixedSize: Size.square(size),
@@ -221,7 +232,7 @@ class PronunciationButton extends StatelessWidget {
       padding: EdgeInsets.zero,
     ),
     onPressed: () => _play(context),
-    icon: const Icon(Icons.volume_up_rounded, color: AppColors.indigo),
+    icon: const Icon(LucideIcons.volume2, color: AppColors.indigo),
   );
 }
 
@@ -339,7 +350,7 @@ class LearningSessionBar extends StatelessWidget {
       IconButton(
         onPressed: onClose,
         tooltip: 'Đóng bài học',
-        icon: const Icon(Icons.close_rounded, color: AppColors.indigoDark),
+        icon: const Icon(LucideIcons.x, color: AppColors.indigoDark),
         style: IconButton.styleFrom(
           backgroundColor: AppColors.indigoSoft,
           minimumSize: const Size.square(38),

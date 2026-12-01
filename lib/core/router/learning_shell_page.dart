@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../base/screen/base_scaffold.dart';
 import 'app_router.dart';
@@ -28,19 +29,19 @@ class LearningShellPage extends StatelessWidget {
             onDestinationSelected: tabs.setActiveIndex,
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.home_rounded),
+                icon: Icon(LucideIcons.home),
                 label: 'Trang chủ',
               ),
               NavigationDestination(
-                icon: Icon(Icons.menu_book_rounded),
+                icon: Icon(LucideIcons.bookOpen),
                 label: 'Học',
               ),
               NavigationDestination(
-                icon: Icon(Icons.book_outlined),
+                icon: Icon(LucideIcons.book),
                 label: 'Sổ từ',
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline),
+                icon: Icon(LucideIcons.user),
                 label: 'Hồ sơ',
               ),
             ],

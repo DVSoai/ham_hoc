@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -134,7 +135,7 @@ class ContentLoadError extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.error_outline, color: AppColors.error),
+        const Icon(LucideIcons.alertCircle, color: AppColors.error),
         const SizedBox(height: 8),
         Text(message, textAlign: TextAlign.center),
         const SizedBox(height: 8),

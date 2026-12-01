@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -43,7 +44,7 @@ class LessonResultPage extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         minTileHeight: 37,
                         leading: const Icon(
-                          Icons.check_circle,
+                          LucideIcons.checkCircle2,
                           color: AppColors.success,
                         ),
                         title: Text(

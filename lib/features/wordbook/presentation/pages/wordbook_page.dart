@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/content_loading.dart';
@@ -34,7 +35,7 @@ class WordbookPage extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: 'Ôn tập flashcard',
-                icon: const Icon(Icons.style_outlined),
+                icon: const Icon(LucideIcons.layers),
                 onPressed: () =>
                     context.router.root.push(const FlashcardRoute()),
               ),
@@ -76,7 +77,7 @@ class _WordbookBody extends StatelessWidget {
                     TextField(
                       onChanged: cubit.search,
                       decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: Icon(LucideIcons.search),
                         labelText: 'Tìm từ đã học...',
                         filled: true,
                         fillColor: AppColors.indigoSoft,

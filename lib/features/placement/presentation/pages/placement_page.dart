@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -54,7 +55,7 @@ class PlacementPage extends StatelessWidget {
               LearningCard(
                 highlight: true,
                 child: LearningActionTile(
-                  icon: Icons.quiz_outlined,
+                  icon: LucideIcons.listChecks,
                   leading: const LearningArt(
                     'checklist',
                     width: 48,
@@ -68,7 +69,7 @@ class PlacementPage extends StatelessWidget {
               ),
               LearningCard(
                 child: LearningActionTile(
-                  icon: Icons.eco_outlined,
+                  icon: LucideIcons.sprout,
                   leading: const LearningArt('sprout', width: 48, height: 48),
                   label: 'Tôi chưa biết gì',
                   subtitle: 'Bắt đầu từ ${data.startingLevel}',

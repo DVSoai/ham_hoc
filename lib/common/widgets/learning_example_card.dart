@@ -8,6 +8,7 @@ class LearningExampleCard extends StatelessWidget {
     required this.sentence,
     required this.translation,
     this.title,
+    this.romanization,
     this.playAudio = true,
     this.illustration,
   });
@@ -15,6 +16,7 @@ class LearningExampleCard extends StatelessWidget {
   final String sentence;
   final String translation;
   final String? title;
+  final String? romanization;
   final bool playAudio;
   final String? illustration;
 
@@ -35,6 +37,12 @@ class LearningExampleCard extends StatelessWidget {
                 const SizedBox(height: 6),
               ],
               Text(sentence, style: Theme.of(context).textTheme.titleMedium),
+              if (romanization case final reading?)
+                Text(
+                  '[$reading]',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              const SizedBox(height: 4),
               Text(translation),
             ],
           ),

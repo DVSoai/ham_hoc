@@ -83,7 +83,7 @@ class GrammarPage extends StatelessWidget {
                                 color: AppColors.indigoSoft,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: _SentencePart(part.label, part.example),
+                              child: _SentencePart(part.label, part.role),
                             ),
                           ),
                       ],
@@ -91,11 +91,55 @@ class GrammarPage extends StatelessWidget {
                   ],
                 ),
               ),
+              LearningCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const LearningHeading('Ví dụ cấu trúc'),
+                    const SizedBox(height: 8),
+                    Table(
+                      defaultVerticalAlignment:
+                          TableCellVerticalAlignment.middle,
+                      border: TableBorder.all(color: AppColors.indigoSoft),
+                      children: [
+                        TableRow(
+                          decoration: const BoxDecoration(
+                            color: AppColors.indigoSoft,
+                          ),
+                          children: [
+                            for (final part in data.parts)
+                              Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Text(
+                                  part.label,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                          ],
+                        ),
+                        TableRow(
+                          children: [
+                            for (final part in data.parts)
+                              Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: _SentencePart(
+                                  part.korean,
+                                  '(${part.example})',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const LearningHeading('Ví dụ cụ thể'),
-              for (final (index, example) in data.examples.indexed)
+              for (final example in data.examples)
                 LearningExampleCard(
                   sentence: example.sentence,
-                  illustration: index == 0 ? 'apple_slice' : 'rice',
+                  illustration: example.illustration,
+                  romanization: example.romanization,
                   translation: example.translation,
                 ),
             ],

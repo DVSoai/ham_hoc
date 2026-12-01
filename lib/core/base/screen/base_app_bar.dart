@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// AppBar chung của app.
 class BaseAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -67,7 +68,7 @@ class BaseAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showLeading && (leading != null || canGoBack)
           ? leading ??
                 IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                  icon: const Icon(LucideIcons.chevronLeft, size: 20),
                   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 )
           : null,

@@ -78,7 +78,9 @@ class LearningWaves extends CustomPainter {
 }
 
 class LearningLandscape extends CustomPainter {
-  const LearningLandscape();
+  const LearningLandscape({this.showTorii = true});
+
+  final bool showTorii;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,20 +124,51 @@ class LearningLandscape extends CustomPainter {
         ..close(),
       paint,
     );
-    paint.color = AppColors.chinese;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(29, 150, 70, 5),
-        const Radius.circular(2),
-      ),
+    // A lighter hill separates the foreground foliage from the mountain line.
+    paint.color = AppColors.success.withAlpha(68);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 283)
+        ..quadraticBezierTo(93, 250, 191, 281)
+        ..quadraticBezierTo(284, 297, 400, 235)
+        ..lineTo(400, 300)
+        ..lineTo(0, 300)
+        ..close(),
       paint,
     );
-    canvas.drawRect(const Rect.fromLTWH(37, 163, 56, 4), paint);
-    canvas.drawRect(const Rect.fromLTWH(44, 151, 4, 34), paint);
-    canvas.drawRect(const Rect.fromLTWH(80, 151, 4, 40), paint);
+    paint.color = AppColors.success.withAlpha(144);
+    for (final tree in const [
+      Offset(12, 282),
+      Offset(26, 275),
+      Offset(40, 284),
+      Offset(347, 272),
+      Offset(362, 256),
+      Offset(376, 264),
+      Offset(391, 250),
+    ]) {
+      canvas.drawCircle(tree, 9, paint);
+      canvas.drawRect(
+        Rect.fromCenter(center: tree.translate(0, 11), width: 2, height: 11),
+        paint,
+      );
+    }
+    if (showTorii) {
+      paint.color = AppColors.chinese;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(29, 150, 70, 5),
+          const Radius.circular(2),
+        ),
+        paint,
+      );
+      canvas.drawRect(const Rect.fromLTWH(37, 163, 56, 4), paint);
+      canvas.drawRect(const Rect.fromLTWH(44, 151, 4, 34), paint);
+      canvas.drawRect(const Rect.fromLTWH(80, 151, 4, 40), paint);
+    }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(LearningLandscape oldDelegate) => false;
+  bool shouldRepaint(LearningLandscape oldDelegate) =>
+      showTorii != oldDelegate.showTorii;
 }

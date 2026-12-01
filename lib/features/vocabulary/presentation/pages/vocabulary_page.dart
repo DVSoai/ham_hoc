@@ -95,6 +95,7 @@ class VocabularyPage extends StatelessWidget {
                             title: 'Câu ví dụ',
                             sentence: data.sentence,
                             translation: data.translation,
+                            romanization: data.sentenceRomanization,
                             playAudio: false,
                           ),
                         ],

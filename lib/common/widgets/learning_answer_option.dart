@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../shared/domain/entities/learning_answer.dart';
 
@@ -11,9 +12,9 @@ extension LearningAnswerIcon on LearningAnswer {
   };
 
   IconData get icon => switch (illustration) {
-    AnswerIllustration.apple => Icons.eco_outlined,
-    AnswerIllustration.orange => Icons.circle_outlined,
-    AnswerIllustration.rice => Icons.rice_bowl_outlined,
-    AnswerIllustration.book => Icons.menu_book_outlined,
+    AnswerIllustration.apple => LucideIcons.sprout,
+    AnswerIllustration.orange => LucideIcons.circle,
+    AnswerIllustration.rice => LucideIcons.soup,
+    AnswerIllustration.book => LucideIcons.bookOpen,
   };
 }

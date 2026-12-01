@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -78,7 +79,7 @@ class HangulPage extends StatelessWidget {
                   actions: [
                     IconButton(
                       tooltip: 'Bảng Pinyin',
-                      icon: const Icon(Icons.translate),
+                      icon: const Icon(LucideIcons.languages),
                       onPressed: () =>
                           context.router.root.push(const PinyinRoute()),
                     ),
@@ -102,7 +103,7 @@ class HangulPage extends StatelessWidget {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.info_outline,
+                            LucideIcons.info,
                             color: AppColors.indigoDark,
                           ),
                           const SizedBox(width: 7),

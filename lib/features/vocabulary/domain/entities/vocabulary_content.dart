@@ -8,6 +8,7 @@ final class VocabularyContent {
     required this.illustration,
     required this.sentence,
     required this.translation,
+    required this.sentenceRomanization,
   });
 
   final int position;
@@ -18,4 +19,5 @@ final class VocabularyContent {
   final String illustration;
   final String sentence;
   final String translation;
+  final String sentenceRomanization;
 }

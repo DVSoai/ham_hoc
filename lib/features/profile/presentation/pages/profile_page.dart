@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -50,21 +51,21 @@ class _Settings extends StatelessWidget {
     child: Column(
       children: [
         LearningActionTile(
-          icon: Icons.track_changes,
+          icon: LucideIcons.target,
           label: 'Mục tiêu ngày',
           subtitle: '${data.goalXp} XP',
           onTap: () =>
               context.router.root.push(DailyGoalRoute(showXpSettings: true)),
         ),
         LearningActionTile(
-          icon: Icons.notifications_outlined,
+          icon: LucideIcons.bell,
           label: 'Nhắc nhở',
           subtitle: data.reminderTime,
           onTap: () =>
               context.router.root.push(DailyGoalRoute(showXpSettings: true)),
         ),
         LearningActionTile(
-          icon: Icons.translate,
+          icon: LucideIcons.languages,
           label: 'Ngôn ngữ',
           subtitle: data.language,
           onTap: () => context.router.root.push(const OnboardingRoute()),
@@ -91,7 +92,7 @@ class ProfilePage extends StatelessWidget {
               IconButton(
                 tooltip: 'Cài đặt',
                 icon: const Icon(
-                  Icons.settings_outlined,
+                  LucideIcons.settings,
                   color: AppColors.indigoDark,
                 ),
                 onPressed: () =>
@@ -138,16 +139,20 @@ class ProfilePage extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _ProfileStat('${data.xp} XP', Icons.bolt, AppColors.xp),
+                    _ProfileStat(
+                      '${data.xp} XP',
+                      LucideIcons.zap,
+                      AppColors.xp,
+                    ),
                     _ProfileStat(
                       '${data.streakDays} ngày',
-                      Icons.local_fire_department,
+                      LucideIcons.flame,
                       AppColors.streak,
                       subtitle: 'Streak học',
                     ),
                     _ProfileStat(
                       '${data.words} từ',
-                      Icons.book_outlined,
+                      LucideIcons.book,
                       AppColors.indigo,
                     ),
                   ],
@@ -159,7 +164,7 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Badge(
-                      icon: Icons.local_fire_department,
+                      icon: LucideIcons.flame,
                       color: AppColors.streak,
                       title: data.streakBadge,
                     ),
@@ -167,7 +172,7 @@ class ProfilePage extends StatelessWidget {
                   SizedBox(width: 12),
                   Expanded(
                     child: _Badge(
-                      icon: Icons.workspace_premium,
+                      icon: LucideIcons.award,
                       color: AppColors.indigo,
                       title: data.unitBadge,
                     ),
@@ -195,7 +200,7 @@ class _Badge extends StatelessWidget {
     child: Column(
       children: [
         LearningArt(
-          icon == Icons.local_fire_department ? 'badge_streak' : 'badge_unit',
+          icon == LucideIcons.flame ? 'badge_streak' : 'badge_unit',
           height: 70,
         ),
         const SizedBox(height: 8),
@@ -205,8 +210,8 @@ class _Badge extends StatelessWidget {
   );
 }
 
-String _profileArt(IconData icon) => icon == Icons.bolt
+String _profileArt(IconData icon) => icon == LucideIcons.zap
     ? 'star'
-    : icon == Icons.local_fire_department
+    : icon == LucideIcons.flame
     ? 'streak'
     : 'book_open';

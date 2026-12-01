@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -102,10 +103,7 @@ class PinyinPage extends StatelessWidget {
                   children: [
                     for (final group in data.initialGroups)
                       _PinyinRow(label: group.label, values: group.entries),
-                    _PinyinRow(
-                      label: 'Bán nguyên âm',
-                      values: data.semivowels.split(' / '),
-                    ),
+                    _PinyinRow(label: 'Bán nguyên âm', values: data.semivowels),
                   ],
                 ),
               ),
@@ -125,10 +123,10 @@ class PinyinPage extends StatelessWidget {
 }
 
 IconData _toneMark(int index) => switch (index) {
-  0 => Icons.horizontal_rule_rounded,
-  1 => Icons.north_east_rounded,
-  2 => Icons.keyboard_arrow_down_rounded,
-  _ => Icons.south_east_rounded,
+  0 => LucideIcons.minus,
+  1 => LucideIcons.arrowUpRight,
+  2 => LucideIcons.chevronDown,
+  _ => LucideIcons.arrowDownRight,
 };
 String _toneArt(int index) => switch (index) {
   0 => 'mother',
@@ -146,7 +144,7 @@ Color _toneTint(int index) => switch (index) {
 class _PinyinRow extends StatelessWidget {
   const _PinyinRow({required this.label, required this.values});
   final String label;
-  final List<String> values;
+  final List<PinyinInitial> values;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -156,14 +154,19 @@ class _PinyinRow extends StatelessWidget {
         SizedBox(width: 96, child: LearningChip(label)),
         for (final value in values)
           Expanded(
-            child: Center(
-              child: Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
+            child: Column(
+              children: [
+                Text(
+                  value.symbol,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ),
+                PronunciationButton(
+                  text: value.sample,
+                  locale: 'zh-CN',
+                  size: 34,
+                  tooltip: 'Nghe âm tiết mẫu cho ${value.symbol}',
+                ),
+              ],
             ),
           ),
       ],

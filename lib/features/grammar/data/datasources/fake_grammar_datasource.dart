@@ -11,16 +11,38 @@ class FakeGrammarDatasource
           explanation:
               'Trong câu tiếng Hàn, tân ngữ đứng trước động từ. Động từ đứng cuối câu.',
           parts: [
-            GrammarPart(label: 'Chủ ngữ', example: 'Tôi'),
-            GrammarPart(label: 'Tân ngữ', example: 'táo'),
-            GrammarPart(label: 'Động từ', example: 'thích ăn'),
+            GrammarPart(
+              label: 'Chủ ngữ',
+              example: 'Tôi',
+              korean: '저는',
+              role: 'Người / đối tượng',
+            ),
+            GrammarPart(
+              label: 'Tân ngữ',
+              example: 'táo',
+              korean: '사과를',
+              role: 'Đối tượng bị tác động',
+            ),
+            GrammarPart(
+              label: 'Động từ',
+              example: 'thích ăn',
+              korean: '좋아해요.',
+              role: 'Hành động',
+            ),
           ],
           examples: [
             GrammarExample(
               sentence: '저는 사과를 좋아해요.',
               translation: 'Tôi thích ăn táo.',
+              romanization: 'jeoneun sagwareul joahaeyo.',
+              illustration: 'apple_slice',
             ),
-            GrammarExample(sentence: '저는 밥을 먹어요.', translation: 'Tôi ăn cơm.'),
+            GrammarExample(
+              sentence: '저는 밥을 먹어요.',
+              translation: 'Tôi ăn cơm.',
+              romanization: 'jeoneun babeul meogeoyo.',
+              illustration: 'rice',
+            ),
           ],
         ),
       );

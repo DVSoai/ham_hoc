@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 
@@ -31,7 +32,7 @@ class LearningPrimaryButton extends StatelessWidget {
       icon: icon != null
           ? Icon(icon)
           : showArrow && !success
-          ? const Icon(Icons.arrow_forward_rounded)
+          ? const Icon(LucideIcons.arrowRight)
           : null,
       iconAlignment: icon != null ? IconAlignment.start : IconAlignment.end,
       label: Text(label, textAlign: TextAlign.center),
@@ -126,7 +127,7 @@ class LearningActionTile extends StatelessWidget {
     leading: leading ?? Icon(icon, color: AppColors.indigo),
     title: Text(label, style: Theme.of(context).textTheme.titleMedium),
     subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: const Icon(Icons.chevron_right),
+    trailing: const Icon(LucideIcons.chevronRight),
     onTap: onTap,
   );
 }

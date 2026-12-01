@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -45,7 +46,7 @@ class LearningPathPage extends StatelessWidget {
                         : const CircleAvatar(
                             backgroundColor: AppColors.locked,
                             child: Icon(
-                              Icons.lock_rounded,
+                              LucideIcons.lock,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -57,9 +58,7 @@ class LearningPathPage extends StatelessWidget {
                       '${unit.lessons} bài học${unit.active ? ' • Đang học' : ''}',
                     ),
                     trailing: Icon(
-                      unit.active
-                          ? Icons.play_circle_fill_rounded
-                          : Icons.lock_outline,
+                      unit.active ? LucideIcons.playCircle : LucideIcons.lock,
                       color: unit.active
                           ? AppColors.indigo
                           : AppColors.textSecondary,
@@ -69,11 +68,13 @@ class LearningPathPage extends StatelessWidget {
                         : null,
                   ),
                 ),
-              const AspectRatio(
-                aspectRatio: 2.4,
-                child: CustomPaint(painter: LearningLandscape()),
-              ),
             ],
+          ),
+          bottomNavigationBar: const LearningFooter<LearningPathContent>(
+            child: AspectRatio(
+              aspectRatio: 3,
+              child: CustomPaint(painter: LearningLandscape(showTorii: false)),
+            ),
           ),
         ),
       ),

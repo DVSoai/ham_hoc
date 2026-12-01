@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_parsing/path_parsing.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -144,7 +145,7 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
                   _controller.forward(from: 0);
                 }
               },
-              icon: Icons.play_arrow_rounded,
+              icon: LucideIcons.play,
               label: reduceMotion ? 'Hiện nét tiếp theo' : 'Xem thứ tự nét',
             ),
           ],

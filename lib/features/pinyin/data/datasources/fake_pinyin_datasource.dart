@@ -35,27 +35,60 @@ class FakePinyinDatasource extends SampleLearningPreviewSource<PinyinContent> {
           initialGroups: [
             PinyinInitialGroup(
               label: 'Phụ âm hàng môi',
-              entries: ['b', 'p', 'm', 'f'],
+              entries: [
+                PinyinInitial(symbol: 'b', sample: '八'),
+                PinyinInitial(symbol: 'p', sample: '趴'),
+                PinyinInitial(symbol: 'm', sample: '妈'),
+                PinyinInitial(symbol: 'f', sample: '发'),
+              ],
             ),
             PinyinInitialGroup(
               label: 'Phụ âm đầu lưỡi',
-              entries: ['d', 't', 'n', 'l'],
+              entries: [
+                PinyinInitial(symbol: 'd', sample: '搭'),
+                PinyinInitial(symbol: 't', sample: '他'),
+                PinyinInitial(symbol: 'n', sample: '拿'),
+                PinyinInitial(symbol: 'l', sample: '拉'),
+              ],
             ),
             PinyinInitialGroup(
               label: 'Phụ âm cuống lưỡi',
-              entries: ['g', 'k', 'h'],
+              entries: [
+                PinyinInitial(symbol: 'g', sample: '哥'),
+                PinyinInitial(symbol: 'k', sample: '科'),
+                PinyinInitial(symbol: 'h', sample: '喝'),
+              ],
             ),
             PinyinInitialGroup(
               label: 'Phụ âm mặt lưỡi',
-              entries: ['j', 'q', 'x'],
+              entries: [
+                PinyinInitial(symbol: 'j', sample: '鸡'),
+                PinyinInitial(symbol: 'q', sample: '七'),
+                PinyinInitial(symbol: 'x', sample: '西'),
+              ],
             ),
             PinyinInitialGroup(
               label: 'Phụ âm đầu lưỡi cong',
-              entries: ['zh', 'ch', 'sh', 'r'],
+              entries: [
+                PinyinInitial(symbol: 'zh', sample: '知'),
+                PinyinInitial(symbol: 'ch', sample: '吃'),
+                PinyinInitial(symbol: 'sh', sample: '诗'),
+                PinyinInitial(symbol: 'r', sample: '日'),
+              ],
             ),
-            PinyinInitialGroup(label: 'Phụ âm răng', entries: ['z', 'c', 's']),
+            PinyinInitialGroup(
+              label: 'Phụ âm răng',
+              entries: [
+                PinyinInitial(symbol: 'z', sample: '资'),
+                PinyinInitial(symbol: 'c', sample: '疵'),
+                PinyinInitial(symbol: 's', sample: '丝'),
+              ],
+            ),
           ],
-          semivowels: 'y / w',
+          semivowels: [
+            PinyinInitial(symbol: 'y', sample: '衣'),
+            PinyinInitial(symbol: 'w', sample: '乌'),
+          ],
           simpleFinals: 'a • o • e • i • u • ü',
         ),
       );

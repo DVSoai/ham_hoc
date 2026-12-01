@@ -15,15 +15,29 @@ final class GrammarContent {
 }
 
 final class GrammarPart {
-  const GrammarPart({required this.label, required this.example});
+  const GrammarPart({
+    required this.label,
+    required this.example,
+    required this.korean,
+    required this.role,
+  });
 
   final String label;
   final String example;
+  final String korean;
+  final String role;
 }
 
 final class GrammarExample {
-  const GrammarExample({required this.sentence, required this.translation});
+  const GrammarExample({
+    required this.sentence,
+    required this.translation,
+    required this.romanization,
+    required this.illustration,
+  });
 
   final String sentence;
   final String translation;
+  final String romanization;
+  final String illustration;
 }

@@ -43,11 +43,14 @@ class SplashPage extends StatelessWidget {
               ),
               const AspectRatio(
                 aspectRatio: .85,
-                child: CustomPaint(
-                  painter: LearningLandscape(),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: LearningArt('boy', width: 211, height: 228),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(24)),
+                  child: CustomPaint(
+                    painter: LearningLandscape(),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: LearningArt('boy', width: 225, height: 240),
+                    ),
                   ),
                 ),
               ),
@@ -56,7 +59,7 @@ class SplashPage extends StatelessWidget {
           bottomNavigationBar: LearningFooter<SplashContent>(
             child: LearningPrimaryButton(
               label: 'Bắt đầu học',
-              onPressed: () => context.router.replace(const OnboardingRoute()),
+              onPressed: () => context.router.push(const OnboardingRoute()),
             ),
           ),
         ),
