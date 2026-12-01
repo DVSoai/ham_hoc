@@ -1,0 +1,251 @@
+// dart format width=80
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// **************************************************************************
+// AutoRouterGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+part of 'app_router.dart';
+
+/// generated route for
+/// [DailyGoalPage]
+class DailyGoalRoute extends PageRouteInfo<void> {
+  const DailyGoalRoute({List<PageRouteInfo>? children})
+    : super(DailyGoalRoute.name, initialChildren: children);
+
+  static const String name = 'DailyGoalRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const DailyGoalPage();
+    },
+  );
+}
+
+/// generated route for
+/// [FlashcardPage]
+class FlashcardRoute extends PageRouteInfo<void> {
+  const FlashcardRoute({List<PageRouteInfo>? children})
+    : super(FlashcardRoute.name, initialChildren: children);
+
+  static const String name = 'FlashcardRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const FlashcardPage();
+    },
+  );
+}
+
+/// generated route for
+/// [GrammarPage]
+class GrammarRoute extends PageRouteInfo<void> {
+  const GrammarRoute({List<PageRouteInfo>? children})
+    : super(GrammarRoute.name, initialChildren: children);
+
+  static const String name = 'GrammarRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const GrammarPage();
+    },
+  );
+}
+
+/// generated route for
+/// [HangulPage]
+class HangulRoute extends PageRouteInfo<void> {
+  const HangulRoute({List<PageRouteInfo>? children})
+    : super(HangulRoute.name, initialChildren: children);
+
+  static const String name = 'HangulRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const HangulPage();
+    },
+  );
+}
+
+/// generated route for
+/// [HomePage]
+class HomeRoute extends PageRouteInfo<void> {
+  const HomeRoute({List<PageRouteInfo>? children})
+    : super(HomeRoute.name, initialChildren: children);
+
+  static const String name = 'HomeRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const HomePage();
+    },
+  );
+}
+
+/// generated route for
+/// [LessonPlayerPage]
+class LessonPlayerRoute extends PageRouteInfo<void> {
+  const LessonPlayerRoute({List<PageRouteInfo>? children})
+    : super(LessonPlayerRoute.name, initialChildren: children);
+
+  static const String name = 'LessonPlayerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LessonPlayerPage();
+    },
+  );
+}
+
+/// generated route for
+/// [LessonResultPage]
+class LessonResultRoute extends PageRouteInfo<void> {
+  const LessonResultRoute({List<PageRouteInfo>? children})
+    : super(LessonResultRoute.name, initialChildren: children);
+
+  static const String name = 'LessonResultRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LessonResultPage();
+    },
+  );
+}
+
+/// generated route for
+/// [OnboardingPage]
+class OnboardingRoute extends PageRouteInfo<void> {
+  const OnboardingRoute({List<PageRouteInfo>? children})
+    : super(OnboardingRoute.name, initialChildren: children);
+
+  static const String name = 'OnboardingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const OnboardingPage();
+    },
+  );
+}
+
+/// generated route for
+/// [PinyinPage]
+class PinyinRoute extends PageRouteInfo<void> {
+  const PinyinRoute({List<PageRouteInfo>? children})
+    : super(PinyinRoute.name, initialChildren: children);
+
+  static const String name = 'PinyinRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PinyinPage();
+    },
+  );
+}
+
+/// generated route for
+/// [PlacementPage]
+class PlacementRoute extends PageRouteInfo<void> {
+  const PlacementRoute({List<PageRouteInfo>? children})
+    : super(PlacementRoute.name, initialChildren: children);
+
+  static const String name = 'PlacementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PlacementPage();
+    },
+  );
+}
+
+/// generated route for
+/// [ProfilePage]
+class ProfileRoute extends PageRouteInfo<void> {
+  const ProfileRoute({List<PageRouteInfo>? children})
+    : super(ProfileRoute.name, initialChildren: children);
+
+  static const String name = 'ProfileRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProfilePage();
+    },
+  );
+}
+
+/// generated route for
+/// [StoryPage]
+class StoryRoute extends PageRouteInfo<void> {
+  const StoryRoute({List<PageRouteInfo>? children})
+    : super(StoryRoute.name, initialChildren: children);
+
+  static const String name = 'StoryRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const StoryPage();
+    },
+  );
+}
+
+/// generated route for
+/// [VocabularyPage]
+class VocabularyRoute extends PageRouteInfo<void> {
+  const VocabularyRoute({List<PageRouteInfo>? children})
+    : super(VocabularyRoute.name, initialChildren: children);
+
+  static const String name = 'VocabularyRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const VocabularyPage();
+    },
+  );
+}
+
+/// generated route for
+/// [WordbookPage]
+class WordbookRoute extends PageRouteInfo<void> {
+  const WordbookRoute({List<PageRouteInfo>? children})
+    : super(WordbookRoute.name, initialChildren: children);
+
+  static const String name = 'WordbookRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const WordbookPage();
+    },
+  );
+}
+
+/// generated route for
+/// [WritingPage]
+class WritingRoute extends PageRouteInfo<void> {
+  const WritingRoute({List<PageRouteInfo>? children})
+    : super(WritingRoute.name, initialChildren: children);
+
+  static const String name = 'WritingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const WritingPage();
+    },
+  );
+}
