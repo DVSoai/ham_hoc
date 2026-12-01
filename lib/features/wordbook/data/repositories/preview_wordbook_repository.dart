@@ -27,6 +27,8 @@ class PreviewWordbookRepository implements WordbookRepository {
   Future<Either<Failure, List<WordbookEntry>>> fetchPage({
     required int page,
     required int pageSize,
-  }) async =>
-      Right(_entries.skip((page - 1) * pageSize).take(pageSize).toList());
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return Right(_entries.skip((page - 1) * pageSize).take(pageSize).toList());
+  }
 }

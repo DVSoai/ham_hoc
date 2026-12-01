@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../common/widgets/app_toast.dart';
+import '../../../../common/widgets/content_loading.dart';
 import '../../../../common/widgets/i_list_view.dart';
-import '../../../../common/widgets/learning_navigation.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -20,7 +20,7 @@ class WordbookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<WordbookCubit>(),
+    create: (_) => sl<WordbookCubit>()..refresh(),
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
@@ -31,19 +31,12 @@ class WordbookPage extends StatelessWidget {
               IconButton(
                 tooltip: 'Ôn tập flashcard',
                 icon: const Icon(Icons.style_outlined),
-                onPressed: () => context.router.push(const FlashcardRoute()),
+                onPressed: () =>
+                    context.router.root.push(const FlashcardRoute()),
               ),
             ],
-            onBack: () async {
-              if (!await context.router.maybePop() && context.mounted) {
-                context.router.navigate(const HomeRoute());
-              }
-            },
           ),
           useSafeArea: true,
-          bottomNavigationBar: const LearningNavigation(
-            activeTab: LearningTab.wordbook,
-          ),
           body: const _WordbookBody(),
         ),
       ),
@@ -103,21 +96,43 @@ class _WordbookBody extends StatelessWidget {
                 child: IListView(
                   controller: cubit.refreshController,
                   onRefresh: cubit.refresh,
-                  refreshOnStart: true,
                   onLoad: cubit.loadMore,
-                  enableLoadMore: !state.hasReachedMax,
+                  enableLoadMore:
+                      !state.hasReachedMax &&
+                      state.error == null &&
+                      !state.isLoading,
                   isLoading: state.isLoading,
-                  emptyWidget: Center(
-                    child: Text(
-                      state.error == null
-                          ? 'Không tìm thấy từ phù hợp.'
-                          : 'Kéo xuống để thử lại.',
-                    ),
-                  ),
+                  emptyWidget: state.error == null
+                      ? const Center(child: Text('Không tìm thấy từ phù hợp.'))
+                      : ContentLoadError(
+                          message: state.error!,
+                          onRetry: state.loadMoreFailed
+                              ? cubit.loadMore
+                              : cubit.refresh,
+                        ),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: entries.length,
+                  itemCount: state.isLoading
+                      ? 0
+                      : entries.length +
+                            (state.isLoadingMore ||
+                                    state.error != null && entries.isNotEmpty
+                                ? 1
+                                : 0),
                   separator: const SizedBox(height: 10),
                   itemBuilder: (context, index) {
+                    if (index == entries.length) {
+                      if (state.isLoadingMore) {
+                        return const ContentSkeleton(
+                          blocks: [SkeletonBlock.row],
+                        );
+                      }
+                      return ContentLoadError(
+                        message: state.error!,
+                        onRetry: state.loadMoreFailed
+                            ? cubit.loadMore
+                            : cubit.refresh,
+                      );
+                    }
                     final entry = entries[index];
                     return LearningCard(
                       child: ListTile(

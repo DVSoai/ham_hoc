@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../common/widgets/learning_actions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class HorseStrokeAnimation extends StatefulWidget {
@@ -116,7 +117,7 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
             ),
             Text('Nét $stroke/$_strokeCount'),
             const SizedBox(height: 8),
-            FilledButton.icon(
+            LearningPrimaryButton(
               onPressed: () {
                 if (reduceMotion) {
                   final next = _controller.isCompleted ? 1 : stroke + 1;
@@ -127,10 +128,8 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
                   _controller.forward(from: 0);
                 }
               },
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(
-                reduceMotion ? 'Hiện nét tiếp theo' : 'Xem thứ tự nét',
-              ),
+              icon: Icons.play_arrow_rounded,
+              label: reduceMotion ? 'Hiện nét tiếp theo' : 'Xem thứ tự nét',
             ),
           ],
         );

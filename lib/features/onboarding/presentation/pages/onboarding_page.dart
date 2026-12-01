@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -28,40 +29,52 @@ class OnboardingPage extends StatelessWidget {
     child: BlocBuilder<OnboardingCubit, LearningLanguage>(
       builder: (context, state) {
         final cubit = context.read<OnboardingCubit>();
-        return AppBackground(
-          gradient: AppTheme.learningBackground,
-          child: BaseScaffold(
-            configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(showLeading: true),
-              useSafeArea: true,
-              body: LearningContent([
-                const SizedBox(height: 12),
-                const BookLogo(size: 96),
-                const Center(
-                  child: Text(
-                    'Ham Học',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
+        return LearningPreview(
+          child: AppBackground(
+            gradient: AppTheme.learningBackground,
+            child: BaseScaffold(
+              configs: BaseScaffoldConfigs(
+                appBar: const BaseAppBar(showLeading: true),
+                useSafeArea: true,
+                body: LearningContent.preview(
+                  const [
+                    SkeletonBlock.logo,
+                    SkeletonBlock.heading,
+                    SkeletonBlock.row,
+                    SkeletonBlock.row,
+                    SkeletonBlock.row,
+                  ],
+                  [
+                    const SizedBox(height: 12),
+                    const BookLogo(size: 96),
+                    const Center(
+                      child: Text(
+                        'Ham Học',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const Center(child: LearningChip('Bước 1/3')),
+                    const LearningHeading(
+                      'Bạn muốn học ngôn ngữ nào?',
+                      centered: true,
+                    ),
+                    for (final (language, label, color, code) in _languages)
+                      LearningChoice(
+                        label: label,
+                        icon: Icons.language_rounded,
+                        iconColor: color,
+                        subtitle: code,
+                        selected: state == language,
+                        onTap: () => cubit.select(language),
+                      ),
+                  ],
                 ),
-                const Center(child: LearningChip('Bước 1/3')),
-                const LearningHeading(
-                  'Bạn muốn học ngôn ngữ nào?',
-                  centered: true,
-                ),
-                for (final (language, label, color, code) in _languages)
-                  LearningChoice(
-                    label: label,
-                    icon: Icons.language_rounded,
-                    iconColor: color,
-                    subtitle: code,
-                    selected: state == language,
-                    onTap: () => cubit.select(language),
+                bottomNavigationBar: LearningFooter(
+                  child: LearningPrimaryButton(
+                    onPressed: () =>
+                        context.router.push(const PlacementRoute()),
+                    label: 'Tiếp tục',
                   ),
-              ]),
-              bottomNavigationBar: LearningFooter(
-                child: FilledButton(
-                  onPressed: () => context.router.push(const PlacementRoute()),
-                  child: const Text('Tiếp tục'),
                 ),
               ),
             ),

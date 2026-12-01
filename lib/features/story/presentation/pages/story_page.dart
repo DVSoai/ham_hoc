@@ -33,59 +33,74 @@ class StoryPage extends StatelessWidget {
     child: BlocBuilder<StoryCubit, int?>(
       builder: (context, state) {
         final cubit = context.read<StoryCubit>();
-        return AppBackground(
-          gradient: AppTheme.learningBackground,
-          child: BaseScaffold(
-            configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(customTitle: LearningBrand()),
-              useSafeArea: true,
-              body: LearningContent([
-                const LearningHeading('Ở quán cà phê'),
-                const LearningIllustration(
-                  icon: Icons.local_cafe_rounded,
-                  size: 72,
-                ),
-                for (final (speaker, korean, romanization, vietnamese)
-                    in _dialogue)
-                  LearningCard(
-                    highlight: speaker == 'A',
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(radius: 15, child: Text(speaker)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                korean,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              Text(
-                                romanization,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Text(vietnamese),
-                            ],
-                          ),
-                        ),
-                        PronunciationButton(text: korean),
-                      ],
+        return LearningPreview(
+          child: AppBackground(
+            gradient: AppTheme.learningBackground,
+            child: BaseScaffold(
+              configs: BaseScaffoldConfigs(
+                appBar: const BaseAppBar(customTitle: LearningBrand()),
+                useSafeArea: true,
+                body: LearningContent.preview(
+                  const [
+                    SkeletonBlock.heading,
+                    SkeletonBlock.row,
+                    SkeletonBlock.row,
+                    SkeletonBlock.row,
+                    SkeletonBlock.row,
+                    SkeletonBlock.heading,
+                    SkeletonBlock.pair,
+                  ],
+                  [
+                    const LearningHeading('Ở quán cà phê'),
+                    const LearningIllustration(
+                      icon: Icons.local_cafe_rounded,
+                      size: 72,
                     ),
-                  ),
-                const LearningHeading('A thích ăn gì?'),
-                for (final (index, (answer, icon)) in _storyAnswers.indexed)
-                  LearningChoice(
-                    label: answer,
-                    icon: icon,
-                    selected: state == index,
-                    onTap: () => cubit.select(index),
-                  ),
-              ]),
+                    for (final (speaker, korean, romanization, vietnamese)
+                        in _dialogue)
+                      LearningCard(
+                        highlight: speaker == 'A',
+                        padding: const EdgeInsets.all(10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CircleAvatar(radius: 15, child: Text(speaker)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    korean,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    romanization,
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  Text(vietnamese),
+                                ],
+                              ),
+                            ),
+                            PronunciationButton(text: korean),
+                          ],
+                        ),
+                      ),
+                    const LearningHeading('A thích ăn gì?'),
+                    for (final (index, (answer, icon)) in _storyAnswers.indexed)
+                      LearningChoice(
+                        label: answer,
+                        icon: icon,
+                        selected: state == index,
+                        onTap: () => cubit.select(index),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         );

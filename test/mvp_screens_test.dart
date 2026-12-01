@@ -1,10 +1,19 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' show Either, Left, Right, Unit, unit;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
+import 'package:ham_hoc/common/widgets/content_loading.dart';
+import 'package:ham_hoc/core/error/failures.dart';
+import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
+import 'package:ham_hoc/features/wordbook/domain/entities/wordbook_entry.dart';
+import 'package:ham_hoc/features/wordbook/domain/repositories/wordbook_repository.dart';
+import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart';
 import 'package:ham_hoc/core/base/screen/app_background.dart';
 import 'package:ham_hoc/core/base/screen/base_app_bar.dart';
 import 'package:ham_hoc/core/base/screen/base_scaffold.dart';
@@ -22,13 +31,25 @@ class _TestTranslations extends AssetLoader {
           as Map<String, dynamic>;
 }
 
-Future<AppRouter> pumpApp(WidgetTester tester) async {
+Future<AppRouter> pumpApp(
+  WidgetTester tester, {
+  LearningPreviewSource? preview,
+  WordbookRepository? wordbook,
+}) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
   addTearDown(sl.reset);
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
+  if (preview != null) {
+    await sl.unregister<LoadLearningPreview>();
+    sl.registerSingleton(LoadLearningPreview(preview));
+  }
+  if (wordbook != null) {
+    await sl.unregister<GetWordbookPage>();
+    sl.registerSingleton(GetWordbookPage(wordbook));
+  }
   await tester.pumpWidget(
     EasyLocalization(
       supportedLocales: AppLocales.supported,
@@ -73,7 +94,18 @@ void main() {
       expect(find.text(entry.value), findsOneWidget, reason: entry.key);
       expect(find.byType(AppBackground), findsOneWidget, reason: entry.key);
       expect(find.byType(BaseAppBar), findsOneWidget, reason: entry.key);
-      expect(find.byType(BaseScaffold), findsOneWidget, reason: entry.key);
+      final isTab = [
+        '/',
+        '/hangul',
+        '/wordbook',
+        '/profile',
+      ].contains(entry.key);
+      expect(
+        find.byType(BaseScaffold),
+        findsNWidgets(isTab ? 2 : 1),
+        reason: entry.key,
+      );
+      expect(find.byType(NavigationBar), isTab ? findsOneWidget : findsNothing);
       expect(tester.takeException(), isNull, reason: entry.key);
       if (entry.key != '/') {
         await router.maybePop();
@@ -152,21 +184,140 @@ void main() {
     expect(find.text(message), findsNothing);
   });
 
-  testWidgets('bottom navigation opens the alphabet and wordbook tabs', (
+  testWidgets('four tabs retain independent routers and state on Back', (
     tester,
   ) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('Bảng chữ'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bảng Hangul (Tiếng Hàn)'), findsOneWidget);
+    final router = await pumpApp(tester);
+    Future<void> openTab(String label) async {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.text('Sổ từ'));
+    StackRouter stackFor(String label) =>
+        tester.element(find.text(label)).router;
+
+    final home = stackFor('Lộ trình học');
+    await openTab('Bảng chữ');
+    final alphabet = stackFor('Bảng Hangul (Tiếng Hàn)');
+    await tester.tap(find.text('Nguyên âm (10)'));
     await tester.pumpAndSettle();
-    expect(find.text('Thích'), findsOneWidget);
+    await tester.tap(find.byTooltip('Bảng Pinyin'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(router.currentPath, '/pinyin');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
+
+    await openTab('Sổ từ');
+    final wordbook = stackFor('Sổ từ của tôi');
     await tester.enterText(find.byType(TextField), '좋아해요');
     await tester.pumpAndSettle();
-    expect(find.text('Thích'), findsOneWidget);
+    await tester.tap(find.byTooltip('Ôn tập flashcard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('좋아해요'), findsOneWidget);
     expect(find.text('Quả táo'), findsNothing);
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await openTab('Hồ sơ');
+    final profile = stackFor('Bạn học');
+    expect({home, alphabet, wordbook, profile}, hasLength(4));
+    expect(await router.maybePopTop(), isFalse);
+    expect(find.text('Bạn học'), findsOneWidget);
+
+    await openTab('Lộ trình');
+    expect(stackFor('Lộ trình học'), same(home));
+    await openTab('Bảng chữ');
+    expect(stackFor('Bảng Hangul (Tiếng Hàn)'), same(alphabet));
+    expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
+    await openTab('Sổ từ');
+    expect(stackFor('Sổ từ của tôi'), same(wordbook));
+    expect(find.text('좋아해요'), findsOneWidget);
+    await openTab('Hồ sơ');
+    expect(stackFor('Bạn học'), same(profile));
   });
+
+  testWidgets('learning preview shows shimmer, error and a working retry', (
+    tester,
+  ) async {
+    final source = _RetryPreview();
+    final router = await pumpApp(tester, preview: source);
+    router.push(LessonPlayerRoute());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.byType(ContentSkeleton), findsOneWidget);
+    expect(find.text('Kiểm tra'), findsNothing);
+
+    source.pending.complete(const Left(UnexpectedFailure()));
+    await tester.pumpAndSettle();
+    expect(find.text('Không tải được nội dung.'), findsOneWidget);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pump();
+    expect(find.byType(ContentSkeleton), findsOneWidget);
+    source.pending.complete(const Right(unit));
+    await tester.pumpAndSettle();
+    expect(find.text('사과 có nghĩa là gì?'), findsOneWidget);
+  });
+  testWidgets(
+    'wordbook replaces shimmer with retry on an initial fetch error',
+    (tester) async {
+      await pumpApp(tester, wordbook: _RetryWordbook());
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Sổ từ'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ContentSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Không tải được sổ từ.'), findsWidgets);
+      await tester.tap(find.text('Thử lại'));
+      await tester.pump();
+      expect(find.byType(ContentSkeleton), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Quả táo'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    },
+  );
+}
+
+class _RetryPreview implements LearningPreviewSource {
+  var _initial = true;
+  late Completer<Either<Failure, Unit>> pending;
+
+  @override
+  Future<Either<Failure, Unit>> prepare() {
+    if (_initial) {
+      _initial = false;
+      return Future.value(const Right(unit));
+    }
+    pending = Completer<Either<Failure, Unit>>();
+    return pending.future;
+  }
+}
+
+class _RetryWordbook implements WordbookRepository {
+  bool _failed = false;
+
+  @override
+  Future<Either<Failure, List<WordbookEntry>>> fetchPage({
+    required int page,
+    required int pageSize,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!_failed) {
+      _failed = true;
+      return const Left(UnexpectedFailure());
+    }
+    return const Right([
+      WordbookEntry(
+        word: '사과',
+        romanization: 'sa-gwa',
+        meaning: 'Quả táo',
+        unit: 1,
+      ),
+    ]);
+  }
 }

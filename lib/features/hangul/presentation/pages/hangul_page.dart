@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../common/widgets/learning_navigation.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -80,118 +79,130 @@ class HangulPage extends StatelessWidget {
     child: BlocBuilder<HangulCubit, HangulTab>(
       builder: (context, state) {
         final cubit = context.read<HangulCubit>();
-        return AppBackground(
-          gradient: AppTheme.learningBackground,
-          child: BaseScaffold(
-            configs: BaseScaffoldConfigs(
-              appBar: BaseAppBar(
-                title: 'Bảng Hangul (Tiếng Hàn)',
-                actions: [
-                  IconButton(
-                    tooltip: 'Bảng Pinyin',
-                    icon: const Icon(Icons.translate),
-                    onPressed: () => context.router.push(const PinyinRoute()),
-                  ),
-                ],
-                onBack: () async {
-                  if (!await context.router.maybePop() && context.mounted) {
-                    context.router.navigate(const HomeRoute());
-                  }
-                },
-              ),
-              useSafeArea: true,
-              bottomNavigationBar: const LearningNavigation(
-                activeTab: LearningTab.alphabet,
-              ),
-              body: LearningContent([
-                const Text('Âm Hàn khác âm Việt, nghe audio để bắt chước.'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final (tab, name) in _tabs)
-                      ChoiceChip(
-                        label: Text(name),
-                        selected: state == tab,
-                        onSelected: (_) => cubit.select(tab),
-                      ),
+        return LearningPreview(
+          child: AppBackground(
+            gradient: AppTheme.learningBackground,
+            child: BaseScaffold(
+              configs: BaseScaffoldConfigs(
+                appBar: BaseAppBar(
+                  title: 'Bảng Hangul (Tiếng Hàn)',
+                  actions: [
+                    IconButton(
+                      tooltip: 'Bảng Pinyin',
+                      icon: const Icon(Icons.translate),
+                      onPressed: () =>
+                          context.router.root.push(const PinyinRoute()),
+                    ),
                   ],
                 ),
-                ...switch (state) {
-                  HangulTab.consonants => [
-                    const LearningHeading('14 Phụ âm cơ bản'),
-                    const LearningCard(
-                      child: Text(
-                        'ㅇ không phát âm khi đứng đầu âm tiết, chỉ đọc là “ng” khi đứng cuối âm tiết.',
-                      ),
-                    ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final columns =
-                            constraints.maxWidth >= 320 &&
-                                MediaQuery.textScalerOf(context).scale(14) <= 18
-                            ? 4
-                            : 2;
-                        const gap = 8.0;
-                        final width =
-                            (constraints.maxWidth - gap * (columns - 1)) /
-                            columns;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (final entry in _consonants)
-                              SizedBox(
-                                width: width,
-                                child: _Consonant(entry: entry),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
+                useSafeArea: true,
+                body: LearningContent.preview(
+                  const [
+                    SkeletonBlock.caption,
+                    SkeletonBlock.row,
+                    SkeletonBlock.heading,
+                    SkeletonBlock.tiles,
+                    SkeletonBlock.tiles,
+                    SkeletonBlock.tiles,
+                    SkeletonBlock.tiles,
                   ],
-                  HangulTab.vowels => [
-                    const LearningHeading('10 Nguyên âm cơ bản'),
-                    LearningCard(
-                      child: Wrap(
-                        spacing: 16,
-                        runSpacing: 12,
-                        children: [
-                          for (final (letter, romanization) in _vowels)
-                            Text(
-                              '$letter [$romanization]',
-                              style: const TextStyle(fontSize: 18),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  HangulTab.syllables => const [
-                    LearningHeading('Ghép âm tiết'),
-                    LearningCard(
-                      child: Column(
-                        children: [
-                          Text(
-                            'ㄱ + ㅏ → 가 (ga)',
-                            style: TextStyle(fontSize: 22),
+                  [
+                    const Text('Âm Hàn khác âm Việt, nghe audio để bắt chước.'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final (tab, name) in _tabs)
+                          ChoiceChip(
+                            label: Text(name),
+                            selected: state == tab,
+                            onSelected: (_) => cubit.select(tab),
                           ),
-                          PronunciationButton(text: '가'),
-                          Text('Phụ âm đứng đầu, nguyên âm đứng sau.'),
-                        ],
-                      ),
+                      ],
                     ),
-                    LearningCard(
-                      child: Column(
-                        children: [
-                          Text('ㅇ + ㅏ → 아 (a)', style: TextStyle(fontSize: 22)),
-                          PronunciationButton(text: '아'),
-                          Text('ㅇ đứng đầu âm tiết không phát âm.'),
-                        ],
-                      ),
-                    ),
+                    ...switch (state) {
+                      HangulTab.consonants => [
+                        const LearningHeading('14 Phụ âm cơ bản'),
+                        const LearningCard(
+                          child: Text(
+                            'ㅇ không phát âm khi đứng đầu âm tiết, chỉ đọc là “ng” khi đứng cuối âm tiết.',
+                          ),
+                        ),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns =
+                                constraints.maxWidth >= 320 &&
+                                    MediaQuery.textScalerOf(
+                                          context,
+                                        ).scale(14) <=
+                                        18
+                                ? 4
+                                : 2;
+                            const gap = 8.0;
+                            final width =
+                                (constraints.maxWidth - gap * (columns - 1)) /
+                                columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final entry in _consonants)
+                                  SizedBox(
+                                    width: width,
+                                    child: _Consonant(entry: entry),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                      HangulTab.vowels => [
+                        const LearningHeading('10 Nguyên âm cơ bản'),
+                        LearningCard(
+                          child: Wrap(
+                            spacing: 16,
+                            runSpacing: 12,
+                            children: [
+                              for (final (letter, romanization) in _vowels)
+                                Text(
+                                  '$letter [$romanization]',
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      HangulTab.syllables => const [
+                        LearningHeading('Ghép âm tiết'),
+                        LearningCard(
+                          child: Column(
+                            children: [
+                              Text(
+                                'ㄱ + ㅏ → 가 (ga)',
+                                style: TextStyle(fontSize: 22),
+                              ),
+                              PronunciationButton(text: '가'),
+                              Text('Phụ âm đứng đầu, nguyên âm đứng sau.'),
+                            ],
+                          ),
+                        ),
+                        LearningCard(
+                          child: Column(
+                            children: [
+                              Text(
+                                'ㅇ + ㅏ → 아 (a)',
+                                style: TextStyle(fontSize: 22),
+                              ),
+                              PronunciationButton(text: '아'),
+                              Text('ㅇ đứng đầu âm tiết không phát âm.'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    },
                   ],
-                },
-              ]),
+                ),
+              ),
             ),
           ),
         );

@@ -91,6 +91,22 @@ class HomeRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [LearningShellPage]
+class LearningShellRoute extends PageRouteInfo<void> {
+  const LearningShellRoute({List<PageRouteInfo>? children})
+    : super(LearningShellRoute.name, initialChildren: children);
+
+  static const String name = 'LearningShellRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LearningShellPage();
+    },
+  );
+}
+
+/// generated route for
 /// [LessonPlayerPage]
 class LessonPlayerRoute extends PageRouteInfo<LessonPlayerRouteArgs> {
   LessonPlayerRoute({

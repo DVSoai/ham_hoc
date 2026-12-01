@@ -17,26 +17,56 @@ import '../../features/vocabulary/presentation/pages/vocabulary_page.dart';
 import '../../features/wordbook/presentation/pages/wordbook_page.dart';
 import '../../features/writing/presentation/pages/writing_page.dart';
 
+import 'learning_shell_page.dart';
+
 part 'app_router.gr.dart';
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
+  static const homeTab = EmptyShellRoute('HomeTab');
+  static const alphabetTab = EmptyShellRoute('AlphabetTab');
+  static const wordbookTab = EmptyShellRoute('WordbookTab');
+  static const profileTab = EmptyShellRoute('ProfileTab');
+
   @override
   List<AutoRoute> get routes => [
     AutoRoute(path: '/onboarding', page: OnboardingRoute.page),
     AutoRoute(path: '/placement', page: PlacementRoute.page),
     AutoRoute(path: '/daily-goal', page: DailyGoalRoute.page),
-    AutoRoute(path: '/', page: HomeRoute.page, initial: true),
+    AutoRoute(
+      path: '/',
+      page: LearningShellRoute.page,
+      initial: true,
+      children: [
+        AutoRoute(
+          path: '',
+          page: homeTab.page,
+          children: [AutoRoute(path: '', page: HomeRoute.page)],
+        ),
+        AutoRoute(
+          path: 'hangul',
+          page: alphabetTab.page,
+          children: [AutoRoute(path: '', page: HangulRoute.page)],
+        ),
+        AutoRoute(
+          path: 'wordbook',
+          page: wordbookTab.page,
+          children: [AutoRoute(path: '', page: WordbookRoute.page)],
+        ),
+        AutoRoute(
+          path: 'profile',
+          page: profileTab.page,
+          children: [AutoRoute(path: '', page: ProfileRoute.page)],
+        ),
+      ],
+    ),
     AutoRoute(path: '/vocabulary', page: VocabularyRoute.page),
     AutoRoute(path: '/grammar', page: GrammarRoute.page),
     AutoRoute(path: '/lesson-player', page: LessonPlayerRoute.page),
     AutoRoute(path: '/lesson-result', page: LessonResultRoute.page),
-    AutoRoute(path: '/hangul', page: HangulRoute.page),
     AutoRoute(path: '/pinyin', page: PinyinRoute.page),
     AutoRoute(path: '/writing', page: WritingRoute.page),
     AutoRoute(path: '/story', page: StoryRoute.page),
     AutoRoute(path: '/flashcard', page: FlashcardRoute.page),
-    AutoRoute(path: '/wordbook', page: WordbookRoute.page),
-    AutoRoute(path: '/profile', page: ProfileRoute.page),
   ];
 }

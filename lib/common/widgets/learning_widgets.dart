@@ -1,23 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/services/pronunciation_service.dart';
+import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'app_toast.dart';
+import 'content_loading.dart';
 import 'i_list_view.dart';
+import 'learning_preview.dart';
+
+export 'content_loading.dart' show SkeletonBlock;
+export 'learning_preview.dart' show LearningPreview;
 
 class LearningContent extends StatelessWidget {
-  const LearningContent(this.children, {super.key});
+  const LearningContent.preview(this.blocks, this.children, {super.key});
 
+  final List<SkeletonBlock> blocks;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => IListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-    itemCount: children.length,
-    itemBuilder: (_, index) => children[index],
-    separator: const SizedBox(height: 14),
+  Widget build(BuildContext context) => LearningPreviewBody(
+    blocks: blocks,
+    child: IListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      itemCount: children.length,
+      itemBuilder: (_, index) => children[index],
+      separator: const SizedBox(height: 14),
+    ),
   );
 }
 
@@ -69,11 +80,17 @@ class LearningFooter extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final ready = context.select(
+      (LearningPreviewCubit cubit) => cubit.state.isSuccess,
+    );
+    if (!ready) return const SizedBox.shrink();
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: child,
+    );
+  }
 }
 
 class LearningProgress extends StatelessWidget {

@@ -33,6 +33,12 @@ import 'package:ham_hoc/features/wordbook/presentation/bloc/wordbook_cubit.dart'
     as _i90;
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart'
     as _i188;
+import 'package:ham_hoc/shared/data/datasources/local_learning_preview_source.dart'
+    as _i163;
+import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart'
+    as _i219;
+import 'package:ham_hoc/shared/presentation/bloc/learning_preview_cubit.dart'
+    as _i1040;
 import 'package:ham_hoc/shared/services/pronunciation_service.dart' as _i344;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
@@ -61,8 +67,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i344.PronunciationService>(
       () => _i188.DevicePronunciationService(),
     );
+    gh.lazySingleton<_i219.LearningPreviewSource>(
+      () => _i163.LocalLearningPreviewSource(),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview>(
+      () =>
+          registerModule.loadLearningPreview(gh<_i219.LearningPreviewSource>()),
+    );
     gh.factory<_i90.WordbookCubit>(
       () => _i90.WordbookCubit(gh<_i338.GetWordbookPage>()),
+    );
+    gh.factory<_i1040.LearningPreviewCubit>(
+      () => _i1040.LearningPreviewCubit(gh<_i219.LoadLearningPreview>()),
     );
     return this;
   }

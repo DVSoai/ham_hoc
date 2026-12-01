@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../common/widgets/learning_navigation.dart';
+import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -102,9 +102,16 @@ class _LessonStep extends StatelessWidget {
                 trailing: destination == null
                     ? null
                     : const Icon(Icons.chevron_right),
-                onTap: destination == null
-                    ? null
-                    : () => context.router.push(destination),
+                onTap: switch (destination) {
+                  null => null,
+                  HangulRoute() => () => context.tabsRouter.setActiveIndex(
+                    context.tabsRouter.stack.indexWhere(
+                      (page) =>
+                          page.routeData.name == AppRouter.alphabetTab.name,
+                    ),
+                  ),
+                  _ => () => context.router.root.push(destination),
+                },
               ),
             ),
           ),
@@ -119,114 +126,130 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) => AppBackground(
-    gradient: AppTheme.learningBackground,
-    child: BaseScaffold(
-      configs: BaseScaffoldConfigs(
-        appBar: BaseAppBar(
-          showLeading: false,
-          centerTitle: false,
-          customTitle: const Row(
-            children: [
-              BookLogo(size: 38),
-              SizedBox(width: 10),
-              Text('Ham Học'),
-            ],
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Thiết lập lộ trình',
-              icon: const Icon(Icons.tune_rounded),
-              onPressed: () => context.router.push(const OnboardingRoute()),
-            ),
-          ],
-        ),
-        useSafeArea: true,
-        body: LearningContent([
-          const LearningHeading('Tiếp tục học tiếng Hàn!'),
-          const Wrap(
-            spacing: 8,
-            runSpacing: 10,
-            children: [
-              _Status(
-                Icons.local_fire_department_rounded,
-                '3 ngày',
-                AppColors.streak,
-                'Streak 3 ngày',
-              ),
-              _Status(
-                Icons.favorite_rounded,
-                '5 Tim',
-                AppColors.error,
-                '5 Tim',
-              ),
-              _Status(Icons.bolt_rounded, '120 XP', AppColors.xp, '120 XP'),
-              _Status(
-                Icons.diamond_outlined,
-                '0 Gem',
-                AppColors.indigo,
-                '0 Gem',
-              ),
-            ],
-          ),
-          const LearningCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => LearningPreview(
+    child: AppBackground(
+      gradient: AppTheme.learningBackground,
+      child: BaseScaffold(
+        configs: BaseScaffoldConfigs(
+          appBar: BaseAppBar(
+            showLeading: false,
+            centerTitle: false,
+            customTitle: const Row(
               children: [
-                Text('Mục tiêu hôm nay • 10/20 XP'),
-                SizedBox(height: 10),
-                LearningProgress(value: 10 / 20, label: 'Hôm nay 10/20 XP'),
+                BookLogo(size: 38),
+                SizedBox(width: 10),
+                Text('Ham Học'),
               ],
             ),
+            actions: [
+              IconButton(
+                tooltip: 'Thiết lập lộ trình',
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () =>
+                    context.router.root.push(const OnboardingRoute()),
+              ),
+            ],
           ),
-          const LearningCard(
-            highlight: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tiếng Hàn',
-                  style: TextStyle(
-                    color: AppColors.korean,
-                    fontWeight: FontWeight.bold,
+          useSafeArea: true,
+          body: LearningContent.preview(
+            const [
+              SkeletonBlock.heading,
+              SkeletonBlock.tiles,
+              SkeletonBlock.row,
+              SkeletonBlock.card,
+              SkeletonBlock.row,
+              SkeletonBlock.row,
+              SkeletonBlock.row,
+            ],
+            [
+              const LearningHeading('Tiếp tục học tiếng Hàn!'),
+              const Wrap(
+                spacing: 8,
+                runSpacing: 10,
+                children: [
+                  _Status(
+                    Icons.local_fire_department_rounded,
+                    '3 ngày',
+                    AppColors.streak,
+                    'Streak 3 ngày',
                   ),
+                  _Status(
+                    Icons.favorite_rounded,
+                    '5 Tim',
+                    AppColors.error,
+                    '5 Tim',
+                  ),
+                  _Status(Icons.bolt_rounded, '120 XP', AppColors.xp, '120 XP'),
+                  _Status(
+                    Icons.diamond_outlined,
+                    '0 Gem',
+                    AppColors.indigo,
+                    '0 Gem',
+                  ),
+                ],
+              ),
+              const LearningCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Mục tiêu hôm nay • 10/20 XP'),
+                    SizedBox(height: 10),
+                    LearningProgress(value: 10 / 20, label: 'Hôm nay 10/20 XP'),
+                  ],
                 ),
-                LearningHeading('L0 — Nền tảng'),
-                SizedBox(height: 8),
-                Text('Unit 1 • Hangul • 2/8'),
-                SizedBox(height: 8),
-                LearningProgress(
-                  value: 2 / 8,
-                  label: 'Tiến độ Unit 1 Hangul: 2/8',
+              ),
+              const LearningCard(
+                highlight: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tiếng Hàn',
+                      style: TextStyle(
+                        color: AppColors.korean,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    LearningHeading('L0 — Nền tảng'),
+                    SizedBox(height: 8),
+                    Text('Unit 1 • Hangul • 2/8'),
+                    SizedBox(height: 8),
+                    LearningProgress(
+                      value: 2 / 8,
+                      label: 'Tiến độ Unit 1 Hangul: 2/8',
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const LearningHeading('Lộ trình học'),
+              for (final (index, (title, icon, route)) in _path.indexed)
+                _LessonStep(
+                  title: title,
+                  icon: icon,
+                  index: index,
+                  route: route,
+                ),
+              const LearningHeading('Công cụ học'),
+              LearningCard(
+                child: Column(
+                  children: [
+                    LearningActionTile(
+                      icon: Icons.translate,
+                      label: 'Bảng Pinyin',
+                      onTap: () =>
+                          context.router.root.push(const PinyinRoute()),
+                    ),
+                    LearningActionTile(
+                      icon: Icons.draw_outlined,
+                      label: 'Luyện viết',
+                      onTap: () =>
+                          context.router.root.push(const WritingRoute()),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const LearningHeading('Lộ trình học'),
-          for (final (index, (title, icon, route)) in _path.indexed)
-            _LessonStep(title: title, icon: icon, index: index, route: route),
-          const LearningHeading('Công cụ học'),
-          LearningCard(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.translate),
-                  title: const Text('Bảng Pinyin'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.router.push(const PinyinRoute()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.draw_outlined),
-                  title: const Text('Luyện viết'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.router.push(const WritingRoute()),
-                ),
-              ],
-            ),
-          ),
-        ]),
-        bottomNavigationBar: const LearningNavigation(
-          activeTab: LearningTab.home,
         ),
       ),
     ),

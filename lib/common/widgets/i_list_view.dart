@@ -4,6 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 
+import 'content_loading.dart';
+
 /// ListView có pull-to-refresh + load more (easy_refresh).
 ///
 /// Dùng cùng [IListMixin]: truyền `controller: cubit.refreshController`.
@@ -121,7 +123,7 @@ class IListView extends StatelessWidget {
             hasScrollBody: false,
             child: isLoading
                 ? loadingWidget ??
-                      const Center(child: CircularProgressIndicator())
+                      const ContentSkeleton(blocks: ContentSkeleton.listRows)
                 : emptyWidget!,
           ),
         ],
