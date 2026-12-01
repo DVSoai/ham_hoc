@@ -4,6 +4,7 @@ final class HangulContent {
     required this.overviewNote,
     required this.vowels,
     required this.initialIeungNote,
+    required this.batchimNote,
     required this.examples,
   });
 
@@ -11,6 +12,7 @@ final class HangulContent {
   final String overviewNote;
   final List<HangulVowel> vowels;
   final String initialIeungNote;
+  final String batchimNote;
   final List<HangulSyllable> examples;
 }
 

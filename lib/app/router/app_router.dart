@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show Key;
 import '../../features/daily_goal/presentation/pages/daily_goal_page.dart';
 import '../../features/flashcard/presentation/pages/flashcard_page.dart';
 import '../../features/grammar/presentation/pages/grammar_page.dart';
-import '../../features/hangul/presentation/pages/hangul_page.dart';
+import '../../features/hangul/presentation/pages/alphabet_hub_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/lesson_player/presentation/pages/lesson_player_page.dart';
 import '../../features/lesson_result/presentation/pages/lesson_result_page.dart';
@@ -52,7 +52,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           path: 'hangul',
           page: alphabetTab.page,
-          children: [AutoRoute(path: '', page: HangulRoute.page)],
+          children: [AutoRoute(path: '', page: AlphabetHubRoute.page)],
         ),
         AutoRoute(
           path: 'wordbook',

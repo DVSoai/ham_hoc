@@ -5,19 +5,18 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
   const FakeHomeDatasource()
     : super(
         const HomeContent(
-          language: 'Tiếng Hàn',
           greeting: 'Chào mừng, Bạn học!',
-          level: 'L0 — Nền tảng',
+
           unit: 1,
           unitName: 'Làm quen',
-          unitCompleted: 1,
+
           unitTotal: 5,
-          streakDays: 3,
+
           hearts: 5,
-          xp: 120,
+
           gems: 0,
           todayXp: 10,
-          goalXp: 20,
+
           path: [
             LearningPathEntry(
               title: 'Xin chào!',

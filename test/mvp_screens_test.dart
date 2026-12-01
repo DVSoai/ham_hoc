@@ -14,7 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
-import 'package:ham_hoc/shared/domain/entities/course_language.dart';
+import 'package:ham_hoc/shared/domain/entities/course.dart';
+import 'package:ham_hoc/shared/domain/repositories/learning_preferences_repository.dart';
 import 'package:ham_hoc/common/widgets/learning_widgets.dart'
     show LearningChoice, LearningFlag, PronunciationButton;
 import 'package:ham_hoc/common/widgets/content_loading.dart';
@@ -32,8 +33,8 @@ import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart
 import 'package:ham_hoc/core/base/screen/app_background.dart';
 import 'package:ham_hoc/core/base/screen/base_app_bar.dart';
 import 'package:ham_hoc/core/base/screen/base_scaffold.dart';
-import 'package:ham_hoc/core/di/injector.dart';
-import 'package:ham_hoc/core/router/app_router.dart';
+import 'package:ham_hoc/app/di/injector.dart';
+import 'package:ham_hoc/app/router/app_router.dart';
 import 'package:ham_hoc/core/localization/app_locales.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,7 +106,7 @@ void main() {
       expect(find.text('Tiếng Hàn'), findsOneWidget);
       expect(find.text('Tiếng Trung'), findsNothing);
       expect(find.text('10 / 30 XP'), findsOneWidget);
-      expect(sl<LocalLearningPreferences>().sound, isFalse);
+      expect(sl<LearningPreferencesRepository>().read().sound, isFalse);
     },
   );
 
@@ -130,13 +131,27 @@ void main() {
     );
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
-    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
-    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isFalse);
+    expect(
+      sl<LearningPreferencesRepository>().read().activeCourse.course,
+      Course.korean,
+    );
+    expect(
+      sl<LearningPreferencesRepository>().read().hasCompletedOnboarding,
+      isFalse,
+    );
     router.push(DailyGoalRoute());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bắt đầu học'));
     await tester.pumpAndSettle();
-    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isTrue);
+    expect(
+      sl<LearningPreferencesRepository>().read().hasCompletedOnboarding,
+      isTrue,
+    );
+    expect(
+      sl<LearningPreferencesRepository>().read().activeCourse.enrollment.goal,
+      'communication',
+    );
+    expect(sl<SharedPreferences>().getString('learning.course'), 'vi-ko');
     expect(router.currentPath, '/');
     expect(find.text('Tiếng Hàn'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 4));
@@ -173,7 +188,6 @@ void main() {
         }
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      addTearDown(preferences.dispose);
 
       final first = speech.speak('fails', 'en-GB');
       final next = speech.speak('ready', 'en-GB');
@@ -198,7 +212,7 @@ void main() {
     lesson.pending.complete(
       const Right(
         LessonPlayerContent(
-          language: CourseLanguage.english,
+          language: Course.english,
           number: 1,
           total: 1,
           hearts: 5,
@@ -211,7 +225,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
+    expect(
+      sl<LearningPreferencesRepository>().read().activeCourse.course,
+      Course.korean,
+    );
     final speaker = tester.widget<PronunciationButton>(
       find.byType(PronunciationButton),
     );
@@ -411,11 +428,12 @@ void main() {
         .read<HangulCubit>();
     await tester.tap(find.text('Nguyên âm (10)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Bảng Pinyin'));
+    expect(find.byTooltip('Bảng Pinyin'), findsNothing);
+    expect(find.text('Batchim'), findsOneWidget);
+    await tester.tap(find.text('Batchim'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
-    expect(router.currentPath, '/pinyin');
-    await tester.binding.handlePopRoute();
+    expect(find.text('Batchim (phụ âm cuối)'), findsOneWidget);
+    await tester.tap(find.text('Nguyên âm (10)'));
     await tester.pumpAndSettle();
     expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
 
@@ -550,7 +568,7 @@ class _RetryWordbook implements WordbookRepository {
     }
     return const Right([
       WordbookEntry(
-        language: CourseLanguage.korean,
+        language: Course.korean,
         word: '사과',
         romanization: 'sa-gwa',
         meaning: 'Quả táo',

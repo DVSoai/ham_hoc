@@ -1,17 +1,15 @@
 import 'package:equatable/equatable.dart';
 
-import '../models/learning_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 final class OnboardingState extends Equatable {
-  const OnboardingState({this.selectedLanguage = LearningLanguage.korean});
+  const OnboardingState({this.selectedCourse = Course.korean});
 
-  final LearningLanguage selectedLanguage;
+  final Course selectedCourse;
 
-  OnboardingState copyWith({LearningLanguage? selectedLanguage}) =>
-      OnboardingState(
-        selectedLanguage: selectedLanguage ?? this.selectedLanguage,
-      );
+  OnboardingState copyWith({Course? selectedCourse}) =>
+      OnboardingState(selectedCourse: selectedCourse ?? this.selectedCourse);
 
   @override
-  List<Object?> get props => [selectedLanguage];
+  List<Object?> get props => [selectedCourse];
 }

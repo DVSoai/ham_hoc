@@ -11,6 +11,22 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [AlphabetHubPage]
+class AlphabetHubRoute extends PageRouteInfo<void> {
+  const AlphabetHubRoute({List<PageRouteInfo>? children})
+    : super(AlphabetHubRoute.name, initialChildren: children);
+
+  static const String name = 'AlphabetHubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AlphabetHubPage();
+    },
+  );
+}
+
+/// generated route for
 /// [DailyGoalPage]
 class DailyGoalRoute extends PageRouteInfo<DailyGoalRouteArgs> {
   DailyGoalRoute({
@@ -87,22 +103,6 @@ class GrammarRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const GrammarPage();
-    },
-  );
-}
-
-/// generated route for
-/// [HangulPage]
-class HangulRoute extends PageRouteInfo<void> {
-  const HangulRoute({List<PageRouteInfo>? children})
-    : super(HangulRoute.name, initialChildren: children);
-
-  static const String name = 'HangulRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const HangulPage();
     },
   );
 }

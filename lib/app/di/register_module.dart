@@ -40,19 +40,31 @@ import '../../features/wordbook/domain/repositories/wordbook_repository.dart';
 import '../../features/wordbook/data/repositories/preview_wordbook_repository.dart';
 import '../../features/wordbook/domain/usecases/get_wordbook_page.dart';
 import '../../shared/data/repositories/sample_learning_preview_repository.dart';
+import '../../shared/data/repositories/course_learning_preview_repository.dart';
+import '../../shared/domain/entities/course.dart';
 import '../../shared/domain/repositories/learning_preview_repository.dart';
 import '../../shared/domain/usecases/load_learning_preview.dart';
 import '../router/app_router.dart';
+import '../../shared/domain/repositories/learning_preferences_repository.dart';
+import '../../shared/domain/usecases/manage_learning_preferences.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  ManageLearningPreferences learningPreferences(
+    LearningPreferencesRepository repository,
+  ) => ManageLearningPreferences(repository);
+
   @preResolve
   Future<SharedPreferences> get sharedPreferences =>
       SharedPreferences.getInstance();
 
   @lazySingleton
-  WordbookRepository get wordbookRepository =>
-      const PreviewWordbookRepository(FakeWordbookDatasource());
+  WordbookRepository wordbookRepository(
+    LearningPreferencesRepository preferences,
+  ) => PreviewWordbookRepository(preferences, const {
+    Course.korean: FakeWordbookDatasource(),
+  });
 
   @lazySingleton
   GetWordbookPage wordbookPage(WordbookRepository repository) =>
@@ -103,10 +115,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<FlashcardContent> get flashcardRepository =>
-      const SampleLearningPreviewRepository<FlashcardContent>(
-        FakeFlashcardDatasource(),
-      );
+  LearningPreviewRepository<FlashcardContent> flashcardRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeFlashcardDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<FlashcardContent> flashcardContent(
@@ -125,10 +138,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<HangulContent> get hangulRepository =>
-      const SampleLearningPreviewRepository<HangulContent>(
-        FakeHangulDatasource(),
-      );
+  LearningPreviewRepository<HangulContent> hangulRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeHangulDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<HangulContent> hangulContent(
@@ -180,10 +194,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<ProfileContent> get profileRepository =>
-      const SampleLearningPreviewRepository<ProfileContent>(
-        FakeProfileDatasource(),
-      );
+  LearningPreviewRepository<ProfileContent> profileRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeProfileDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<ProfileContent> profileContent(
@@ -191,8 +206,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<HomeContent> get homeRepository =>
-      const SampleLearningPreviewRepository<HomeContent>(FakeHomeDatasource());
+  LearningPreviewRepository<HomeContent> homeRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeHomeDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<HomeContent> homeContent(
@@ -222,10 +240,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<LearningPathContent> get learningPathRepository =>
-      const SampleLearningPreviewRepository<LearningPathContent>(
-        FakeLearningPathDatasource(),
-      );
+  LearningPreviewRepository<LearningPathContent> learningPathRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeLearningPathDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<LearningPathContent> learningPathContent(

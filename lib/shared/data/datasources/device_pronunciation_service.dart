@@ -2,13 +2,13 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../services/pronunciation_service.dart';
-import 'local_learning_preferences.dart';
+import '../../domain/repositories/learning_preferences_repository.dart';
 
 @LazySingleton(as: PronunciationService)
 class DevicePronunciationService implements PronunciationService {
   DevicePronunciationService(this._preferences) : _speech = FlutterTts();
 
-  final LocalLearningPreferences _preferences;
+  final LearningPreferencesRepository _preferences;
   final FlutterTts _speech;
   Future<void> _pending = Future.value();
 
@@ -21,12 +21,12 @@ class DevicePronunciationService implements PronunciationService {
 
   Future<bool> _play(String text, String locale) async {
     try {
-      if (!_preferences.sound) return false;
+      if (!_preferences.read().sound) return false;
       await _speech.stop();
       final available = await _speech.isLanguageAvailable(locale);
       if (available != true && available != 1) return false;
       await _speech.setLanguage(locale);
-      if (!_preferences.sound) return false;
+      if (!_preferences.read().sound) return false;
       return await _speech.speak(text) == 1;
     } catch (_) {
       return false;

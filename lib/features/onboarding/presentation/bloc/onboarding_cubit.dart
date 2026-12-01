@@ -1,29 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../shared/domain/entities/course_language.dart';
 
-import '../../../../shared/data/datasources/local_learning_preferences.dart';
-
-import '../models/learning_language.dart';
+import '../../../../shared/domain/entities/course.dart';
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 import 'onboarding_state.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
-  OnboardingCubit(this._preferences)
-    : super(
-        OnboardingState(
-          selectedLanguage: LearningLanguage.values.firstWhere(
-            (option) => option.name == _preferences.language.name,
-          ),
-        ),
-      );
+  OnboardingCubit(this._active)
+    : super(OnboardingState(selectedCourse: _active.state.activeCourse.course));
 
-  final LocalLearningPreferences _preferences;
+  final ActiveCourseCubit _active;
 
-  Future<void> save() => _preferences.setLanguage(
-    CourseLanguage.values.byName(state.selectedLanguage.name),
-  );
+  void proceed() => _active.chooseCourse(state.selectedCourse);
 
-  void select(LearningLanguage language) {
-    if (!language.isAvailable) return;
-    emit(state.copyWith(selectedLanguage: language));
+  void select(Course course) {
+    if (course.isAvailable) emit(state.copyWith(selectedCourse: course));
   }
 }

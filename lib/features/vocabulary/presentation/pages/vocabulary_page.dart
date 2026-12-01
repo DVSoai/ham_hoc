@@ -11,7 +11,7 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/router/app_router.dart';
+import '../../../../app/router/app_router.dart';
 import '../bloc/vocabulary_cubit.dart';
 import '../bloc/vocabulary_state.dart';
 import '../../domain/entities/vocabulary_content.dart';

@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 final class VocabularyContent {
   const VocabularyContent({
@@ -14,7 +14,7 @@ final class VocabularyContent {
     required this.sentenceRomanization,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final int position;
   final int total;
   final String word;

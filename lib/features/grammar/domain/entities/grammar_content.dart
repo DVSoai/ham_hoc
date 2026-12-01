@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 final class GrammarContent {
   const GrammarContent({
@@ -39,7 +39,7 @@ final class GrammarExample {
     required this.illustration,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final String sentence;
   final String translation;
   final String romanization;

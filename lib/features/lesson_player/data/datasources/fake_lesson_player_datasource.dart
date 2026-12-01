@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/data/datasources/sample_learning_preview_source.dart';
 import '../../domain/entities/lesson_player_content.dart';
 import '../../../../shared/domain/entities/learning_answer.dart';
@@ -8,7 +8,7 @@ class FakeLessonPlayerDatasource
   const FakeLessonPlayerDatasource()
     : super(
         const LessonPlayerContent(
-          language: CourseLanguage.korean,
+          language: Course.korean,
           number: 4,
           total: 10,
           hearts: 5,

@@ -104,6 +104,8 @@ class FakeHangulDatasource extends SampleLearningPreviewSource<HangulContent> {
             HangulVowel(letter: 'ㅡ', romanization: 'eu'),
             HangulVowel(letter: 'ㅣ', romanization: 'i'),
           ],
+          batchimNote:
+              'Batchim là phụ âm ở cuối âm tiết. Ví dụ: trong 강, ㅇ là batchim và đọc là “ng”.',
           initialIeungNote:
               'ㅇ không phát âm khi đứng đầu âm tiết, chỉ đọc là “ng” khi đứng cuối âm tiết.',
           examples: [

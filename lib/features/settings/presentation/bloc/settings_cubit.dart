@@ -1,8 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../common/widgets/app_toast.dart';
-
-import '../../../../shared/data/datasources/local_learning_preferences.dart';
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 
 import 'settings_state.dart';
 
@@ -10,12 +8,12 @@ class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._preferences)
     : super(
         SettingsState(
-          notifications: _preferences.reminders,
-          sound: _preferences.sound,
+          notifications: _preferences.state.reminders,
+          sound: _preferences.state.sound,
         ),
       );
 
-  final LocalLearningPreferences _preferences;
+  final ActiveCourseCubit _preferences;
 
   Future<void> setNotifications(bool value) =>
       _save(() => _preferences.setReminders(value));
@@ -24,18 +22,19 @@ class SettingsCubit extends Cubit<SettingsState> {
       _save(() => _preferences.setSound(value));
 
   Future<void> _save(Future<void> Function() action) async {
+    if (!isClosed) emit(state.copyWith());
     try {
       await action();
       if (!isClosed) {
         emit(
           state.copyWith(
-            notifications: _preferences.reminders,
-            sound: _preferences.sound,
+            notifications: _preferences.state.reminders,
+            sound: _preferences.state.sound,
           ),
         );
       }
     } catch (_) {
-      AppToast.error('Không lưu được cài đặt. Vui lòng thử lại.');
+      if (!isClosed) emit(state.copyWith(saveFailed: true));
     }
   }
 }

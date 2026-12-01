@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/di/injector.dart';
-import '../../core/router/app_router.dart';
+import '../../app/di/injector.dart';
+import '../../app/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 
 enum ToastType { success, error, warning, info }

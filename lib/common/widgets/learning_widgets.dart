@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/di/injector.dart';
+import '../../app/di/injector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/services/pronunciation_service.dart';
-import '../../shared/data/datasources/local_learning_preferences.dart';
+import '../../shared/presentation/course/active_course_cubit.dart';
 import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'app_toast.dart';
 import 'content_loading.dart';
@@ -219,10 +219,10 @@ class PronunciationButton extends StatelessWidget {
   final double size;
 
   Future<void> _play(BuildContext context) async {
-    final preferences = sl<LocalLearningPreferences>();
-    if (!preferences.sound) return;
+    final preferences = context.read<ActiveCourseCubit>();
+    if (!preferences.state.sound) return;
     if (await sl<PronunciationService>().speak(text, locale)) return;
-    if (!context.mounted || !preferences.sound) return;
+    if (!context.mounted || !preferences.state.sound) return;
     AppToast.warning('Thiết bị chưa có giọng đọc cho ngôn ngữ này.');
   }
 

@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/di/injector.dart';
-import '../../../../shared/data/datasources/local_learning_preferences.dart';
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_actions.dart';
@@ -23,62 +22,67 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => SettingsCubit(sl<LocalLearningPreferences>()),
-    child: BlocBuilder<SettingsCubit, SettingsState>(
-      builder: (context, state) {
-        final cubit = context.read<SettingsCubit>();
-        return LearningPreview<SettingsContent>(
-          child: AppBackground(
-            gradient: AppTheme.learningBackground,
-            backgroundPainter: const LearningWaves(),
-            child: BaseScaffold(
-              configs: BaseScaffoldConfigs(
-                appBar: const BaseAppBar(title: 'Cài đặt'),
-                useSafeArea: true,
-                body: LearningContent<SettingsContent>.preview(
-                  const [
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                  ],
-                  (data) => [
-                    for (final item in data.items)
-                      LearningCard(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: switch (item.id) {
-                          SettingsItemId.notifications => SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            secondary: Icon(_icon(item.id)),
-                            title: Text(item.label),
-                            subtitle: Text(item.subtitle),
-                            value: state.notifications,
-                            onChanged: cubit.setNotifications,
-                          ),
-                          SettingsItemId.sound => SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            secondary: Icon(_icon(item.id)),
-                            title: Text(item.label),
-                            subtitle: Text(item.subtitle),
-                            value: state.sound,
-                            onChanged: cubit.setSound,
-                          ),
-                          _ => LearningActionTile(
-                            icon: _icon(item.id),
-                            label: item.label,
-                            subtitle: item.subtitle,
-                            onTap: () => AppToast.info(item.subtitle),
-                          ),
-                        },
-                      ),
-                  ],
+    create: (context) => SettingsCubit(context.read<ActiveCourseCubit>()),
+    child: BlocListener<SettingsCubit, SettingsState>(
+      listenWhen: (_, state) => state.saveFailed,
+      listener: (context, state) =>
+          AppToast.error('Không lưu được cài đặt. Vui lòng thử lại.'),
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, state) {
+          final cubit = context.read<SettingsCubit>();
+          return LearningPreview<SettingsContent>(
+            child: AppBackground(
+              gradient: AppTheme.learningBackground,
+              backgroundPainter: const LearningWaves(),
+              child: BaseScaffold(
+                configs: BaseScaffoldConfigs(
+                  appBar: const BaseAppBar(title: 'Cài đặt'),
+                  useSafeArea: true,
+                  body: LearningContent<SettingsContent>.preview(
+                    const [
+                      SkeletonBlock.row,
+                      SkeletonBlock.row,
+                      SkeletonBlock.row,
+                      SkeletonBlock.row,
+                      SkeletonBlock.row,
+                    ],
+                    (data) => [
+                      for (final item in data.items)
+                        LearningCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: switch (item.id) {
+                            SettingsItemId.notifications => SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              secondary: Icon(_icon(item.id)),
+                              title: Text(item.label),
+                              subtitle: Text(item.subtitle),
+                              value: state.notifications,
+                              onChanged: cubit.setNotifications,
+                            ),
+                            SettingsItemId.sound => SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              secondary: Icon(_icon(item.id)),
+                              title: Text(item.label),
+                              subtitle: Text(item.subtitle),
+                              value: state.sound,
+                              onChanged: cubit.setSound,
+                            ),
+                            _ => LearningActionTile(
+                              icon: _icon(item.id),
+                              label: item.label,
+                              subtitle: item.subtitle,
+                              onTap: () => AppToast.info(item.subtitle),
+                            ),
+                          },
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 
