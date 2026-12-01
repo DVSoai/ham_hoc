@@ -26,6 +26,7 @@ dependencies:
   dartz: ^0.10.1
   injectable: ^3.0.0
   supabase_flutter: ^2.12.4
+  easy_refresh: ^3.5.1
 
 dev_dependencies:
   flutter_test:

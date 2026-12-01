@@ -13,5 +13,18 @@
   "route_story": "Story",
   "route_flashcard": "Flashcard",
   "route_wordbook": "Sổ từ",
-  "route_profile": "Hồ sơ"
+  "route_profile": "Hồ sơ",
+  "common_unexpected_error": "Đã có lỗi xảy ra, vui lòng thử lại",
+  "list_pull_to_refresh": "Kéo xuống để làm mới",
+  "list_release_to_refresh": "Thả ra để làm mới",
+  "list_refreshing": "Đang làm mới...",
+  "list_refreshed": "Đã làm mới",
+  "list_refresh_failed": "Làm mới thất bại",
+  "list_last_updated": "Cập nhật lúc %T",
+  "list_pull_to_load": "Kéo lên để tải thêm",
+  "list_release_to_load": "Thả ra để tải thêm",
+  "list_loading": "Đang tải...",
+  "list_loaded": "Đã tải xong",
+  "list_load_failed": "Tải thất bại",
+  "list_no_more": "Không còn dữ liệu"
 }

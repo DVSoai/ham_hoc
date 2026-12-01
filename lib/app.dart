@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/di/injector.dart';
+import 'core/router/app_route_observer.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -14,7 +15,9 @@ class App extends StatelessWidget {
     title: AppConstants.appName,
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
-    routerConfig: sl<AppRouter>().config(),
+    routerConfig: sl<AppRouter>().config(
+      navigatorObservers: () => [appRouteObserver],
+    ),
     localizationsDelegates: context.localizationDelegates,
     supportedLocales: context.supportedLocales,
     locale: context.locale,
