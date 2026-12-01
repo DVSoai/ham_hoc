@@ -13,6 +13,7 @@ final class HomeContent {
     required this.todayXp,
 
     required this.path,
+    this.regional,
   });
 
   final String greeting;
@@ -28,6 +29,7 @@ final class HomeContent {
   final int todayXp;
 
   final List<LearningPathEntry> path;
+  final RegionalHomeContent? regional;
 }
 
 final class LearningPathEntry {
@@ -35,11 +37,15 @@ final class LearningPathEntry {
     required this.title,
     required this.status,
     this.destination,
+    this.romanization,
+    this.description,
   });
 
   final String title;
   final LessonStatus status;
   final LearningPathDestination? destination;
+  final String? romanization;
+  final String? description;
 }
 
 enum LessonStatus { completed, current, available, locked }
@@ -51,4 +57,18 @@ enum LearningPathDestination {
   practice,
   story,
   review,
+}
+
+final class RegionalHomeContent {
+  const RegionalHomeContent({
+    required this.level,
+    required this.currentLesson,
+    required this.reviewDue,
+    required this.topics,
+  });
+
+  final String level;
+  final int currentLesson;
+  final int reviewDue;
+  final List<String> topics;
 }

@@ -8,17 +8,30 @@ import '../../domain/repositories/learning_preferences_repository.dart';
 
 @LazySingleton(as: LearningPreferencesRepository)
 class LocalLearningPreferences implements LearningPreferencesRepository {
-  LocalLearningPreferences(this._preferences);
+  LocalLearningPreferences(this._preferences) : _preview = _buildPreview;
+
+  LocalLearningPreferences.preview(this._preferences, this._preview);
 
   final SharedPreferences _preferences;
+  final Course? _preview;
+
+  static final _buildPreview = switch (const String.fromEnvironment(
+    'HAM_HOC_PREVIEW_COURSE',
+  )) {
+    'vi-en' => Course.english,
+    'vi-zh' => Course.chinese,
+    _ => null,
+  };
 
   @override
   LearningPreferences read() {
     final code = _preferences.getString('learning.course');
-    final course = Course.values.firstWhere(
-      (course) => course.isAvailable && course.code == code,
-      orElse: () => Course.korean,
-    );
+    final course =
+        _preview ??
+        Course.values.firstWhere(
+          (course) => course.isAvailable && course.code == code,
+          orElse: () => Course.korean,
+        );
     final enrollment = _sampleEnrollments[course];
     return LearningPreferences(
       activeCourse: ActiveCourse(
@@ -31,7 +44,8 @@ class LocalLearningPreferences implements LearningPreferencesRepository {
         ),
       ),
       hasCompletedOnboarding:
-          _preferences.getBool('learning.onboarded') ?? false,
+          _preview != null ||
+          (_preferences.getBool('learning.onboarded') ?? false),
       goalXp: _preferences.getInt('learning.goalXp') ?? 20,
       reminderMinutes: _preferences.getInt('learning.reminderMinutes') ?? 1200,
       reminders: _preferences.getBool('learning.reminders') ?? true,

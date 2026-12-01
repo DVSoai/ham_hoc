@@ -33,63 +33,129 @@ class FakePinyinDatasource extends SampleLearningPreviewSource<PinyinContent> {
             ),
           ],
           initialGroups: [
-            PinyinInitialGroup(
-              label: 'Phụ âm hàng môi',
+            PinyinGroup(
+              label: 'Nhóm môi',
               entries: [
-                PinyinInitial(symbol: 'b', sample: '八'),
-                PinyinInitial(symbol: 'p', sample: '趴'),
-                PinyinInitial(symbol: 'm', sample: '妈'),
-                PinyinInitial(symbol: 'f', sample: '发'),
+                PinyinSound(symbol: 'b', sample: '八'),
+                PinyinSound(symbol: 'p', sample: '趴'),
+                PinyinSound(symbol: 'm', sample: '妈'),
+                PinyinSound(symbol: 'f', sample: '发'),
               ],
             ),
-            PinyinInitialGroup(
-              label: 'Phụ âm đầu lưỡi',
+            PinyinGroup(
+              label: 'Nhóm đầu lưỡi',
               entries: [
-                PinyinInitial(symbol: 'd', sample: '搭'),
-                PinyinInitial(symbol: 't', sample: '他'),
-                PinyinInitial(symbol: 'n', sample: '拿'),
-                PinyinInitial(symbol: 'l', sample: '拉'),
+                PinyinSound(symbol: 'd', sample: '搭'),
+                PinyinSound(symbol: 't', sample: '他'),
+                PinyinSound(symbol: 'n', sample: '拿'),
+                PinyinSound(symbol: 'l', sample: '拉'),
               ],
             ),
-            PinyinInitialGroup(
-              label: 'Phụ âm cuống lưỡi',
+            PinyinGroup(
+              label: 'Nhóm cuống lưỡi',
               entries: [
-                PinyinInitial(symbol: 'g', sample: '哥'),
-                PinyinInitial(symbol: 'k', sample: '科'),
-                PinyinInitial(symbol: 'h', sample: '喝'),
+                PinyinSound(symbol: 'g', sample: '哥'),
+                PinyinSound(symbol: 'k', sample: '科'),
+                PinyinSound(symbol: 'h', sample: '喝'),
               ],
             ),
-            PinyinInitialGroup(
-              label: 'Phụ âm mặt lưỡi',
+            PinyinGroup(
+              label: 'Nhóm mặt lưỡi',
               entries: [
-                PinyinInitial(symbol: 'j', sample: '鸡'),
-                PinyinInitial(symbol: 'q', sample: '七'),
-                PinyinInitial(symbol: 'x', sample: '西'),
+                PinyinSound(symbol: 'j', sample: '鸡'),
+                PinyinSound(symbol: 'q', sample: '七'),
+                PinyinSound(symbol: 'x', sample: '西'),
               ],
             ),
-            PinyinInitialGroup(
-              label: 'Phụ âm đầu lưỡi cong',
+            PinyinGroup(
+              label: 'Nhóm lưỡi cuộn',
               entries: [
-                PinyinInitial(symbol: 'zh', sample: '知'),
-                PinyinInitial(symbol: 'ch', sample: '吃'),
-                PinyinInitial(symbol: 'sh', sample: '诗'),
-                PinyinInitial(symbol: 'r', sample: '日'),
+                PinyinSound(symbol: 'zh', sample: '知'),
+                PinyinSound(symbol: 'ch', sample: '吃'),
+                PinyinSound(symbol: 'sh', sample: '诗'),
+                PinyinSound(symbol: 'r', sample: '日'),
               ],
             ),
-            PinyinInitialGroup(
-              label: 'Phụ âm răng',
+            PinyinGroup(
+              label: 'Nhóm răng',
               entries: [
-                PinyinInitial(symbol: 'z', sample: '资'),
-                PinyinInitial(symbol: 'c', sample: '疵'),
-                PinyinInitial(symbol: 's', sample: '丝'),
+                PinyinSound(symbol: 'z', sample: '资'),
+                PinyinSound(symbol: 'c', sample: '疵'),
+                PinyinSound(symbol: 's', sample: '丝'),
               ],
             ),
           ],
           semivowels: [
-            PinyinInitial(symbol: 'y', sample: '衣'),
-            PinyinInitial(symbol: 'w', sample: '乌'),
+            PinyinSound(symbol: 'y', sample: '衣'),
+            PinyinSound(symbol: 'w', sample: '乌'),
           ],
-          simpleFinals: 'a • o • e • i • u • ü',
+          finalGroups: [
+            PinyinGroup(
+              label: 'Nguyên âm đơn',
+              entries: [
+                PinyinSound(symbol: 'a', sample: '啊'),
+                PinyinSound(symbol: 'o', sample: '哦'),
+                PinyinSound(symbol: 'e', sample: '鹅'),
+                PinyinSound(symbol: 'i', sample: '衣'),
+                PinyinSound(symbol: 'u', sample: '乌'),
+                PinyinSound(symbol: 'ü', sample: '迂'),
+              ],
+            ),
+            PinyinGroup(
+              label: 'Vận mẫu kép',
+              entries: [
+                PinyinSound(symbol: 'ai', sample: '哀'),
+                PinyinSound(symbol: 'ei', sample: '欸'),
+                PinyinSound(symbol: 'ao', sample: '凹'),
+                PinyinSound(symbol: 'ou', sample: '欧'),
+              ],
+            ),
+            PinyinGroup(
+              label: 'Vận mẫu mũi',
+              entries: [
+                PinyinSound(symbol: 'an', sample: '安'),
+                PinyinSound(symbol: 'en', sample: '恩'),
+                PinyinSound(symbol: 'ang', sample: '昂'),
+                PinyinSound(symbol: 'eng', sample: '风'),
+                PinyinSound(symbol: 'ong', sample: '东'),
+              ],
+            ),
+            PinyinGroup(
+              label: 'Nhóm i-',
+              entries: [
+                PinyinSound(symbol: 'ia', sample: '呀'),
+                PinyinSound(symbol: 'ie', sample: '耶'),
+                PinyinSound(symbol: 'iao', sample: '腰'),
+                PinyinSound(symbol: 'iu', sample: '优'),
+                PinyinSound(symbol: 'ian', sample: '烟'),
+                PinyinSound(symbol: 'in', sample: '因'),
+                PinyinSound(symbol: 'iang', sample: '央'),
+                PinyinSound(symbol: 'ing', sample: '英'),
+                PinyinSound(symbol: 'iong', sample: '雍'),
+              ],
+            ),
+            PinyinGroup(
+              label: 'Nhóm u-',
+              entries: [
+                PinyinSound(symbol: 'ua', sample: '蛙'),
+                PinyinSound(symbol: 'uo', sample: '窝'),
+                PinyinSound(symbol: 'uai', sample: '歪'),
+                PinyinSound(symbol: 'ui', sample: '威'),
+                PinyinSound(symbol: 'uan', sample: '弯'),
+                PinyinSound(symbol: 'un', sample: '温'),
+                PinyinSound(symbol: 'uang', sample: '汪'),
+                PinyinSound(symbol: 'ueng', sample: '翁'),
+              ],
+            ),
+            PinyinGroup(
+              label: 'Nhóm ü-',
+              entries: [
+                PinyinSound(symbol: 'üe', sample: '约'),
+                PinyinSound(symbol: 'üan', sample: '冤'),
+                PinyinSound(symbol: 'ün', sample: '晕'),
+              ],
+            ),
+          ],
         ),
       );
 }

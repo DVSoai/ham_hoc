@@ -3,6 +3,9 @@ final class HangulContent {
     required this.consonants,
     required this.overviewNote,
     required this.vowels,
+    required this.doubleConsonants,
+    required this.compoundVowels,
+    required this.syllableNote,
     required this.initialIeungNote,
     required this.batchimNote,
     required this.examples,
@@ -11,6 +14,9 @@ final class HangulContent {
   final List<HangulConsonant> consonants;
   final String overviewNote;
   final List<HangulVowel> vowels;
+  final List<HangulConsonant> doubleConsonants;
+  final List<HangulVowel> compoundVowels;
+  final String syllableNote;
   final String initialIeungNote;
   final String batchimNote;
   final List<HangulSyllable> examples;
@@ -31,10 +37,15 @@ final class HangulConsonant {
 }
 
 final class HangulVowel {
-  const HangulVowel({required this.letter, required this.romanization});
+  const HangulVowel({
+    required this.letter,
+    required this.romanization,
+    required this.example,
+  });
 
   final String letter;
   final String romanization;
+  final String example;
 }
 
 final class HangulSyllable {

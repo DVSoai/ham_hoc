@@ -23,6 +23,8 @@ import '../../features/hangul/data/datasources/fake_hangul_datasource.dart';
 import '../../features/hangul/domain/entities/hangul_content.dart';
 import '../../features/pinyin/data/datasources/fake_pinyin_datasource.dart';
 import '../../features/pinyin/domain/entities/pinyin_content.dart';
+import '../../features/ipa/data/datasources/fake_ipa_datasource.dart';
+import '../../features/ipa/domain/entities/ipa_content.dart';
 import '../../features/lesson_player/data/datasources/fake_lesson_player_datasource.dart';
 import '../../features/lesson_player/domain/entities/lesson_player_content.dart';
 import '../../features/story/data/datasources/fake_story_datasource.dart';
@@ -32,6 +34,8 @@ import '../../features/lesson_result/domain/entities/lesson_result_content.dart'
 import '../../features/profile/data/datasources/fake_profile_datasource.dart';
 import '../../features/profile/domain/entities/profile_content.dart';
 import '../../features/home/data/datasources/fake_home_datasource.dart';
+import '../../features/home/data/datasources/fake_chinese_home_datasource.dart';
+import '../../features/home/data/datasources/fake_english_home_datasource.dart';
 import '../../features/home/domain/entities/home_content.dart';
 import '../../features/writing/data/datasources/fake_writing_datasource.dart';
 import '../../features/writing/domain/entities/writing_content.dart';
@@ -50,6 +54,15 @@ import '../../shared/domain/usecases/manage_learning_preferences.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  LearningPreviewRepository<IpaContent> get ipaRepository =>
+      const SampleLearningPreviewRepository(FakeIpaDatasource());
+
+  @lazySingleton
+  LoadLearningPreview<IpaContent> ipaContent(
+    LearningPreviewRepository<IpaContent> repository,
+  ) => LoadLearningPreview(repository);
+
   @lazySingleton
   ManageLearningPreferences learningPreferences(
     LearningPreferencesRepository repository,
@@ -210,6 +223,8 @@ abstract class RegisterModule {
     LearningPreferencesRepository preferences,
   ) => CourseLearningPreviewRepository(preferences, const {
     Course.korean: FakeHomeDatasource(),
+    Course.chinese: FakeChineseHomeDatasource(),
+    Course.english: FakeEnglishHomeDatasource(),
   });
 
   @lazySingleton

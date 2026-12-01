@@ -211,11 +211,13 @@ class PronunciationButton extends StatelessWidget {
     required this.locale,
     this.size = 42,
     this.tooltip = 'Nghe phát âm',
+    this.label,
   });
 
   final String text;
   final String locale;
   final String tooltip;
+  final String? label;
   final double size;
 
   Future<void> _play(BuildContext context) async {
@@ -227,17 +229,29 @@ class PronunciationButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: AppColors.indigoSoft,
-      fixedSize: Size.square(size),
-      minimumSize: Size.square(size),
-      padding: EdgeInsets.zero,
-    ),
-    onPressed: () => _play(context),
-    icon: const Icon(LucideIcons.volume2, color: AppColors.indigo),
-  );
+  Widget build(BuildContext context) {
+    if (label case final text?) {
+      return Tooltip(
+        message: tooltip,
+        child: OutlinedButton.icon(
+          onPressed: () => _play(context),
+          icon: const Icon(LucideIcons.play, size: 15),
+          label: Text(text),
+        ),
+      );
+    }
+    return IconButton(
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.indigoSoft,
+        fixedSize: Size.square(size),
+        minimumSize: Size.square(size),
+        padding: EdgeInsets.zero,
+      ),
+      onPressed: () => _play(context),
+      icon: const Icon(LucideIcons.volume2, color: AppColors.indigo),
+    );
+  }
 }
 
 class LearningBrand extends StatelessWidget {

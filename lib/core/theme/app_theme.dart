@@ -57,7 +57,21 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 70,
         backgroundColor: AppColors.white,
-        indicatorColor: colorScheme.primaryContainer,
+        indicatorColor: AppColors.indigoSoft,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.indigo
+                : AppColors.textSecondary,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.indigo
+                : AppColors.textSecondary,
+          ),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

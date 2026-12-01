@@ -11,6 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ham_hoc/features/ipa/data/datasources/fake_ipa_datasource.dart';
+import 'package:ham_hoc/features/pinyin/data/datasources/fake_pinyin_datasource.dart';
+import 'package:ham_hoc/features/hangul/data/datasources/fake_hangul_datasource.dart';
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
@@ -52,6 +55,7 @@ Future<AppRouter> pumpApp(
   LearningPreviewRepository<LessonPlayerContent>? preview,
   WordbookRepository? wordbook,
   bool startAtSplash = false,
+  Course? previewCourse,
   Map<String, Object> storedPreferences = const {},
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -60,6 +64,14 @@ Future<AppRouter> pumpApp(
   addTearDown(sl.reset);
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
+  if (previewCourse != null) {
+    final preferences = LocalLearningPreferences.preview(
+      sl<SharedPreferences>(),
+      previewCourse,
+    );
+    await sl.unregister<LearningPreferencesRepository>();
+    sl.registerSingleton<LearningPreferencesRepository>(preferences);
+  }
   if (preview != null) {
     await sl.unregister<LoadLearningPreview<LessonPlayerContent>>();
     sl.registerSingleton(LoadLearningPreview<LessonPlayerContent>(preview));
@@ -89,6 +101,61 @@ Future<AppRouter> pumpApp(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('reference datasets preserve the specified sound counts', () async {
+    final pinyin = await const FakePinyinDatasource().fetch();
+    expect(pinyin.tones.map((tone) => tone.pinyin), ['mā', 'má', 'mǎ', 'mà']);
+    expect(
+      pinyin.initialGroups.expand((group) => group.entries),
+      hasLength(21),
+    );
+    expect(pinyin.semivowels.map((sound) => sound.symbol), ['y', 'w']);
+    expect(pinyin.finalGroups.expand((group) => group.entries), hasLength(35));
+
+    final ipa = await const FakeIpaDatasource().fetch();
+    expect(ipa.groups.map((group) => group.sounds.length), [12, 8, 24]);
+    expect(
+      ipa.groups.last.sounds.map((sound) => sound.symbol),
+      contains('/ʒ/'),
+    );
+
+    final hangul = await const FakeHangulDatasource().fetch();
+    expect(hangul.consonants, hasLength(14));
+    expect(hangul.doubleConsonants, hasLength(5));
+    expect(hangul.vowels, hasLength(10));
+    expect(hangul.compoundVowels, hasLength(11));
+  });
+
+  for (final course in [Course.chinese, Course.english]) {
+    testWidgets(
+      '${course.code} Home and alphabet reference follow ActiveCourse',
+      (tester) async {
+        await pumpApp(tester, previewCourse: course);
+        final chinese = course == Course.chinese;
+        expect(
+          find.text(chinese ? 'Unit 1 • Xin chào' : 'Unit 1 • Hello'),
+          findsOneWidget,
+        );
+        expect(find.text('120'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('Bài 4'), 250);
+        await tester.tap(find.text('Bài 4'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Bài 4 chưa mở khóa. Hãy hoàn thành bài trước.'),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+        await tester.tap(find.widgetWithText(NavigationDestination, 'Học'));
+        await tester.pumpAndSettle();
+        expect(find.text(chinese ? 'Bảng Pinyin' : 'Bảng IPA'), findsOneWidget);
+        expect(
+          find.text(chinese ? '4 thanh điệu' : 'Nguyên âm đơn (12 âm)'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'a returning learner with a legacy Chinese choice sees Korean Home',
     (tester) async {

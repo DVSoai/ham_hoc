@@ -8,6 +8,9 @@ import '../../../../shared/presentation/course/course_style.dart';
 import '../../../../shared/domain/repositories/learning_preferences_repository.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
+import '../../../../common/widgets/app_toast.dart';
+import '../../../../shared/domain/entities/course.dart';
+import 'regional_home.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -20,6 +23,21 @@ import '../../domain/entities/home_content.dart';
 @RoutePage()
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<ActiveCourseCubit, LearningPreferences>(
+        builder: (context, preferences) {
+          final course = preferences.activeCourse.course;
+          return course == Course.korean
+              ? const _KoreanHome()
+              : RegionalHome(preferences, key: ValueKey(course.code));
+        },
+      );
+}
+
+class _KoreanHome extends StatelessWidget {
+  const _KoreanHome();
 
   @override
   Widget build(BuildContext context) => LearningPreview<HomeContent>(
@@ -162,7 +180,6 @@ class HomePage extends StatelessWidget {
                       children: [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          enabled: entry.status != LessonStatus.locked,
                           leading: switch (entry.status) {
                             LessonStatus.locked => const Icon(LucideIcons.lock),
                             LessonStatus.completed => const Icon(
@@ -182,7 +199,9 @@ class HomePage extends StatelessWidget {
                             _ => null,
                           },
                           onTap: entry.status == LessonStatus.locked
-                              ? null
+                              ? () => AppToast.info(
+                                  'Bài ${index + 1} chưa mở khóa. Hãy hoàn thành bài trước.',
+                                )
                               : () => _openStep(context, entry.destination),
                           trailing: entry.status == LessonStatus.available
                               ? const Icon(

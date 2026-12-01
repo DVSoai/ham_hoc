@@ -23,6 +23,7 @@ import 'package:ham_hoc/features/hangul/domain/entities/hangul_content.dart'
     as _i610;
 import 'package:ham_hoc/features/home/domain/entities/home_content.dart'
     as _i462;
+import 'package:ham_hoc/features/ipa/domain/entities/ipa_content.dart' as _i357;
 import 'package:ham_hoc/features/learning_path/domain/entities/learning_path_content.dart'
     as _i884;
 import 'package:ham_hoc/features/lesson_player/domain/entities/lesson_player_content.dart'
@@ -78,6 +79,9 @@ extension GetItInjectableX on _i174.GetIt {
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i357.IpaContent>>(
+      () => registerModule.ipaRepository,
     );
     gh.lazySingleton<_i571.LearningPreviewRepository<_i1023.OnboardingContent>>(
       () => registerModule.onboardingRepository,
@@ -214,6 +218,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(
       () => registerModule.hangulContent(
         gh<_i571.LearningPreviewRepository<_i610.HangulContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i357.IpaContent>>(
+      () => registerModule.ipaContent(
+        gh<_i571.LearningPreviewRepository<_i357.IpaContent>>(),
       ),
     );
     gh.lazySingleton<_i901.ManageLearningPreferences>(

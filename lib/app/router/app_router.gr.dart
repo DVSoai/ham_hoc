@@ -238,18 +238,51 @@ class OnboardingRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [PinyinPage]
-class PinyinRoute extends PageRouteInfo<void> {
-  const PinyinRoute({List<PageRouteInfo>? children})
-    : super(PinyinRoute.name, initialChildren: children);
+class PinyinRoute extends PageRouteInfo<PinyinRouteArgs> {
+  PinyinRoute({
+    Key? key,
+    bool inAlphabetHub = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PinyinRoute.name,
+         args: PinyinRouteArgs(key: key, inAlphabetHub: inAlphabetHub),
+         initialChildren: children,
+       );
 
   static const String name = 'PinyinRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const PinyinPage();
+      final args = data.argsAs<PinyinRouteArgs>(
+        orElse: () => const PinyinRouteArgs(),
+      );
+      return PinyinPage(key: args.key, inAlphabetHub: args.inAlphabetHub);
     },
   );
+}
+
+class PinyinRouteArgs {
+  const PinyinRouteArgs({this.key, this.inAlphabetHub = false});
+
+  final Key? key;
+
+  final bool inAlphabetHub;
+
+  @override
+  String toString() {
+    return 'PinyinRouteArgs{key: $key, inAlphabetHub: $inAlphabetHub}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PinyinRouteArgs) return false;
+    return key == other.key && inAlphabetHub == other.inAlphabetHub;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ inAlphabetHub.hashCode;
 }
 
 /// generated route for
