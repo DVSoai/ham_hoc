@@ -115,11 +115,15 @@ class OnboardingPage extends StatelessWidget {
                         label: option.label,
                         icon: LucideIcons.languages,
                         iconColor: option.color,
-                        subtitle: option.englishLabel,
+                        subtitle: option.isAvailable
+                            ? option.englishLabel
+                            : 'Sắp ra mắt',
                         leading: LearningFlag(option.flag),
                         minHeight: 70,
                         selected: state.selectedLanguage == option,
-                        onTap: () => cubit.select(option),
+                        onTap: option.isAvailable
+                            ? () => cubit.select(option)
+                            : null,
                       ),
                   ],
                 ),

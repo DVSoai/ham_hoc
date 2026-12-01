@@ -137,7 +137,7 @@ class GrammarPage extends StatelessWidget {
               const LearningHeading('Ví dụ cụ thể'),
               for (final example in data.examples)
                 LearningExampleCard(
-                  locale: coursePronunciationLocale,
+                  locale: example.language.locale,
                   sentence: example.sentence,
                   illustration: example.illustration,
                   romanization: example.romanization,

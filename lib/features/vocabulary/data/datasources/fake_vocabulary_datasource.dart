@@ -1,3 +1,4 @@
+import '../../../../shared/domain/entities/course_language.dart';
 import '../../../../shared/data/datasources/sample_learning_preview_source.dart';
 import '../../domain/entities/vocabulary_content.dart';
 
@@ -6,6 +7,7 @@ class FakeVocabularyDatasource
   const FakeVocabularyDatasource()
     : super(
         const VocabularyContent(
+          language: CourseLanguage.korean,
           position: 1,
           total: 5,
           word: '사과',

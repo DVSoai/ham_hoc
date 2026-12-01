@@ -80,7 +80,7 @@ class FlashcardPage extends StatelessWidget {
                             ),
                           ),
                           PronunciationButton(
-                            locale: coursePronunciationLocale,
+                            locale: data.language.locale,
                             text: data.word,
                           ),
                           TextButton(

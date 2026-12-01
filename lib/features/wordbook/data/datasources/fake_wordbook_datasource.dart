@@ -1,3 +1,4 @@
+import '../../../../shared/domain/entities/course_language.dart';
 import '../../domain/entities/wordbook_entry.dart';
 import 'wordbook_datasource.dart';
 
@@ -6,6 +7,7 @@ class FakeWordbookDatasource implements WordbookDatasource {
 
   static const _entries = [
     WordbookEntry(
+      language: CourseLanguage.korean,
       word: '사과',
       romanization: 'sa-gwa',
       meaning: 'Quả táo',
@@ -13,6 +15,7 @@ class FakeWordbookDatasource implements WordbookDatasource {
       unit: 1,
     ),
     WordbookEntry(
+      language: CourseLanguage.korean,
       word: '밥',
       romanization: 'bap',
       meaning: 'Cơm',
@@ -20,6 +23,7 @@ class FakeWordbookDatasource implements WordbookDatasource {
       unit: 1,
     ),
     WordbookEntry(
+      language: CourseLanguage.korean,
       word: '좋아해요',
       romanization: 'joahaeyo',
       meaning: 'Thích',

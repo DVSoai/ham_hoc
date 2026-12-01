@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/domain/entities/course_language.dart';
+
 import '../../../../core/theme/app_colors.dart';
 
 enum LearningLanguage {
@@ -38,4 +40,6 @@ enum LearningLanguage {
   final String code;
   final String flag;
   final String englishLabel;
+
+  bool get isAvailable => CourseLanguage.values.byName(name).isAvailable;
 }

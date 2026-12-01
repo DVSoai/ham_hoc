@@ -16,7 +16,7 @@ import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dar
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
 import 'package:ham_hoc/shared/domain/entities/course_language.dart';
 import 'package:ham_hoc/common/widgets/learning_widgets.dart'
-    show LearningChoice, LearningFlag;
+    show LearningChoice, LearningFlag, PronunciationButton;
 import 'package:ham_hoc/common/widgets/content_loading.dart';
 import 'package:ham_hoc/core/error/failures.dart';
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
@@ -88,35 +88,49 @@ Future<AppRouter> pumpApp(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('a returning learner starts at Home with the saved course', (
-    tester,
-  ) async {
-    final router = await pumpApp(
-      tester,
-      startAtSplash: true,
-      storedPreferences: {
-        'learning.onboarded': true,
-        'learning.language': 'chinese',
-        'learning.goalXp': 30,
-        'learning.sound': false,
-      },
-    );
-    expect(router.currentPath, '/');
-    expect(find.text('Tiếng Trung'), findsOneWidget);
-    expect(find.text('10 / 30 XP'), findsOneWidget);
-    expect(sl<LocalLearningPreferences>().sound, isFalse);
-  });
+  testWidgets(
+    'a returning learner with a legacy Chinese choice sees Korean Home',
+    (tester) async {
+      final router = await pumpApp(
+        tester,
+        startAtSplash: true,
+        storedPreferences: {
+          'learning.onboarded': true,
+          'learning.language': 'chinese',
+          'learning.goalXp': 30,
+          'learning.sound': false,
+        },
+      );
+      expect(router.currentPath, '/');
+      expect(find.text('Tiếng Hàn'), findsOneWidget);
+      expect(find.text('Tiếng Trung'), findsNothing);
+      expect(find.text('10 / 30 XP'), findsOneWidget);
+      expect(sl<LocalLearningPreferences>().sound, isFalse);
+    },
+  );
 
-  testWidgets('selected language and onboarding completion survive routing', (
+  testWidgets('Onboarding disables unreleased courses and saves Korean', (
     tester,
   ) async {
     final router = await pumpApp(tester, startAtSplash: true);
     await tester.tap(find.text('Bắt đầu học'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tiếng Anh'));
+    expect(find.text('Sắp ra mắt'), findsNWidgets(2));
+    for (final label in ['Tiếng Anh', 'Tiếng Trung']) {
+      final choice = find.widgetWithText(LearningChoice, label);
+      expect(tester.widget<LearningChoice>(choice).onTap, isNull);
+    }
+    expect(
+      tester
+          .widget<LearningChoice>(
+            find.widgetWithText(LearningChoice, 'Tiếng Hàn'),
+          )
+          .selected,
+      isTrue,
+    );
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
-    expect(sl<LocalLearningPreferences>().language, CourseLanguage.english);
+    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
     expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isFalse);
     router.push(DailyGoalRoute());
     await tester.pumpAndSettle();
@@ -124,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isTrue);
     expect(router.currentPath, '/');
-    expect(find.text('Tiếng Anh'), findsOneWidget);
+    expect(find.text('Tiếng Hàn'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 4));
   });
 
@@ -173,6 +187,37 @@ void main() {
       expect(locales, ['en-GB', 'en-GB', 'zh-CN']);
     },
   );
+
+  testWidgets('the speaker takes its locale from the lesson', (tester) async {
+    final lesson = _RetryPreview();
+    final router = await pumpApp(tester, preview: lesson);
+    router.push(LessonPlayerRoute());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    lesson.pending.complete(
+      const Right(
+        LessonPlayerContent(
+          language: CourseLanguage.english,
+          number: 1,
+          total: 1,
+          hearts: 5,
+          question: 'What is this?',
+          word: 'apple',
+          illustration: 'apple',
+          answers: [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
+    final speaker = tester.widget<PronunciationButton>(
+      find.byType(PronunciationButton),
+    );
+    expect(speaker.text, 'apple');
+    expect(speaker.locale, 'en-GB');
+  });
 
   testWidgets('the 18 mobile paths render with the shared screen widgets', (
     tester,
@@ -505,6 +550,7 @@ class _RetryWordbook implements WordbookRepository {
     }
     return const Right([
       WordbookEntry(
+        language: CourseLanguage.korean,
         word: '사과',
         romanization: 'sa-gwa',
         meaning: 'Quả táo',

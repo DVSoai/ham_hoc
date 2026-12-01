@@ -1,5 +1,8 @@
+import '../../../../shared/domain/entities/course_language.dart';
+
 final class FlashcardContent {
   const FlashcardContent({
+    required this.language,
     required this.word,
     required this.illustration,
     required this.romanization,
@@ -8,6 +11,7 @@ final class FlashcardContent {
     required this.total,
   });
 
+  final CourseLanguage language;
   final String word;
   final String illustration;
   final String romanization;

@@ -158,7 +158,7 @@ class LearningChoice extends StatelessWidget {
   final Widget? leading;
   final double minHeight;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -176,6 +176,7 @@ class LearningChoice extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: ListTile(
         minTileHeight: minHeight,
+        enabled: onTap != null,
         leading: leading ?? Icon(icon, color: iconColor ?? AppColors.indigo),
         title: Text(
           label,
@@ -202,9 +203,6 @@ class LearningChoice extends StatelessWidget {
     ),
   );
 }
-
-String get coursePronunciationLocale =>
-    sl<LocalLearningPreferences>().language.locale;
 
 class PronunciationButton extends StatelessWidget {
   const PronunciationButton({

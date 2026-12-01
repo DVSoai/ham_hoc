@@ -1,5 +1,8 @@
+import '../../../../shared/domain/entities/course_language.dart';
+
 final class VocabularyContent {
   const VocabularyContent({
+    required this.language,
     required this.position,
     required this.total,
     required this.word,
@@ -11,6 +14,7 @@ final class VocabularyContent {
     required this.sentenceRomanization,
   });
 
+  final CourseLanguage language;
   final int position;
   final int total;
   final String word;

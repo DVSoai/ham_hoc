@@ -87,7 +87,7 @@ class StoryPage extends StatelessWidget {
                               ),
                             ),
                             PronunciationButton(
-                              locale: coursePronunciationLocale,
+                              locale: line.language.locale,
                               text: line.original,
                             ),
                           ],

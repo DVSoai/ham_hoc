@@ -6,4 +6,6 @@ enum CourseLanguage {
   const CourseLanguage(this.label, this.locale);
   final String label;
   final String locale;
+
+  bool get isAvailable => this == korean;
 }

@@ -1,3 +1,4 @@
+import '../../../../shared/domain/entities/course_language.dart';
 import '../../../../shared/data/datasources/sample_learning_preview_source.dart';
 import '../../domain/entities/grammar_content.dart';
 
@@ -32,12 +33,14 @@ class FakeGrammarDatasource
           ],
           examples: [
             GrammarExample(
+              language: CourseLanguage.korean,
               sentence: '저는 사과를 좋아해요.',
               translation: 'Tôi thích ăn táo.',
               romanization: 'jeoneun sagwareul joahaeyo.',
               illustration: 'apple_slice',
             ),
             GrammarExample(
+              language: CourseLanguage.korean,
               sentence: '저는 밥을 먹어요.',
               translation: 'Tôi ăn cơm.',
               romanization: 'jeoneun babeul meogeoyo.',

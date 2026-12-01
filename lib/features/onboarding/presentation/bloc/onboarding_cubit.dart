@@ -22,6 +22,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     CourseLanguage.values.byName(state.selectedLanguage.name),
   );
 
-  void select(LearningLanguage language) =>
-      emit(state.copyWith(selectedLanguage: language));
+  void select(LearningLanguage language) {
+    if (!language.isAvailable) return;
+    emit(state.copyWith(selectedLanguage: language));
+  }
 }

@@ -14,7 +14,9 @@ class LocalLearningPreferences extends ChangeNotifier {
       _preferences.getBool('learning.onboarded') ?? false;
 
   CourseLanguage get language => CourseLanguage.values.firstWhere(
-    (language) => language.name == _preferences.getString('learning.language'),
+    (language) =>
+        language.isAvailable &&
+        language.name == _preferences.getString('learning.language'),
     orElse: () => CourseLanguage.korean,
   );
 
@@ -24,8 +26,12 @@ class LocalLearningPreferences extends ChangeNotifier {
   bool get reminders => _preferences.getBool('learning.reminders') ?? true;
   bool get sound => _preferences.getBool('learning.sound') ?? true;
 
-  Future<void> setLanguage(CourseLanguage value) =>
-      _save(_preferences.setString('learning.language', value.name));
+  Future<void> setLanguage(CourseLanguage value) async {
+    if (!value.isAvailable) {
+      throw ArgumentError.value(value, 'value', 'Course unavailable');
+    }
+    await _save(_preferences.setString('learning.language', value.name));
+  }
 
   Future<void> completeOnboarding() =>
       _save(_preferences.setBool('learning.onboarded', true));
