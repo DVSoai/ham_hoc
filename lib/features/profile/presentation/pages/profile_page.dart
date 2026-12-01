@@ -2,6 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/di/injector.dart';
+import '../../../../shared/data/datasources/local_learning_preferences.dart';
+
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -42,36 +45,50 @@ class _ProfileStat extends StatelessWidget {
 }
 
 class _Settings extends StatelessWidget {
-  const _Settings(this.data);
-
-  final ProfileContent data;
+  const _Settings();
 
   @override
-  Widget build(BuildContext context) => LearningCard(
-    child: Column(
-      children: [
-        LearningActionTile(
-          icon: LucideIcons.target,
-          label: 'Mục tiêu ngày',
-          subtitle: '${data.goalXp} XP',
-          onTap: () =>
-              context.router.root.push(DailyGoalRoute(showXpSettings: true)),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: sl<LocalLearningPreferences>(),
+    builder: (context, _) {
+      final preferences = sl<LocalLearningPreferences>();
+      final time = TimeOfDay(
+        hour: preferences.reminderMinutes ~/ 60,
+        minute: preferences.reminderMinutes % 60,
+      );
+      return LearningCard(
+        child: Column(
+          children: [
+            LearningActionTile(
+              icon: LucideIcons.target,
+              label: 'Mục tiêu ngày',
+              subtitle: '${preferences.goalXp} XP',
+              onTap: () => context.router.root.push(
+                DailyGoalRoute(showXpSettings: true),
+              ),
+            ),
+            LearningActionTile(
+              icon: LucideIcons.bell,
+              label: 'Nhắc nhở',
+              subtitle: preferences.reminders
+                  ? MaterialLocalizations.of(
+                      context,
+                    ).formatTimeOfDay(time, alwaysUse24HourFormat: true)
+                  : 'Đã tắt',
+              onTap: () => context.router.root.push(
+                DailyGoalRoute(showXpSettings: true),
+              ),
+            ),
+            LearningActionTile(
+              icon: LucideIcons.languages,
+              label: 'Ngôn ngữ',
+              subtitle: preferences.language.label,
+              onTap: () => context.router.root.push(const OnboardingRoute()),
+            ),
+          ],
         ),
-        LearningActionTile(
-          icon: LucideIcons.bell,
-          label: 'Nhắc nhở',
-          subtitle: data.reminderTime,
-          onTap: () =>
-              context.router.root.push(DailyGoalRoute(showXpSettings: true)),
-        ),
-        LearningActionTile(
-          icon: LucideIcons.languages,
-          label: 'Ngôn ngữ',
-          subtitle: data.language,
-          onTap: () => context.router.root.push(const OnboardingRoute()),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }
 
@@ -180,7 +197,7 @@ class ProfilePage extends StatelessWidget {
                 ],
               ),
               LearningHeading('Cài đặt'),
-              _Settings(data),
+              const _Settings(),
             ],
           ),
         ),

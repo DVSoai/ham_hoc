@@ -66,7 +66,10 @@ class LessonPlayerPage extends StatelessWidget {
                               width: 174,
                               height: 172,
                             ),
-                            PronunciationButton(text: data.word),
+                            PronunciationButton(
+                              locale: coursePronunciationLocale,
+                              text: data.word,
+                            ),
                           ],
                         ),
                       ),

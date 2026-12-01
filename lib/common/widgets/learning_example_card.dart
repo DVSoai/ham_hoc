@@ -7,6 +7,7 @@ class LearningExampleCard extends StatelessWidget {
     super.key,
     required this.sentence,
     required this.translation,
+    required this.locale,
     this.title,
     this.romanization,
     this.playAudio = true,
@@ -15,6 +16,7 @@ class LearningExampleCard extends StatelessWidget {
 
   final String sentence;
   final String translation;
+  final String locale;
   final String? title;
   final String? romanization;
   final bool playAudio;
@@ -47,7 +49,7 @@ class LearningExampleCard extends StatelessWidget {
             ],
           ),
         ),
-        if (playAudio) PronunciationButton(text: sentence),
+        if (playAudio) PronunciationButton(text: sentence, locale: locale),
       ],
     ),
   );

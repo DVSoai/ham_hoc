@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 
@@ -23,6 +24,8 @@ class LearningArt extends StatelessWidget {
     height: height,
     fit: fit,
     excludeFromSemantics: true,
+    errorBuilder: (context, error, stack) =>
+        _missingAsset(context, name, error, stack),
   );
 }
 
@@ -40,6 +43,8 @@ class LearningFlag extends StatelessWidget {
       height: size,
       fit: BoxFit.cover,
       excludeFromSemantics: true,
+      errorBuilder: (context, error, stack) =>
+          _missingAsset(context, country, error, stack),
     ),
   );
 }
@@ -171,4 +176,23 @@ class LearningLandscape extends CustomPainter {
   @override
   bool shouldRepaint(LearningLandscape oldDelegate) =>
       showTorii != oldDelegate.showTorii;
+}
+
+Widget _missingAsset(
+  BuildContext context,
+  String name,
+  Object error,
+  StackTrace? stack,
+) {
+  assert(() {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        context: ErrorDescription('loading learning image "$name"'),
+      ),
+    );
+    return true;
+  }());
+  return const Icon(LucideIcons.imageOff, color: AppColors.textSecondary);
 }

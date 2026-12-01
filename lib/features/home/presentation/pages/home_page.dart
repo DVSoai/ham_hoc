@@ -2,6 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/di/injector.dart';
+import '../../../../shared/data/datasources/local_learning_preferences.dart';
+
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -77,7 +80,12 @@ class HomePage extends StatelessWidget {
                           Positioned(
                             top: 12,
                             left: 12,
-                            child: LearningChip(data.language),
+                            child: ListenableBuilder(
+                              listenable: sl<LocalLearningPreferences>(),
+                              builder: (_, _) => LearningChip(
+                                sl<LocalLearningPreferences>().language.label,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -258,62 +266,68 @@ class _HomeProgress extends StatelessWidget {
   final HomeContent data;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      LayoutBuilder(
-        builder: (context, constraints) {
-          final columns =
-              constraints.maxWidth >= 330 &&
-                  MediaQuery.textScalerOf(context).scale(14) <= 17
-              ? 4
-              : 2;
-          const gap = 6.0;
-          return GridView.count(
-            crossAxisCount: columns,
-            crossAxisSpacing: gap,
-            mainAxisSpacing: gap,
-            mainAxisExtent: 88,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _HomeStat(
-                label: 'Streak',
-                value: '${data.streakDays} ngày',
-                art: 'streak',
-              ),
-              _HomeStat(label: 'Tim', value: '${data.hearts}', art: 'heart'),
-              _HomeStat(label: 'XP', value: '${data.xp}', art: 'star'),
-              _HomeStat(label: 'Gem', value: '${data.gems}', art: 'gem'),
-            ],
-          );
-        },
-      ),
-      LearningCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 12,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: sl<LocalLearningPreferences>(),
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns =
+                constraints.maxWidth >= 330 &&
+                    MediaQuery.textScalerOf(context).scale(14) <= 17
+                ? 4
+                : 2;
+            const gap = 6.0;
+            return GridView.count(
+              crossAxisCount: columns,
+              crossAxisSpacing: gap,
+              mainAxisSpacing: gap,
+              mainAxisExtent: 88,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               children: [
-                Text(
-                  'Mục tiêu hôm nay',
-                  style: Theme.of(context).textTheme.titleMedium,
+                _HomeStat(
+                  label: 'Streak',
+                  value: '${data.streakDays} ngày',
+                  art: 'streak',
                 ),
-                Text('${data.todayXp} / ${data.goalXp} XP'),
+                _HomeStat(label: 'Tim', value: '${data.hearts}', art: 'heart'),
+                _HomeStat(label: 'XP', value: '${data.xp}', art: 'star'),
+                _HomeStat(label: 'Gem', value: '${data.gems}', art: 'gem'),
               ],
-            ),
-            LearningProgress(
-              value: data.todayXp / data.goalXp,
-              label: 'Tiến độ mục tiêu hôm nay',
-            ),
-          ],
+            );
+          },
         ),
-      ),
-    ],
+        LearningCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                children: [
+                  Text(
+                    'Mục tiêu hôm nay',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    '${data.todayXp} / ${sl<LocalLearningPreferences>().goalXp} XP',
+                  ),
+                ],
+              ),
+              LearningProgress(
+                value: (data.todayXp / sl<LocalLearningPreferences>().goalXp)
+                    .clamp(0.0, 1.0),
+                label: 'Tiến độ mục tiêu hôm nay',
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 }
 

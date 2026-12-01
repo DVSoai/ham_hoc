@@ -201,7 +201,10 @@ class _WordbookBody extends StatelessWidget {
                               ],
                             ),
                           ),
-                          PronunciationButton(text: entry.word),
+                          PronunciationButton(
+                            locale: coursePronunciationLocale,
+                            text: entry.word,
+                          ),
                         ],
                       ),
                     );

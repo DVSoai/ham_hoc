@@ -53,6 +53,8 @@ import 'package:ham_hoc/features/writing/domain/entities/writing_content.dart'
     as _i457;
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart'
     as _i188;
+import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart'
+    as _i1037;
 import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart'
     as _i571;
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart'
@@ -128,9 +130,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.settingsRepository,
     );
     gh.lazySingleton<_i198.AppRouter>(() => registerModule.appRouter);
-    gh.lazySingleton<_i344.PronunciationService>(
-      () => _i188.DevicePronunciationService(),
-    );
     gh.lazySingleton<_i219.LoadLearningPreview<_i462.HomeContent>>(
       () => registerModule.homeContent(
         gh<_i571.LearningPreviewRepository<_i462.HomeContent>>(),
@@ -170,6 +169,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.pinyinContent(
         gh<_i571.LearningPreviewRepository<_i512.PinyinContent>>(),
       ),
+    );
+    gh.lazySingleton<_i1037.LocalLearningPreferences>(
+      () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i338.GetWordbookPage>(
       () => registerModule.wordbookPage(gh<_i0.WordbookRepository>()),
@@ -212,6 +214,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i219.LoadLearningPreview<_i976.GrammarContent>>(
       () => registerModule.grammarContent(
         gh<_i571.LearningPreviewRepository<_i976.GrammarContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i344.PronunciationService>(
+      () => _i188.DevicePronunciationService(
+        gh<_i1037.LocalLearningPreferences>(),
       ),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(

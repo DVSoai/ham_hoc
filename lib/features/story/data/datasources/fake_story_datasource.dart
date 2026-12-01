@@ -11,25 +11,25 @@ class FakeStoryDatasource extends SampleLearningPreviewSource<StoryContent> {
           dialogue: [
             DialogueLine(
               speaker: 'A',
-              korean: '사과를 좋아해요?',
+              original: '사과를 좋아해요?',
               romanization: 'Sagwareul joahaeyo?',
               translation: 'Bạn thích ăn táo không?',
             ),
             DialogueLine(
               speaker: 'B',
-              korean: '좋아해요.',
+              original: '좋아해요.',
               romanization: 'Joahaeyo.',
               translation: 'Tôi thích.',
             ),
             DialogueLine(
               speaker: 'A',
-              korean: '저는 사과를 좋아해요.',
+              original: '저는 사과를 좋아해요.',
               romanization: 'Jeoneun sagwareul joahaeyo.',
               translation: 'Tôi thích ăn táo.',
             ),
             DialogueLine(
               speaker: 'B',
-              korean: '사과?',
+              original: '사과?',
               romanization: 'Sagwa?',
               translation: 'Táo à?',
             ),

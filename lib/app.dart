@@ -7,6 +7,7 @@ import 'core/di/injector.dart';
 import 'core/router/app_route_observer.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'shared/data/datasources/local_learning_preferences.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -19,7 +20,10 @@ class App extends StatelessWidget {
     routerConfig: sl<AppRouter>().config(
       navigatorObservers: () => [appRouteObserver],
       deepLinkBuilder: (link) =>
-          link.path == '/' ? DeepLink(const [SplashRoute()]) : link,
+          link.path == '/' &&
+              !sl<LocalLearningPreferences>().hasCompletedOnboarding
+          ? DeepLink(const [SplashRoute()])
+          : link,
     ),
     localizationsDelegates: context.localizationDelegates,
     supportedLocales: context.supportedLocales,

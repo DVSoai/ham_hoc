@@ -6,6 +6,7 @@ import '../../core/di/injector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/services/pronunciation_service.dart';
+import '../../shared/data/datasources/local_learning_preferences.dart';
 import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'app_toast.dart';
 import 'content_loading.dart';
@@ -202,11 +203,14 @@ class LearningChoice extends StatelessWidget {
   );
 }
 
+String get coursePronunciationLocale =>
+    sl<LocalLearningPreferences>().language.locale;
+
 class PronunciationButton extends StatelessWidget {
   const PronunciationButton({
     super.key,
     required this.text,
-    this.locale = 'ko-KR',
+    required this.locale,
     this.size = 42,
     this.tooltip = 'Nghe phát âm',
   });
@@ -217,8 +221,10 @@ class PronunciationButton extends StatelessWidget {
   final double size;
 
   Future<void> _play(BuildContext context) async {
+    final preferences = sl<LocalLearningPreferences>();
+    if (!preferences.sound) return;
     if (await sl<PronunciationService>().speak(text, locale)) return;
-    if (!context.mounted) return;
+    if (!context.mounted || !preferences.sound) return;
     AppToast.warning('Thiết bị chưa có giọng đọc cho ngôn ngữ này.');
   }
 

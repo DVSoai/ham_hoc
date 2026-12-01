@@ -60,7 +60,7 @@ class FlashcardPage extends StatelessWidget {
                             onTap: cubit.flip,
                             child: Column(
                               children: [
-                                const LearningArt('apple', height: 142),
+                                LearningArt(data.illustration, height: 142),
                                 Text(
                                   state.flipped ? data.meaning : data.word,
                                   style: const TextStyle(
@@ -79,7 +79,10 @@ class FlashcardPage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          PronunciationButton(text: data.word),
+                          PronunciationButton(
+                            locale: coursePronunciationLocale,
+                            text: data.word,
+                          ),
                           TextButton(
                             onPressed: cubit.flip,
                             child: Text(

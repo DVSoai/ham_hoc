@@ -71,7 +71,7 @@ class StoryPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    line.korean,
+                                    line.original,
                                     style: Theme.of(
                                       context,
                                     ).textTheme.titleMedium,
@@ -86,7 +86,10 @@ class StoryPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            PronunciationButton(text: line.korean),
+                            PronunciationButton(
+                              locale: coursePronunciationLocale,
+                              text: line.original,
+                            ),
                           ],
                         ),
                       ),

@@ -17,13 +17,13 @@ final class StoryContent {
 final class DialogueLine {
   const DialogueLine({
     required this.speaker,
-    required this.korean,
+    required this.original,
     required this.romanization,
     required this.translation,
   });
 
   final String speaker;
-  final String korean;
+  final String original;
   final String romanization;
   final String translation;
 }

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/di/injector.dart';
+import '../../../../shared/data/datasources/local_learning_preferences.dart';
+
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -25,7 +28,7 @@ class DailyGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => DailyGoalCubit(),
+    create: (_) => DailyGoalCubit(sl<LocalLearningPreferences>()),
     child: BlocBuilder<DailyGoalCubit, DailyGoalState>(
       builder: (context, state) {
         final cubit = context.read<DailyGoalCubit>();
@@ -143,8 +146,21 @@ class DailyGoalPage extends StatelessWidget {
                 ),
                 bottomNavigationBar: LearningFooter<DailyGoalContent>(
                   child: LearningPrimaryButton(
-                    onPressed: () {
-                      context.router.replaceAll([const LearningShellRoute()]);
+                    onPressed: () async {
+                      try {
+                        await cubit.save(xpSettings: showXpSettings);
+                      } catch (_) {
+                        AppToast.error(
+                          'Không lưu được mục tiêu. Vui lòng thử lại.',
+                        );
+                        return;
+                      }
+                      if (!context.mounted) return;
+                      if (showXpSettings) {
+                        context.router.maybePop();
+                      } else {
+                        context.router.replaceAll([const LearningShellRoute()]);
+                      }
                       AppToast.success(
                         showXpSettings
                             ? 'Đã chọn mục tiêu ${state.xp} XP mỗi ngày.'

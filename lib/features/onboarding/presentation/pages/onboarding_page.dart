@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/di/injector.dart';
+import '../../../../shared/data/datasources/local_learning_preferences.dart';
+import '../../../../common/widgets/app_toast.dart';
+
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
@@ -21,7 +25,7 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => OnboardingCubit(),
+    create: (_) => OnboardingCubit(sl<LocalLearningPreferences>()),
     child: BlocBuilder<OnboardingCubit, OnboardingState>(
       builder: (context, state) {
         final cubit = context.read<OnboardingCubit>();
@@ -121,8 +125,18 @@ class OnboardingPage extends StatelessWidget {
                 ),
                 bottomNavigationBar: LearningFooter<OnboardingContent>(
                   child: LearningPrimaryButton(
-                    onPressed: () =>
-                        context.router.push(const PlacementRoute()),
+                    onPressed: () async {
+                      try {
+                        await cubit.save();
+                        if (context.mounted) {
+                          context.router.push(const PlacementRoute());
+                        }
+                      } catch (_) {
+                        AppToast.error(
+                          'Không lưu được ngôn ngữ. Vui lòng thử lại.',
+                        );
+                      }
+                    },
                     label: 'Tiếp tục',
                   ),
                 ),

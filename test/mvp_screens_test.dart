@@ -12,6 +12,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
+import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
+import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
+import 'package:ham_hoc/shared/domain/entities/course_language.dart';
 import 'package:ham_hoc/common/widgets/learning_widgets.dart'
     show LearningChoice, LearningFlag;
 import 'package:ham_hoc/common/widgets/content_loading.dart';
@@ -48,10 +51,11 @@ Future<AppRouter> pumpApp(
   LearningPreviewRepository<LessonPlayerContent>? preview,
   WordbookRepository? wordbook,
   bool startAtSplash = false,
+  Map<String, Object> storedPreferences = const {},
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(storedPreferences);
   addTearDown(sl.reset);
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
@@ -83,6 +87,93 @@ Future<AppRouter> pumpApp(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('a returning learner starts at Home with the saved course', (
+    tester,
+  ) async {
+    final router = await pumpApp(
+      tester,
+      startAtSplash: true,
+      storedPreferences: {
+        'learning.onboarded': true,
+        'learning.language': 'chinese',
+        'learning.goalXp': 30,
+        'learning.sound': false,
+      },
+    );
+    expect(router.currentPath, '/');
+    expect(find.text('Tiếng Trung'), findsOneWidget);
+    expect(find.text('10 / 30 XP'), findsOneWidget);
+    expect(sl<LocalLearningPreferences>().sound, isFalse);
+  });
+
+  testWidgets('selected language and onboarding completion survive routing', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester, startAtSplash: true);
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tiếng Anh'));
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(sl<LocalLearningPreferences>().language, CourseLanguage.english);
+    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isFalse);
+    router.push(DailyGoalRoute());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isTrue);
+    expect(router.currentPath, '/');
+    expect(find.text('Tiếng Anh'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+  });
+
+  test(
+    'a failed utterance does not poison the queue and sound off skips playback',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = LocalLearningPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      final speech = DevicePronunciationService(preferences);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('flutter_tts');
+      final spoken = <String>[];
+      final locales = <String>[];
+
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        switch (call.method) {
+          case 'isLanguageAvailable':
+            return true;
+          case 'setLanguage':
+            locales.add(call.arguments as String);
+            return 1;
+          case 'speak':
+            final text = call.arguments as String;
+            if (text == 'fails') throw StateError('unexpected failure');
+            spoken.add(text);
+            return 1;
+          default:
+            return 1;
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      addTearDown(preferences.dispose);
+
+      final first = speech.speak('fails', 'en-GB');
+      final next = speech.speak('ready', 'en-GB');
+      expect(await first, isFalse);
+      expect(await next, isTrue);
+      await preferences.setSound(false);
+      expect(await speech.speak('muted', 'en-GB'), isFalse);
+      await preferences.setSound(true);
+      expect(await speech.speak('again', 'zh-CN'), isTrue);
+      expect(spoken, ['ready', 'again']);
+      expect(locales, ['en-GB', 'en-GB', 'zh-CN']);
+    },
+  );
+
   testWidgets('the 18 mobile paths render with the shared screen widgets', (
     tester,
   ) async {

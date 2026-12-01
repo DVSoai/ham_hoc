@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../shared/domain/entities/course_language.dart';
+
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
@@ -38,7 +40,11 @@ class _Consonant extends StatelessWidget {
                   ),
                 ),
               ),
-              PronunciationButton(text: entry.example, size: 28),
+              PronunciationButton(
+                locale: CourseLanguage.korean.locale,
+                text: entry.example,
+                size: 28,
+              ),
             ],
           ),
           Text(
@@ -204,7 +210,10 @@ class HangulPage extends StatelessWidget {
                                   example.expression,
                                   style: const TextStyle(fontSize: 22),
                                 ),
-                                PronunciationButton(text: example.audio),
+                                PronunciationButton(
+                                  locale: CourseLanguage.korean.locale,
+                                  text: example.audio,
+                                ),
                                 Text(example.note),
                               ],
                             ),

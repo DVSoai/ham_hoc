@@ -88,10 +88,15 @@ class VocabularyPage extends StatelessWidget {
                           const SizedBox(height: 9),
                           LearningChip(data.meaning),
                           const SizedBox(height: 10),
-                          PronunciationButton(text: data.word, size: 46),
+                          PronunciationButton(
+                            locale: coursePronunciationLocale,
+                            text: data.word,
+                            size: 46,
+                          ),
                           const SizedBox(height: 8),
                           const Divider(color: AppColors.indigoSoft),
                           LearningExampleCard(
+                            locale: coursePronunciationLocale,
                             title: 'Câu ví dụ',
                             sentence: data.sentence,
                             translation: data.translation,
