@@ -52,7 +52,7 @@ void main() {
       '/': 'Lộ trình học',
       '/onboarding': 'Bạn muốn học ngôn ngữ nào?',
       '/placement': 'Bạn đã biết một chút chưa?',
-      '/daily-goal': 'Mục tiêu mỗi ngày',
+      '/daily-goal': 'Chọn mục tiêu học tập',
       '/vocabulary': 'Từ mới 1/5',
       '/grammar': 'Cấu trúc SOV',
       '/lesson-player': 'Câu 4 / 10',
@@ -101,7 +101,7 @@ void main() {
 
     await tester.tap(check);
     await tester.pumpAndSettle();
-    expect(find.text('Kết quả bài'), findsOneWidget);
+    expect(find.text('Hoàn thành bài học!'), findsOneWidget);
   });
 
   testWidgets('the flashcard only shows the meaning after flipping', (
@@ -113,7 +113,7 @@ void main() {
 
     expect(find.text('사과'), findsOneWidget);
     expect(find.text('Quả táo'), findsNothing);
-    await tester.tap(find.text('Lật thẻ'));
+    await tester.tap(find.text('Chạm để lật thẻ xem nghĩa'));
     await tester.pumpAndSettle();
     expect(find.text('사과'), findsNothing);
     expect(find.text('Quả táo'), findsOneWidget);
@@ -136,6 +136,20 @@ void main() {
     expect(find.text('Nét 2/3'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Nét 3/3'), findsOneWidget);
+  });
+
+  testWidgets('applying the daily goal uses the shared toast', (tester) async {
+    final router = await pumpApp(tester);
+    router.push(const DailyGoalRoute());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+
+    const message = 'Đã chọn mục tiêu 20 XP mỗi ngày.';
+    expect(find.text(message), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
   });
 
   testWidgets('bottom navigation opens the alphabet and wordbook tabs', (

@@ -5,6 +5,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 
 const _tones = [
   ('Thanh 1', 'mā', '妈', 'mẹ'),
@@ -43,22 +44,62 @@ class PinyinPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
-        appBar: const BaseAppBar(title: 'Bảng Pinyin'),
+        appBar: const BaseAppBar(title: 'Bảng Pinyin & Thanh điệu'),
         useSafeArea: true,
         body: LearningContent([
           const LearningHeading('4 thanh điệu'),
-          for (final (tone, pinyin, character, meaning) in _tones)
-            LearningCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('$tone • $pinyin $character'),
-                subtitle: Text(meaning),
-                trailing: PronunciationButton(text: character, locale: 'zh-CN'),
-              ),
-            ),
-          const LearningHeading('Thanh mẫu'),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns =
+                  constraints.maxWidth >= 320 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 18
+                  ? 4
+                  : 2;
+              const gap = 6.0;
+              final width =
+                  (constraints.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final (tone, pinyin, character, meaning) in _tones)
+                    SizedBox(
+                      width: width,
+                      child: LearningCard(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 3,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(tone),
+                            Text(
+                              pinyin,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Text(
+                              character,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            PronunciationButton(
+                              text: character,
+                              locale: 'zh-CN',
+                            ),
+                            Text(meaning, textAlign: TextAlign.center),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const LearningCard(child: Text('Thanh điệu đổi nghĩa của từ.')),
+          const LearningHeading('Bảng Pinyin cơ bản'),
+          const Text('Thanh mẫu'),
           LearningCard(
             child: Wrap(
               spacing: 14,

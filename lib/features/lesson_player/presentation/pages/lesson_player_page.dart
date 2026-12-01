@@ -6,6 +6,8 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/lesson_player_cubit.dart';
@@ -32,14 +34,15 @@ class LessonPlayerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => LessonPlayerCubit(),
+    create: (_) => sl<LessonPlayerCubit>(),
     child: BlocBuilder<LessonPlayerCubit, int?>(
       builder: (context, state) {
         final cubit = context.read<LessonPlayerCubit>();
         return AppBackground(
+          gradient: AppTheme.learningBackground,
           child: BaseScaffold(
             configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(customTitle: BookLogo(size: 42)),
+              appBar: const BaseAppBar(customTitle: LearningBrand()),
               useSafeArea: true,
               body: LearningContent([
                 const Row(
@@ -54,16 +57,22 @@ class LessonPlayerPage extends StatelessWidget {
                     ..._hearts,
                   ],
                 ),
-                const Text('Câu 4 / 10'),
-                const LearningHeading('사과 có nghĩa là gì?'),
-                const LearningCard(
-                  child: Column(
-                    children: [
-                      ExcludeSemantics(
-                        child: Text('🍎', style: TextStyle(fontSize: 64)),
-                      ),
-                      PronunciationButton(text: '사과'),
-                    ],
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: LearningChip('Câu 4 / 10'),
+                ),
+                const LearningHeading('사과 có nghĩa là gì?', centered: true),
+                const Center(
+                  child: LearningCard(
+                    highlight: true,
+                    child: Column(
+                      children: [
+                        ExcludeSemantics(
+                          child: Text('🍎', style: TextStyle(fontSize: 64)),
+                        ),
+                        PronunciationButton(text: '사과'),
+                      ],
+                    ),
                   ),
                 ),
                 for (final (index, (label, icon)) in _answers.indexed)

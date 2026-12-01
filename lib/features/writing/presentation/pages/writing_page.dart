@@ -5,7 +5,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../widgets/horse_stroke_animation.dart';
 
 @RoutePage()
@@ -14,12 +14,19 @@ class WritingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
-        appBar: BaseAppBar(title: 'Luyện viết'),
+        appBar: BaseAppBar(customTitle: LearningBrand()),
         useSafeArea: true,
         body: LearningContent([
           LearningHeading('Luyện viết chữ Hán 马'),
+          Row(
+            children: [
+              LearningChip('mǎ • Con ngựa'),
+              PronunciationButton(text: '马', locale: 'zh-CN'),
+            ],
+          ),
           LearningCard(highlight: true, child: HorseStrokeAnimation()),
           LearningHeading('Thứ tự nét'),
           LearningCard(
@@ -33,12 +40,6 @@ class WritingPage extends StatelessWidget {
                 Text('3. 横 (héng, ngang)'),
               ],
             ),
-          ),
-          Row(
-            children: [
-              Text('马 [mǎ]', style: TextStyle(color: AppColors.indigoDark)),
-              PronunciationButton(text: '马', locale: 'zh-CN'),
-            ],
           ),
         ]),
       ),

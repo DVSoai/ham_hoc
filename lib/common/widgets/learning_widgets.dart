@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
+import '../../core/di/injector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/services/pronunciation_service.dart';
+import 'app_toast.dart';
 import 'i_list_view.dart';
 
 class LearningContent extends StatelessWidget {
@@ -21,10 +22,16 @@ class LearningContent extends StatelessWidget {
 }
 
 class LearningCard extends StatelessWidget {
-  const LearningCard({super.key, required this.child, this.highlight = false});
+  const LearningCard({
+    super.key,
+    required this.child,
+    this.highlight = false,
+    this.padding = const EdgeInsets.all(16),
+  });
 
   final Widget child;
   final bool highlight;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -34,18 +41,21 @@ class LearningCard extends StatelessWidget {
       side: BorderSide(color: highlight ? AppColors.indigo : AppColors.locked),
     ),
     clipBehavior: Clip.antiAlias,
-    child: Padding(padding: const EdgeInsets.all(16), child: child),
+    child: Padding(padding: padding, child: child),
   );
 }
 
 class LearningHeading extends StatelessWidget {
-  const LearningHeading(this.text, {super.key});
+  const LearningHeading(this.text, {super.key, this.centered = false});
+
+  final bool centered;
 
   final String text;
 
   @override
   Widget build(BuildContext context) => Text(
     text,
+    textAlign: centered ? TextAlign.center : TextAlign.start,
     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
       color: AppColors.text,
       fontWeight: FontWeight.w700,
@@ -158,27 +168,10 @@ class PronunciationButton extends StatelessWidget {
   final String text;
   final String locale;
 
-  static final _speech = FlutterTts();
-
   Future<void> _play(BuildContext context) async {
-    try {
-      await _speech.stop();
-      final available = await _speech.isLanguageAvailable(locale);
-      if (available == true || available == 1) {
-        await _speech.setLanguage(locale);
-        if (await _speech.speak(text) == 1) return;
-      }
-    } on PlatformException {
-      // Show the same fallback when the device's speech engine is unavailable.
-    } on MissingPluginException {
-      // The preview can run without a native speech engine.
-    }
+    if (await sl<PronunciationService>().speak(text, locale)) return;
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Thiết bị chưa có giọng đọc cho ngôn ngữ này.'),
-      ),
-    );
+    AppToast.warning('Thiết bị chưa có giọng đọc cho ngôn ngữ này.');
   }
 
   @override
@@ -186,5 +179,86 @@ class PronunciationButton extends StatelessWidget {
     tooltip: 'Nghe phát âm',
     onPressed: () => _play(context),
     icon: const Icon(Icons.volume_up_rounded, color: AppColors.indigo),
+  );
+}
+
+class LearningBrand extends StatelessWidget {
+  const LearningBrand({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      BookLogo(size: 34),
+      SizedBox(width: 8),
+      Flexible(child: Text('Ham Học', overflow: TextOverflow.ellipsis)),
+    ],
+  );
+}
+
+class LearningChip extends StatelessWidget {
+  const LearningChip(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.indigoSoft,
+      borderRadius: BorderRadius.circular(AppTheme.largeRadius),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: AppColors.indigoDark,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
+}
+
+class LearningIllustration extends StatelessWidget {
+  const LearningIllustration({
+    super.key,
+    required this.icon,
+    this.size = 90,
+    this.color = AppColors.indigo,
+  });
+
+  final IconData icon;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.indigoSoft,
+        borderRadius: BorderRadius.circular(AppTheme.largeRadius),
+      ),
+      child: Icon(icon, size: size * .65, color: color),
+    ),
+  );
+}
+
+class LearningStep extends StatelessWidget {
+  const LearningStep({super.key, required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: LearningProgress(value: step / 3, label: 'Bước $step/3'),
+      ),
+      const SizedBox(width: 12),
+      LearningChip('Bước $step/3'),
+    ],
   );
 }

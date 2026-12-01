@@ -1,11 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/list/i_list_mixin.dart';
 import '../../../../core/base/list/i_list_state.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/wordbook_entry.dart';
 import '../../domain/usecases/get_wordbook_page.dart';
+import '../../domain/usecases/filter_wordbook_entries.dart';
 
 class WordbookState implements IListState<WordbookEntry> {
   const WordbookState({
@@ -26,17 +28,8 @@ class WordbookState implements IListState<WordbookEntry> {
   final bool unitOne;
   final String query;
 
-  List<WordbookEntry> get visibleItems {
-    final search = query.trim().toLowerCase();
-    return items.where((entry) {
-      if (unitOne && entry.unit != 1) return false;
-      return [
-        entry.word,
-        entry.romanization,
-        entry.meaning,
-      ].any((value) => value.toLowerCase().contains(search));
-    }).toList();
-  }
+  List<WordbookEntry> get visibleItems =>
+      filterWordbookEntries(items, query: query, unit: unitOne ? 1 : null);
 
   WordbookState copyWith({
     List<WordbookEntry>? items,
@@ -55,6 +48,7 @@ class WordbookState implements IListState<WordbookEntry> {
   );
 }
 
+@injectable
 class WordbookCubit extends Cubit<WordbookState>
     with IListMixin<WordbookEntry, WordbookState> {
   WordbookCubit(this._getPage) : super(const WordbookState());

@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 
 typedef DailyGoalState = ({int xp, bool reminder, int hour, int minute});
 
+@injectable
 class DailyGoalCubit extends Cubit<DailyGoalState> {
   DailyGoalCubit() : super((xp: 20, reminder: true, hour: 20, minute: 0));
 

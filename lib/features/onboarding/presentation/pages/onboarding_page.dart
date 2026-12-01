@@ -6,6 +6,8 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/onboarding_cubit.dart';
@@ -22,20 +24,30 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => OnboardingCubit(),
+    create: (_) => sl<OnboardingCubit>(),
     child: BlocBuilder<OnboardingCubit, LearningLanguage>(
       builder: (context, state) {
         final cubit = context.read<OnboardingCubit>();
         return AppBackground(
+          gradient: AppTheme.learningBackground,
           child: BaseScaffold(
             configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(title: 'Bước 1/3'),
+              appBar: const BaseAppBar(showLeading: true),
               useSafeArea: true,
               body: LearningContent([
-                const LearningProgress(value: 1 / 3, label: 'Bước 1/3'),
                 const SizedBox(height: 12),
-                const BookLogo(size: 100),
-                const LearningHeading('Bạn muốn học ngôn ngữ nào?'),
+                const BookLogo(size: 96),
+                const Center(
+                  child: Text(
+                    'Ham Học',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Center(child: LearningChip('Bước 1/3')),
+                const LearningHeading(
+                  'Bạn muốn học ngôn ngữ nào?',
+                  centered: true,
+                ),
                 for (final (language, label, color, code) in _languages)
                   LearningChoice(
                     label: label,

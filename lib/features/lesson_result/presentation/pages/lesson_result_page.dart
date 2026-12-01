@@ -5,6 +5,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -14,13 +15,19 @@ class LessonResultPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
-        appBar: const BaseAppBar(title: 'Kết quả bài'),
+        appBar: const BaseAppBar(customTitle: LearningBrand()),
         useSafeArea: true,
         body: const LearningContent([
-          BookLogo(size: 84),
-          LearningHeading('+10 XP'),
+          LearningIllustration(
+            icon: Icons.emoji_events_rounded,
+            color: AppColors.xp,
+            size: 108,
+          ),
+          LearningHeading('Hoàn thành bài học!', centered: true),
+          Center(child: LearningChip('+10 XP')),
           LearningCard(
             highlight: true,
             child: ListTile(
@@ -53,22 +60,33 @@ class LessonResultPage extends StatelessWidget {
               title: Text('Streak 3 ngày'),
             ),
           ),
-          Text('Unit 1 • 2/8'),
-          LearningProgress(value: 2 / 8, label: 'Tiến độ Unit 1: 2/8'),
+          LearningCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Tiến độ Unit 1 • 2/8'),
+                SizedBox(height: 8),
+                LearningProgress(value: 2 / 8, label: 'Tiến độ Unit 1: 2/8'),
+              ],
+            ),
+          ),
         ]),
         bottomNavigationBar: LearningFooter(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Row(
             children: [
-              OutlinedButton(
-                onPressed: () => context.router.replace(LessonPlayerRoute()),
-                child: const Text('Ôn lại'),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.router.replace(LessonPlayerRoute()),
+                  child: const Text('Ôn lại'),
+                ),
               ),
-              FilledButton(
-                onPressed: () =>
-                    context.router.replace(const VocabularyRoute()),
-                child: const Text('Bài tiếp theo'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () =>
+                      context.router.replace(const VocabularyRoute()),
+                  child: const Text('Bài tiếp theo'),
+                ),
               ),
             ],
           ),

@@ -7,6 +7,8 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/hangul_cubit.dart';
 
@@ -55,11 +57,12 @@ class _Consonant extends StatelessWidget {
   Widget build(BuildContext context) {
     final (letter, sound, example, romanization) = entry;
     return LearningCard(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: Column(
         children: [
           Text(letter, style: Theme.of(context).textTheme.headlineMedium),
           Text('[$sound]'),
-          Text('$example ($romanization)'),
+          Text('$example ($romanization)', textAlign: TextAlign.center),
           PronunciationButton(text: example),
         ],
       ),
@@ -73,11 +76,12 @@ class HangulPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => HangulCubit(),
+    create: (_) => sl<HangulCubit>(),
     child: BlocBuilder<HangulCubit, HangulTab>(
       builder: (context, state) {
         final cubit = context.read<HangulCubit>();
         return AppBackground(
+          gradient: AppTheme.learningBackground,
           child: BaseScaffold(
             configs: BaseScaffoldConfigs(
               appBar: BaseAppBar(
@@ -121,17 +125,30 @@ class HangulPage extends StatelessWidget {
                         'ㅇ không phát âm khi đứng đầu âm tiết, chỉ đọc là “ng” khi đứng cuối âm tiết.',
                       ),
                     ),
-                    for (var i = 0; i < _consonants.length; i += 2)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _Consonant(entry: _consonants[i])),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _Consonant(entry: _consonants[i + 1]),
-                          ),
-                        ],
-                      ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns =
+                            constraints.maxWidth >= 320 &&
+                                MediaQuery.textScalerOf(context).scale(14) <= 18
+                            ? 4
+                            : 2;
+                        const gap = 8.0;
+                        final width =
+                            (constraints.maxWidth - gap * (columns - 1)) /
+                            columns;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final entry in _consonants)
+                              SizedBox(
+                                width: width,
+                                child: _Consonant(entry: entry),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                   HangulTab.vowels => [
                     const LearningHeading('10 Nguyên âm cơ bản'),

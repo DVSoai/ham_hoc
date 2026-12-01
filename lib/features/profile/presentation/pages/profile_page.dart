@@ -6,6 +6,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -65,17 +66,23 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
-        appBar: const BaseAppBar(title: 'Hồ sơ'),
+        appBar: const BaseAppBar(title: 'Hồ sơ cá nhân'),
         useSafeArea: true,
         body: const LearningContent([
-          CircleAvatar(
-            radius: 38,
-            backgroundColor: AppColors.indigoSoft,
-            child: Icon(Icons.person, size: 38, color: AppColors.indigo),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 38,
+                backgroundColor: AppColors.indigoSoft,
+                child: Icon(Icons.person, size: 38, color: AppColors.indigo),
+              ),
+              SizedBox(width: 16),
+              Expanded(child: LearningHeading('Bạn học')),
+            ],
           ),
-          Center(child: LearningHeading('Bạn học')),
           LearningCard(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -91,23 +98,26 @@ class ProfilePage extends StatelessWidget {
               ],
             ),
           ),
-          LearningHeading('Huy hiệu'),
-          LearningCard(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(
-                    Icons.local_fire_department,
-                    color: AppColors.streak,
-                  ),
-                  title: Text('Chăm chỉ 3 ngày'),
+          LearningHeading('Huy hiệu đã đạt'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _Badge(
+                  icon: Icons.local_fire_department,
+                  color: AppColors.streak,
+                  title: 'Chăm chỉ 3 ngày',
                 ),
-                ListTile(
-                  leading: Icon(Icons.workspace_premium, color: AppColors.xp),
-                  title: Text('Hoàn thành Unit 1'),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: _Badge(
+                  icon: Icons.workspace_premium,
+                  color: AppColors.indigo,
+                  title: 'Hoàn thành Unit 1',
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           LearningHeading('Cài đặt'),
           _Settings(),
@@ -116,6 +126,24 @@ class ProfilePage extends StatelessWidget {
           activeTab: LearningTab.profile,
         ),
       ),
+    ),
+  );
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.color, required this.title});
+  final IconData icon;
+  final Color color;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => LearningCard(
+    child: Column(
+      children: [
+        Icon(icon, color: color, size: 42),
+        const SizedBox(height: 8),
+        Text(title, textAlign: TextAlign.center),
+      ],
     ),
   );
 }

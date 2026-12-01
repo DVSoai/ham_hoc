@@ -6,6 +6,8 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/story_cubit.dart';
 
@@ -27,44 +29,51 @@ class StoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => StoryCubit(),
+    create: (_) => sl<StoryCubit>(),
     child: BlocBuilder<StoryCubit, int?>(
       builder: (context, state) {
         final cubit = context.read<StoryCubit>();
         return AppBackground(
+          gradient: AppTheme.learningBackground,
           child: BaseScaffold(
             configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(title: 'Hội thoại'),
+              appBar: const BaseAppBar(customTitle: LearningBrand()),
               useSafeArea: true,
               body: LearningContent([
                 const LearningHeading('Ở quán cà phê'),
+                const LearningIllustration(
+                  icon: Icons.local_cafe_rounded,
+                  size: 72,
+                ),
                 for (final (speaker, korean, romanization, vietnamese)
                     in _dialogue)
                   LearningCard(
                     highlight: speaker == 'A',
-                    child: Column(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            CircleAvatar(child: Text(speaker)),
-                            const Spacer(),
-                            PronunciationButton(text: korean),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          korean,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        Text(
-                          romanization,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                        CircleAvatar(radius: 15, child: Text(speaker)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                korean,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              Text(
+                                romanization,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              Text(vietnamese),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(vietnamese),
+                        PronunciationButton(text: korean),
                       ],
                     ),
                   ),

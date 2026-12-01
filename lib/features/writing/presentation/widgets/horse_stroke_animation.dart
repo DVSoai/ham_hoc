@@ -44,6 +44,7 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
   static final _guide = _svg(
     AppColors.locked,
     _strokes.map((stroke) => stroke.$1),
+    grid: true,
   );
   static final _foreground = [
     for (final (svg, path) in _strokes)
@@ -61,10 +62,15 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
     super.dispose();
   }
 
-  static String _svg(Color color, Iterable<String> strokes) {
+  static String _svg(
+    Color color,
+    Iterable<String> strokes, {
+    bool grid = false,
+  }) {
     final rgb = (color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
     return '''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  ${grid ? '<path d="M 2 2 H 178 V 178 H 2 Z M 90 2 V 178 M 2 90 H 178 M 2 2 L 178 178 M 178 2 L 2 178" fill="none" stroke="#$rgb" stroke-width="1"/>' : ''}
   <g fill="none" stroke="#$rgb" stroke-width="$_strokeWidth" stroke-linecap="round" stroke-linejoin="round">
     ${strokes.map((stroke) => '<path d="$stroke"/>').join()}
   </g>

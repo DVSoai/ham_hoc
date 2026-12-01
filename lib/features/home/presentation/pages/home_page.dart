@@ -6,6 +6,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -119,6 +120,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
         appBar: BaseAppBar(
@@ -141,13 +143,14 @@ class HomePage extends StatelessWidget {
         ),
         useSafeArea: true,
         body: LearningContent([
+          const LearningHeading('Tiếp tục học tiếng Hàn!'),
           const Wrap(
-            spacing: 16,
+            spacing: 8,
             runSpacing: 10,
             children: [
               _Status(
                 Icons.local_fire_department_rounded,
-                '3',
+                '3 ngày',
                 AppColors.streak,
                 'Streak 3 ngày',
               ),
@@ -170,7 +173,7 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Hôm nay • 10/20 XP'),
+                Text('Mục tiêu hôm nay • 10/20 XP'),
                 SizedBox(height: 10),
                 LearningProgress(value: 10 / 20, label: 'Hôm nay 10/20 XP'),
               ],

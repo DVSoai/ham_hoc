@@ -2,15 +2,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/i_list_view.dart';
 import '../../../../common/widgets/learning_navigation.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
-import '../../domain/usecases/get_wordbook_page.dart';
 import '../bloc/wordbook_cubit.dart';
 
 @RoutePage()
@@ -19,12 +20,13 @@ class WordbookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => WordbookCubit(sl<GetWordbookPage>()),
+    create: (_) => sl<WordbookCubit>(),
     child: AppBackground(
+      gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: BaseAppBar(
-            title: 'Sổ từ',
+            title: 'Sổ từ của tôi',
             actions: [
               IconButton(
                 tooltip: 'Ôn tập flashcard',
@@ -54,7 +56,12 @@ class _WordbookBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<WordbookCubit, WordbookState>(
+      BlocConsumer<WordbookCubit, WordbookState>(
+        listenWhen: (previous, current) =>
+            current.error != null && current.error != previous.error,
+        listener: (context, state) {
+          if (state.error case final message?) AppToast.error(message);
+        },
         builder: (context, state) {
           final cubit = context.read<WordbookCubit>();
           final entries = state.visibleItems;
@@ -69,7 +76,7 @@ class _WordbookBody extends StatelessWidget {
                       onChanged: cubit.search,
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.search),
-                        labelText: 'Tìm từ',
+                        labelText: 'Tìm từ đã học...',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -101,7 +108,11 @@ class _WordbookBody extends StatelessWidget {
                   enableLoadMore: !state.hasReachedMax,
                   isLoading: state.isLoading,
                   emptyWidget: Center(
-                    child: Text(state.error ?? 'Không tìm thấy từ phù hợp.'),
+                    child: Text(
+                      state.error == null
+                          ? 'Không tìm thấy từ phù hợp.'
+                          : 'Kéo xuống để thử lại.',
+                    ),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: entries.length,

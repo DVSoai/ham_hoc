@@ -5,6 +5,7 @@ import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 
 @RoutePage()
@@ -13,11 +14,16 @@ class GrammarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppBackground(
+    gradient: AppTheme.learningBackground,
     child: BaseScaffold(
       configs: BaseScaffoldConfigs(
-        appBar: const BaseAppBar(title: 'Ngữ pháp'),
+        appBar: const BaseAppBar(customTitle: LearningBrand()),
         useSafeArea: true,
         body: const LearningContent([
+          Align(
+            alignment: Alignment.centerLeft,
+            child: LearningChip('Ngữ pháp'),
+          ),
           LearningHeading('Cấu trúc SOV'),
           LearningCard(
             highlight: true,
@@ -31,6 +37,26 @@ class GrammarPage extends StatelessWidget {
                 SizedBox(height: 8),
                 Text(
                   'Trong câu tiếng Hàn, tân ngữ đứng trước động từ. Động từ đứng cuối câu.',
+                ),
+              ],
+            ),
+          ),
+          LearningCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Cấu trúc câu',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _SentencePart('Chủ ngữ', 'Tôi')),
+                    Expanded(child: _SentencePart('Tân ngữ', 'táo')),
+                    Expanded(child: _SentencePart('Động từ', 'thích ăn')),
+                  ],
                 ),
               ],
             ),
@@ -64,5 +90,24 @@ class GrammarPage extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+class _SentencePart extends StatelessWidget {
+  const _SentencePart(this.label, this.example);
+
+  final String label;
+  final String example;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      Text(example, textAlign: TextAlign.center),
+    ],
   );
 }

@@ -2,10 +2,13 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/daily_goal_cubit.dart';
 
@@ -15,22 +18,30 @@ class DailyGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => DailyGoalCubit(),
+    create: (_) => sl<DailyGoalCubit>(),
     child: BlocBuilder<DailyGoalCubit, DailyGoalState>(
       builder: (context, state) {
         final cubit = context.read<DailyGoalCubit>();
         return AppBackground(
+          gradient: AppTheme.learningBackground,
           child: BaseScaffold(
             configs: BaseScaffoldConfigs(
-              appBar: const BaseAppBar(title: 'Bước 3/3'),
+              appBar: const BaseAppBar(customTitle: LearningBrand()),
               useSafeArea: true,
               body: LearningContent([
-                const LearningProgress(value: 1, label: 'Bước 3/3'),
-                const LearningHeading('Mục tiêu mỗi ngày'),
-                for (final goal in [10, 20, 30, 50])
+                const LearningStep(step: 3),
+                const LearningIllustration(icon: Icons.track_changes_rounded),
+                const LearningHeading('Chọn mục tiêu học tập', centered: true),
+                for (final (goal, caption, icon) in const [
+                  (10, 'Nhẹ nhàng', Icons.eco_outlined),
+                  (20, 'Đều đặn', Icons.event_available_outlined),
+                  (30, 'Nghiêm túc', Icons.emoji_events_outlined),
+                  (50, 'Chăm chỉ', Icons.workspace_premium_outlined),
+                ])
                   LearningChoice(
                     label: '$goal XP',
-                    icon: Icons.bolt_rounded,
+                    icon: icon,
+                    subtitle: caption,
                     selected: state.xp == goal,
                     onTap: () => cubit.selectXp(goal),
                   ),
@@ -39,14 +50,22 @@ class DailyGoalPage extends StatelessWidget {
                     children: [
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Nhắc nhở'),
+                        title: const Text('Nhắc nhở học tập'),
                         value: state.reminder,
-                        onChanged: cubit.setReminder,
+                        onChanged: (enabled) {
+                          cubit.setReminder(enabled);
+                          AppToast.info(
+                            enabled
+                                ? 'Đã bật nhắc nhở trong bản mẫu.'
+                                : 'Đã tắt nhắc nhở trong bản mẫu.',
+                          );
+                        },
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.schedule),
-                        title: Text(
+                        title: const Text('Thời gian nhắc'),
+                        trailing: Text(
                           MaterialLocalizations.of(context).formatTimeOfDay(
                             TimeOfDay(hour: state.hour, minute: state.minute),
                             alwaysUse24HourFormat: true,
@@ -63,6 +82,7 @@ class DailyGoalPage extends StatelessWidget {
                           );
                           if (time != null && context.mounted) {
                             cubit.setTime(time.hour, time.minute);
+                            AppToast.success('Đã chọn giờ nhắc trong bản mẫu.');
                           }
                         },
                       ),
@@ -72,8 +92,12 @@ class DailyGoalPage extends StatelessWidget {
               ]),
               bottomNavigationBar: LearningFooter(
                 child: FilledButton(
-                  onPressed: () =>
-                      context.router.replaceAll([const HomeRoute()]),
+                  onPressed: () {
+                    context.router.replaceAll([const HomeRoute()]);
+                    AppToast.success(
+                      'Đã chọn mục tiêu ${state.xp} XP mỗi ngày.',
+                    );
+                  },
                   child: const Text('Bắt đầu học'),
                 ),
               ),

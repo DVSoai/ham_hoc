@@ -7,6 +7,13 @@ abstract final class AppTheme {
   static const mediumRadius = 16.0;
   static const largeRadius = 24.0;
 
+  static const learningBackground = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [AppColors.background, AppColors.background, AppColors.indigoSoft],
+    stops: [0, .89, 1],
+  );
+
   static final ThemeData light = _buildLight();
 
   static ThemeData _buildLight() {
