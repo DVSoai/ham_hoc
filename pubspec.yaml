@@ -57,7 +57,6 @@ flutter:
     - family: Noto Sans SC
       fonts:
         - asset: assets/fonts/NotoSansSC.ttf
-    # Flutter Web uses this default fallback in its renderer.
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto.ttf
