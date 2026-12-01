@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/router/app_router.dart';
@@ -130,10 +131,10 @@ class _ToastViewState extends State<_ToastView>
   @override
   Widget build(BuildContext context) {
     final (color, icon) = switch (widget.type) {
-      ToastType.success => (AppColors.success, Icons.check_circle_rounded),
-      ToastType.error => (AppColors.error, Icons.error_rounded),
-      ToastType.warning => (AppColors.streak, Icons.warning_rounded),
-      ToastType.info => (AppColors.indigo, Icons.info_rounded),
+      ToastType.success => (AppColors.success, LucideIcons.checkCircle2),
+      ToastType.error => (AppColors.error, LucideIcons.alertCircle),
+      ToastType.warning => (AppColors.streak, LucideIcons.alertTriangle),
+      ToastType.info => (AppColors.indigo, LucideIcons.info),
     };
 
     return Positioned(

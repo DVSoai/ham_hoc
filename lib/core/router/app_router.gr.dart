@@ -12,18 +12,51 @@ part of 'app_router.dart';
 
 /// generated route for
 /// [DailyGoalPage]
-class DailyGoalRoute extends PageRouteInfo<void> {
-  const DailyGoalRoute({List<PageRouteInfo>? children})
-    : super(DailyGoalRoute.name, initialChildren: children);
+class DailyGoalRoute extends PageRouteInfo<DailyGoalRouteArgs> {
+  DailyGoalRoute({
+    Key? key,
+    bool showXpSettings = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         DailyGoalRoute.name,
+         args: DailyGoalRouteArgs(key: key, showXpSettings: showXpSettings),
+         initialChildren: children,
+       );
 
   static const String name = 'DailyGoalRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const DailyGoalPage();
+      final args = data.argsAs<DailyGoalRouteArgs>(
+        orElse: () => const DailyGoalRouteArgs(),
+      );
+      return DailyGoalPage(key: args.key, showXpSettings: args.showXpSettings);
     },
   );
+}
+
+class DailyGoalRouteArgs {
+  const DailyGoalRouteArgs({this.key, this.showXpSettings = false});
+
+  final Key? key;
+
+  final bool showXpSettings;
+
+  @override
+  String toString() {
+    return 'DailyGoalRouteArgs{key: $key, showXpSettings: $showXpSettings}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DailyGoalRouteArgs) return false;
+    return key == other.key && showXpSettings == other.showXpSettings;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ showXpSettings.hashCode;
 }
 
 /// generated route for
@@ -91,19 +124,84 @@ class HomeRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [LearningPathPage]
+class LearningPathRoute extends PageRouteInfo<void> {
+  const LearningPathRoute({List<PageRouteInfo>? children})
+    : super(LearningPathRoute.name, initialChildren: children);
+
+  static const String name = 'LearningPathRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LearningPathPage();
+    },
+  );
+}
+
+/// generated route for
+/// [LearningShellPage]
+class LearningShellRoute extends PageRouteInfo<void> {
+  const LearningShellRoute({List<PageRouteInfo>? children})
+    : super(LearningShellRoute.name, initialChildren: children);
+
+  static const String name = 'LearningShellRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LearningShellPage();
+    },
+  );
+}
+
+/// generated route for
 /// [LessonPlayerPage]
-class LessonPlayerRoute extends PageRouteInfo<void> {
-  const LessonPlayerRoute({List<PageRouteInfo>? children})
-    : super(LessonPlayerRoute.name, initialChildren: children);
+class LessonPlayerRoute extends PageRouteInfo<LessonPlayerRouteArgs> {
+  LessonPlayerRoute({
+    Key? key,
+    bool isPlacement = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         LessonPlayerRoute.name,
+         args: LessonPlayerRouteArgs(key: key, isPlacement: isPlacement),
+         initialChildren: children,
+       );
 
   static const String name = 'LessonPlayerRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const LessonPlayerPage();
+      final args = data.argsAs<LessonPlayerRouteArgs>(
+        orElse: () => const LessonPlayerRouteArgs(),
+      );
+      return LessonPlayerPage(key: args.key, isPlacement: args.isPlacement);
     },
   );
+}
+
+class LessonPlayerRouteArgs {
+  const LessonPlayerRouteArgs({this.key, this.isPlacement = false});
+
+  final Key? key;
+
+  final bool isPlacement;
+
+  @override
+  String toString() {
+    return 'LessonPlayerRouteArgs{key: $key, isPlacement: $isPlacement}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LessonPlayerRouteArgs) return false;
+    return key == other.key && isPlacement == other.isPlacement;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ isPlacement.hashCode;
 }
 
 /// generated route for
@@ -182,6 +280,38 @@ class ProfileRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const ProfilePage();
+    },
+  );
+}
+
+/// generated route for
+/// [SettingsPage]
+class SettingsRoute extends PageRouteInfo<void> {
+  const SettingsRoute({List<PageRouteInfo>? children})
+    : super(SettingsRoute.name, initialChildren: children);
+
+  static const String name = 'SettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SettingsPage();
+    },
+  );
+}
+
+/// generated route for
+/// [SplashPage]
+class SplashRoute extends PageRouteInfo<void> {
+  const SplashRoute({List<PageRouteInfo>? children})
+    : super(SplashRoute.name, initialChildren: children);
+
+  static const String name = 'SplashRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SplashPage();
     },
   );
 }

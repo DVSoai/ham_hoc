@@ -1,0 +1,561 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' show Either, Left, Right;
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ham_hoc/app.dart';
+import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
+import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
+import 'package:ham_hoc/shared/domain/entities/course_language.dart';
+import 'package:ham_hoc/common/widgets/learning_widgets.dart'
+    show LearningChoice, LearningFlag, PronunciationButton;
+import 'package:ham_hoc/common/widgets/content_loading.dart';
+import 'package:ham_hoc/core/error/failures.dart';
+import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
+import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart';
+import 'package:ham_hoc/features/lesson_player/data/datasources/fake_lesson_player_datasource.dart';
+import 'package:ham_hoc/features/lesson_player/domain/entities/lesson_player_content.dart';
+import 'package:ham_hoc/features/hangul/presentation/bloc/hangul_cubit.dart';
+import 'package:ham_hoc/features/lesson_player/presentation/bloc/lesson_player_cubit.dart';
+import 'package:ham_hoc/features/wordbook/presentation/bloc/wordbook_cubit.dart';
+import 'package:ham_hoc/features/wordbook/domain/entities/wordbook_entry.dart';
+import 'package:ham_hoc/features/wordbook/domain/repositories/wordbook_repository.dart';
+import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart';
+import 'package:ham_hoc/core/base/screen/app_background.dart';
+import 'package:ham_hoc/core/base/screen/base_app_bar.dart';
+import 'package:ham_hoc/core/base/screen/base_scaffold.dart';
+import 'package:ham_hoc/core/di/injector.dart';
+import 'package:ham_hoc/core/router/app_router.dart';
+import 'package:ham_hoc/core/localization/app_locales.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _TestTranslations extends AssetLoader {
+  const _TestTranslations();
+
+  @override
+  Future<Map<String, dynamic>> load(String path, Locale locale) async =>
+      jsonDecode(File('$path/vi.json').readAsStringSync())
+          as Map<String, dynamic>;
+}
+
+Future<AppRouter> pumpApp(
+  WidgetTester tester, {
+  LearningPreviewRepository<LessonPlayerContent>? preview,
+  WordbookRepository? wordbook,
+  bool startAtSplash = false,
+  Map<String, Object> storedPreferences = const {},
+}) async {
+  await tester.binding.setSurfaceSize(const Size(390, 844));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  SharedPreferences.setMockInitialValues(storedPreferences);
+  addTearDown(sl.reset);
+  await EasyLocalization.ensureInitialized();
+  await configureDependencies();
+  if (preview != null) {
+    await sl.unregister<LoadLearningPreview<LessonPlayerContent>>();
+    sl.registerSingleton(LoadLearningPreview<LessonPlayerContent>(preview));
+  }
+  if (wordbook != null) {
+    await sl.unregister<GetWordbookPage>();
+    sl.registerSingleton(GetWordbookPage(wordbook));
+  }
+  await tester.pumpWidget(
+    EasyLocalization(
+      supportedLocales: AppLocales.supported,
+      startLocale: AppLocales.vi,
+      fallbackLocale: AppLocales.vi,
+      path: AppLocales.translationsPath,
+      assetLoader: const _TestTranslations(),
+      child: const App(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final router = sl<AppRouter>();
+  if (!startAtSplash) {
+    router.replaceAll([const LearningShellRoute()]);
+    await tester.pumpAndSettle();
+  }
+  return router;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'a returning learner with a legacy Chinese choice sees Korean Home',
+    (tester) async {
+      final router = await pumpApp(
+        tester,
+        startAtSplash: true,
+        storedPreferences: {
+          'learning.onboarded': true,
+          'learning.language': 'chinese',
+          'learning.goalXp': 30,
+          'learning.sound': false,
+        },
+      );
+      expect(router.currentPath, '/');
+      expect(find.text('Tiếng Hàn'), findsOneWidget);
+      expect(find.text('Tiếng Trung'), findsNothing);
+      expect(find.text('10 / 30 XP'), findsOneWidget);
+      expect(sl<LocalLearningPreferences>().sound, isFalse);
+    },
+  );
+
+  testWidgets('Onboarding disables unreleased courses and saves Korean', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester, startAtSplash: true);
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sắp ra mắt'), findsNWidgets(2));
+    for (final label in ['Tiếng Anh', 'Tiếng Trung']) {
+      final choice = find.widgetWithText(LearningChoice, label);
+      expect(tester.widget<LearningChoice>(choice).onTap, isNull);
+    }
+    expect(
+      tester
+          .widget<LearningChoice>(
+            find.widgetWithText(LearningChoice, 'Tiếng Hàn'),
+          )
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
+    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isFalse);
+    router.push(DailyGoalRoute());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(sl<LocalLearningPreferences>().hasCompletedOnboarding, isTrue);
+    expect(router.currentPath, '/');
+    expect(find.text('Tiếng Hàn'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+  });
+
+  test(
+    'a failed utterance does not poison the queue and sound off skips playback',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = LocalLearningPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      final speech = DevicePronunciationService(preferences);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('flutter_tts');
+      final spoken = <String>[];
+      final locales = <String>[];
+
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        switch (call.method) {
+          case 'isLanguageAvailable':
+            return true;
+          case 'setLanguage':
+            locales.add(call.arguments as String);
+            return 1;
+          case 'speak':
+            final text = call.arguments as String;
+            if (text == 'fails') throw StateError('unexpected failure');
+            spoken.add(text);
+            return 1;
+          default:
+            return 1;
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      addTearDown(preferences.dispose);
+
+      final first = speech.speak('fails', 'en-GB');
+      final next = speech.speak('ready', 'en-GB');
+      expect(await first, isFalse);
+      expect(await next, isTrue);
+      await preferences.setSound(false);
+      expect(await speech.speak('muted', 'en-GB'), isFalse);
+      await preferences.setSound(true);
+      expect(await speech.speak('again', 'zh-CN'), isTrue);
+      expect(spoken, ['ready', 'again']);
+      expect(locales, ['en-GB', 'en-GB', 'zh-CN']);
+    },
+  );
+
+  testWidgets('the speaker takes its locale from the lesson', (tester) async {
+    final lesson = _RetryPreview();
+    final router = await pumpApp(tester, preview: lesson);
+    router.push(LessonPlayerRoute());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    lesson.pending.complete(
+      const Right(
+        LessonPlayerContent(
+          language: CourseLanguage.english,
+          number: 1,
+          total: 1,
+          hearts: 5,
+          question: 'What is this?',
+          word: 'apple',
+          illustration: 'apple',
+          answers: [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(sl<LocalLearningPreferences>().language, CourseLanguage.korean);
+    final speaker = tester.widget<PronunciationButton>(
+      find.byType(PronunciationButton),
+    );
+    expect(speaker.text, 'apple');
+    expect(speaker.locale, 'en-GB');
+  });
+
+  testWidgets('the 18 mobile paths render with the shared screen widgets', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    const paths = {
+      '/': 'Chào mừng, Bạn học!',
+      '/onboarding': 'Bạn muốn học ngôn ngữ nào?',
+      '/placement': 'Bạn đã biết một chút chưa?',
+      '/daily-goal': 'Mục tiêu học tập của bạn là gì?',
+      '/vocabulary': 'Từ mới 1/5',
+      '/grammar': 'Cấu trúc SOV',
+      '/lesson-player': 'Câu 4 / 10',
+      '/lesson-result': '+20 XP',
+      '/hangul': '14 Phụ âm cơ bản',
+      '/pinyin': 'cây gai dầu',
+      '/writing': 'Luyện viết chữ Hán 马',
+      '/story': 'Hội thoại: Ở quán cà phê',
+      '/flashcard': '12 từ cần ôn hôm nay',
+      '/wordbook': 'Unit 1 · Làm quen (3 từ)',
+      '/profile': 'Bạn học',
+      '/splash': 'Bắt đầu học',
+      '/learning-path': 'Unit 1 · Làm quen',
+      '/settings': 'Tải nội dung ngoại tuyến',
+    };
+    for (final entry in paths.entries) {
+      if (entry.key != '/') {
+        router.pushPath(entry.key);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(entry.value), findsOneWidget, reason: entry.key);
+      expect(find.byType(AppBackground), findsOneWidget, reason: entry.key);
+      expect(find.byType(BaseAppBar), findsOneWidget, reason: entry.key);
+      final isTab = [
+        '/',
+        '/hangul',
+        '/wordbook',
+        '/profile',
+      ].contains(entry.key);
+      expect(
+        find.byType(BaseScaffold),
+        findsNWidgets(isTab ? 2 : 1),
+        reason: entry.key,
+      );
+      expect(find.byType(NavigationBar), isTab ? findsOneWidget : findsNothing);
+      expect(tester.takeException(), isNull, reason: entry.key);
+      if (entry.key != '/') {
+        await router.maybePop();
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('splash starts the onboarding flow', (tester) async {
+    final router = await pumpApp(tester, startAtSplash: true);
+    expect(router.currentPath, '/splash');
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/onboarding');
+    expect(find.text('Bạn muốn học ngôn ngữ nào?'), findsOneWidget);
+  });
+
+  testWidgets('onboarding shows all three decodable bundled flags', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.push(const OnboardingRoute());
+    await tester.pumpAndSettle();
+    final flags = tester.widgetList<LearningFlag>(find.byType(LearningFlag));
+    expect(flags.map((flag) => flag.country), ['gb', 'kr', 'cn']);
+    expect(flags.every((flag) => flag.size == 42), isTrue);
+    await tester.runAsync(() async {
+      for (final flag in flags) {
+        final asset = await rootBundle.load(
+          'assets/images/flags/${flag.country}.png',
+        );
+        final codec = await ui.instantiateImageCodec(
+          asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
+        );
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 320);
+        frame.image.dispose();
+        codec.dispose();
+      }
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the lesson check button requires an answer', (tester) async {
+    final router = await pumpApp(tester);
+    router.push(LessonPlayerRoute());
+    await tester.pumpAndSettle();
+
+    final check = find.widgetWithText(FilledButton, 'Kiểm tra');
+    final cubit = tester.element(check).read<LessonPlayerCubit>();
+    final apple = find.text('Quả táo');
+    expect(apple, findsOneWidget);
+    expect(tester.widget<FilledButton>(check).onPressed, isNull);
+    expect(find.byIcon(LucideIcons.circleDot), findsNothing);
+
+    await tester.ensureVisible(find.text('Quả cam'));
+    await tester.tap(find.text('Quả cam'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(check).onPressed, isNotNull);
+    expect(find.byIcon(LucideIcons.circleDot), findsOneWidget);
+
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn thành bài học!'), findsOneWidget);
+    expect(cubit.isClosed, isTrue);
+
+    router.replace(LessonPlayerRoute());
+    await tester.pumpAndSettle();
+    final reopenedCubit = tester.element(check).read<LessonPlayerCubit>();
+    expect(reopenedCubit, isNot(same(cubit)));
+    expect(tester.widget<FilledButton>(check).onPressed, isNull);
+  });
+
+  testWidgets('the flashcard only shows the meaning after flipping', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.push(const FlashcardRoute());
+    await tester.pumpAndSettle();
+
+    expect(find.text('사과'), findsOneWidget);
+    expect(find.text('Quả táo'), findsNothing);
+    await tester.tap(find.text('Chạm để lật thẻ xem nghĩa'));
+    await tester.pumpAndSettle();
+    expect(find.text('사과'), findsNothing);
+    expect(find.text('Quả táo'), findsOneWidget);
+    await tester.tap(find.text('Xem mặt trước'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quả táo'), findsNothing);
+  });
+
+  testWidgets('the writing animation advances through three strokes', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.push(const WritingRoute());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nét 1/3'), findsOneWidget);
+    await tester.tap(find.text('Xem thứ tự nét'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(find.text('Nét 2/3'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Nét 3/3'), findsOneWidget);
+  });
+
+  testWidgets('applying the daily goal uses the shared toast', (tester) async {
+    final router = await pumpApp(tester);
+    router.push(DailyGoalRoute(showXpSettings: true));
+    await tester.pumpAndSettle();
+    final defaultOption = find.widgetWithText(LearningChoice, '20 XP');
+    expect(tester.widget<LearningChoice>(defaultOption).selected, isTrue);
+    final nextOption = find.widgetWithText(LearningChoice, '30 XP');
+    await tester.ensureVisible(nextOption);
+    await tester.tap(nextOption);
+    await tester.pumpAndSettle();
+    expect(tester.widget<LearningChoice>(nextOption).selected, isTrue);
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+
+    const message = 'Đã chọn mục tiêu 30 XP mỗi ngày.';
+    expect(find.text(message), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+  });
+
+  testWidgets('four tabs retain independent routers and state on Back', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    Future<void> openTab(String label) async {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+    }
+
+    StackRouter stackFor(String label) =>
+        tester.element(find.text(label)).router;
+
+    final home = stackFor('Chào mừng, Bạn học!');
+    await openTab('Học');
+    final alphabet = stackFor('Bảng Hangul (Tiếng Hàn)');
+    final hangulCubit = tester
+        .element(find.text('Bảng Hangul (Tiếng Hàn)'))
+        .read<HangulCubit>();
+    await tester.tap(find.text('Nguyên âm (10)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bảng Pinyin'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(router.currentPath, '/pinyin');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
+
+    await openTab('Sổ từ');
+    final wordbook = stackFor('Sổ từ của tôi');
+    final wordbookCubit = tester
+        .element(find.byType(TextField))
+        .read<WordbookCubit>();
+    await tester.enterText(find.byType(TextField), '좋아해요');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ôn tập flashcard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text ??
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+      '좋아해요',
+    );
+    expect(find.text('Quả táo'), findsNothing);
+
+    await openTab('Hồ sơ');
+    final profile = stackFor('Bạn học');
+    expect({home, alphabet, wordbook, profile}, hasLength(4));
+    expect(await router.maybePopTop(), isFalse);
+    expect(find.text('Bạn học'), findsOneWidget);
+
+    await openTab('Trang chủ');
+    expect(stackFor('Chào mừng, Bạn học!'), same(home));
+    await openTab('Học');
+    expect(stackFor('Bảng Hangul (Tiếng Hàn)'), same(alphabet));
+    expect(
+      tester.element(find.text('Bảng Hangul (Tiếng Hàn)')).read<HangulCubit>(),
+      same(hangulCubit),
+    );
+    expect(find.text('10 Nguyên âm cơ bản'), findsOneWidget);
+    await openTab('Sổ từ');
+    expect(stackFor('Sổ từ của tôi'), same(wordbook));
+    expect(
+      tester.element(find.byType(TextField)).read<WordbookCubit>(),
+      same(wordbookCubit),
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text ??
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+      '좋아해요',
+    );
+    await openTab('Hồ sơ');
+    expect(stackFor('Bạn học'), same(profile));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    expect(hangulCubit.isClosed, isTrue);
+    expect(wordbookCubit.isClosed, isTrue);
+  });
+
+  testWidgets('learning preview shows shimmer, error and a working retry', (
+    tester,
+  ) async {
+    final source = _RetryPreview();
+    final router = await pumpApp(tester, preview: source);
+    router.push(LessonPlayerRoute());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.byType(ContentSkeleton), findsOneWidget);
+    expect(find.text('Kiểm tra'), findsNothing);
+
+    source.pending.complete(const Left(UnexpectedFailure()));
+    await tester.pumpAndSettle();
+    expect(find.text('Không tải được nội dung.'), findsOneWidget);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pump();
+    expect(find.byType(ContentSkeleton), findsOneWidget);
+    final sample = const FakeLessonPlayerDatasource().fetch();
+    await tester.pump(const Duration(milliseconds: 300));
+    source.pending.complete(Right(await sample));
+    await tester.pumpAndSettle();
+    expect(find.text('사과 có nghĩa là gì?'), findsOneWidget);
+  });
+  testWidgets(
+    'wordbook replaces shimmer with retry on an initial fetch error',
+    (tester) async {
+      await pumpApp(tester, wordbook: _RetryWordbook());
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Sổ từ'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ContentSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Không tải được sổ từ.'), findsWidgets);
+      await tester.tap(find.text('Thử lại'));
+      await tester.pump();
+      expect(find.byType(ContentSkeleton), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Quả táo'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    },
+  );
+}
+
+class _RetryPreview implements LearningPreviewRepository<LessonPlayerContent> {
+  late Completer<Either<Failure, LessonPlayerContent>> pending;
+
+  @override
+  Future<Either<Failure, LessonPlayerContent>> fetch() {
+    pending = Completer<Either<Failure, LessonPlayerContent>>();
+    return pending.future;
+  }
+}
+
+class _RetryWordbook implements WordbookRepository {
+  bool _failed = false;
+
+  @override
+  Future<Either<Failure, List<WordbookEntry>>> fetchPage({
+    required int page,
+    required int pageSize,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!_failed) {
+      _failed = true;
+      return const Left(UnexpectedFailure());
+    }
+    return const Right([
+      WordbookEntry(
+        language: CourseLanguage.korean,
+        word: '사과',
+        romanization: 'sa-gwa',
+        meaning: 'Quả táo',
+        unit: 1,
+      ),
+    ]);
+  }
+}
