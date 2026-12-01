@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class StoryCubit extends Cubit<int?> {
-  StoryCubit() : super(null);
+import 'story_state.dart';
 
-  void select(int answer) => emit(answer);
+class StoryCubit extends Cubit<StoryState> {
+  StoryCubit() : super(const StoryState());
+
+  void select(int answer) => emit(state.copyWith(selectedAnswer: answer));
 }

@@ -10,6 +10,9 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../bloc/flashcard_cubit.dart';
+import '../bloc/flashcard_state.dart';
+import '../models/flashcard_feedback.dart';
+import '../../domain/entities/flashcard_content.dart';
 
 @RoutePage()
 class FlashcardPage extends StatelessWidget {
@@ -21,22 +24,22 @@ class FlashcardPage extends StatelessWidget {
     child: BlocBuilder<FlashcardCubit, FlashcardState>(
       builder: (context, state) {
         final cubit = context.read<FlashcardCubit>();
-        return LearningPreview(
+        return LearningPreview<FlashcardContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(title: 'Ôn tập từ vựng'),
                 useSafeArea: true,
-                body: LearningContent.preview(
+                body: LearningContent<FlashcardContent>.preview(
                   const [
                     SkeletonBlock.heading,
                     SkeletonBlock.largeCard,
                     SkeletonBlock.progress,
                     SkeletonBlock.pair,
                   ],
-                  [
-                    const LearningHeading('12 từ cần ôn hôm nay'),
+                  (data) => [
+                    LearningHeading('${data.total} từ cần ôn hôm nay'),
                     Semantics(
                       button: true,
                       hint: 'Lật thẻ',
@@ -48,7 +51,7 @@ class FlashcardPage extends StatelessWidget {
                             height: 220,
                             child: Center(
                               child: Text(
-                                state.flipped ? 'Quả táo' : '사과',
+                                state.flipped ? data.meaning : data.word,
                                 style: Theme.of(
                                   context,
                                 ).textTheme.displayMedium,
@@ -66,8 +69,11 @@ class FlashcardPage extends StatelessWidget {
                             : 'Chạm để lật thẻ xem nghĩa',
                       ),
                     ),
-                    const Text('Tiến độ ôn tập • 3/12'),
-                    const LearningProgress(value: 3 / 12, label: 'Đã ôn 3/12'),
+                    Text('Tiến độ ôn tập • ${data.reviewed}/${data.total}'),
+                    LearningProgress(
+                      value: data.reviewed / data.total,
+                      label: 'Đã ôn ${data.reviewed}/${data.total}',
+                    ),
                     LearningButtonRow(
                       secondary: LearningSecondaryButton(
                         warning: true,

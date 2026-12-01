@@ -1,0 +1,31 @@
+import '../../domain/entities/wordbook_entry.dart';
+import 'wordbook_datasource.dart';
+
+class FakeWordbookDatasource implements WordbookDatasource {
+  const FakeWordbookDatasource();
+
+  static const _entries = [
+    WordbookEntry(
+      word: '사과',
+      romanization: 'sa-gwa',
+      meaning: 'Quả táo',
+      unit: 1,
+    ),
+    WordbookEntry(word: '밥', romanization: 'bap', meaning: 'Cơm', unit: 1),
+    WordbookEntry(
+      word: '좋아해요',
+      romanization: 'joahaeyo',
+      meaning: 'Thích',
+      unit: 1,
+    ),
+  ];
+
+  @override
+  Future<List<WordbookEntry>> fetchPage({
+    required int page,
+    required int pageSize,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return _entries.skip((page - 1) * pageSize).take(pageSize).toList();
+  }
+}

@@ -8,20 +8,21 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../domain/entities/placement_content.dart';
 
 @RoutePage()
 class PlacementPage extends StatelessWidget {
   const PlacementPage({super.key});
 
   @override
-  Widget build(BuildContext context) => LearningPreview(
+  Widget build(BuildContext context) => LearningPreview<PlacementContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: const BaseAppBar(customTitle: LearningBrand()),
           useSafeArea: true,
-          body: LearningContent.preview(
+          body: LearningContent<PlacementContent>.preview(
             const [
               SkeletonBlock.progress,
               SkeletonBlock.logo,
@@ -30,8 +31,8 @@ class PlacementPage extends StatelessWidget {
               SkeletonBlock.card,
               SkeletonBlock.card,
             ],
-            [
-              const LearningStep(step: 2),
+            (data) => [
+              LearningStep(step: data.step, totalSteps: data.totalSteps),
               const LearningIllustration(
                 icon: Icons.assignment_turned_in_rounded,
                 size: 108,
@@ -50,7 +51,7 @@ class PlacementPage extends StatelessWidget {
                 child: LearningActionTile(
                   icon: Icons.quiz_outlined,
                   label: 'Làm bài kiểm tra',
-                  subtitle: '10 câu hỏi • ~2 phút',
+                  subtitle: '${data.questions} câu hỏi • ~${data.minutes} phút',
                   onTap: () =>
                       context.router.push(LessonPlayerRoute(isPlacement: true)),
                 ),
@@ -59,7 +60,7 @@ class PlacementPage extends StatelessWidget {
                 child: LearningActionTile(
                   icon: Icons.eco_outlined,
                   label: 'Tôi chưa biết gì',
-                  subtitle: 'Bắt đầu từ L0 Nền tảng',
+                  subtitle: 'Bắt đầu từ ${data.startingLevel}',
                   onTap: () => context.router.push(const DailyGoalRoute()),
                 ),
               ),

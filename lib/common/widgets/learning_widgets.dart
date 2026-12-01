@@ -14,21 +14,24 @@ import 'learning_preview.dart';
 export 'content_loading.dart' show SkeletonBlock;
 export 'learning_preview.dart' show LearningPreview;
 
-class LearningContent extends StatelessWidget {
+class LearningContent<T> extends StatelessWidget {
   const LearningContent.preview(this.blocks, this.children, {super.key});
 
   final List<SkeletonBlock> blocks;
-  final List<Widget> children;
+  final List<Widget> Function(T data) children;
 
   @override
-  Widget build(BuildContext context) => LearningPreviewBody(
+  Widget build(BuildContext context) => LearningPreviewBody<T>(
     blocks: blocks,
-    child: IListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: children.length,
-      itemBuilder: (_, index) => children[index],
-      separator: const SizedBox(height: 14),
-    ),
+    builder: (data) {
+      final items = children(data);
+      return IListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: items.length,
+        itemBuilder: (_, index) => items[index],
+        separator: const SizedBox(height: 14),
+      );
+    },
   );
 }
 
@@ -74,7 +77,7 @@ class LearningHeading extends StatelessWidget {
   );
 }
 
-class LearningFooter extends StatelessWidget {
+class LearningFooter<T> extends StatelessWidget {
   const LearningFooter({super.key, required this.child});
 
   final Widget child;
@@ -82,7 +85,7 @@ class LearningFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ready = context.select(
-      (LearningPreviewCubit cubit) => cubit.state.isSuccess,
+      (LearningPreviewCubit<T> cubit) => cubit.state.isSuccess,
     );
     if (!ready) return const SizedBox.shrink();
     return SafeArea(
@@ -264,18 +267,22 @@ class LearningIllustration extends StatelessWidget {
 }
 
 class LearningStep extends StatelessWidget {
-  const LearningStep({super.key, required this.step});
+  const LearningStep({super.key, required this.step, required this.totalSteps});
 
   final int step;
+  final int totalSteps;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: LearningProgress(value: step / 3, label: 'Bước $step/3'),
+        child: LearningProgress(
+          value: step / totalSteps,
+          label: 'Bước $step/$totalSteps',
+        ),
       ),
       const SizedBox(width: 12),
-      LearningChip('Bước $step/3'),
+      LearningChip('Bước $step/$totalSteps'),
     ],
   );
 }

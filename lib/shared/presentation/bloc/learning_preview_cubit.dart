@@ -1,22 +1,28 @@
-import 'package:dartz/dartz.dart';
-
 import '../../../core/base/bloc/cubit_with_api.dart';
 import '../../../core/base/state/section_state.dart';
 import '../../../core/usecase/usecase.dart';
 import '../../domain/usecases/load_learning_preview.dart';
 
-class LearningPreviewCubit extends CubitWithApi<SectionState<Unit>> {
-  LearningPreviewCubit(this._loadPreview) : super(const SectionState());
+import 'learning_preview_state.dart';
 
-  final LoadLearningPreview _loadPreview;
+class LearningPreviewCubit<T> extends CubitWithApi<LearningPreviewState<T>> {
+  LearningPreviewCubit(this._loadPreview) : super(LearningPreviewState<T>());
+
+  final LoadLearningPreview<T> _loadPreview;
 
   Future<void> load() async {
     if (state.isLoading) return;
-    emit(state.loading());
-    await callApi<Unit, NoParams>(
+    emit(state.copyWith(status: SectionStatus.loading, clearError: true));
+    await callApi<T, NoParams>(
       useCase: _loadPreview,
-      onSuccess: (value) => emit(state.success(value)),
-      onFailure: (_) => emit(state.failure('Không tải được nội dung.')),
+      onSuccess: (data) =>
+          emit(state.copyWith(status: SectionStatus.success, data: data)),
+      onFailure: (_) => emit(
+        state.copyWith(
+          status: SectionStatus.failure,
+          error: 'Không tải được nội dung.',
+        ),
+      ),
     );
   }
 }

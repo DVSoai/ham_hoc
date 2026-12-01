@@ -11,6 +11,9 @@ import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/daily_goal_cubit.dart';
+import '../bloc/daily_goal_state.dart';
+import '../models/daily_goal_option.dart';
+import '../../domain/entities/daily_goal_content.dart';
 
 @RoutePage()
 class DailyGoalPage extends StatelessWidget {
@@ -22,14 +25,14 @@ class DailyGoalPage extends StatelessWidget {
     child: BlocBuilder<DailyGoalCubit, DailyGoalState>(
       builder: (context, state) {
         final cubit = context.read<DailyGoalCubit>();
-        return LearningPreview(
+        return LearningPreview<DailyGoalContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(customTitle: LearningBrand()),
                 useSafeArea: true,
-                body: LearningContent.preview(
+                body: LearningContent<DailyGoalContent>.preview(
                   const [
                     SkeletonBlock.progress,
                     SkeletonBlock.logo,
@@ -40,8 +43,8 @@ class DailyGoalPage extends StatelessWidget {
                     SkeletonBlock.row,
                     SkeletonBlock.card,
                   ],
-                  [
-                    const LearningStep(step: 3),
+                  (data) => [
+                    LearningStep(step: data.step, totalSteps: data.totalSteps),
                     const LearningIllustration(
                       icon: Icons.track_changes_rounded,
                     ),
@@ -49,18 +52,13 @@ class DailyGoalPage extends StatelessWidget {
                       'Chọn mục tiêu học tập',
                       centered: true,
                     ),
-                    for (final (goal, caption, icon) in const [
-                      (10, 'Nhẹ nhàng', Icons.eco_outlined),
-                      (20, 'Đều đặn', Icons.event_available_outlined),
-                      (30, 'Nghiêm túc', Icons.emoji_events_outlined),
-                      (50, 'Chăm chỉ', Icons.workspace_premium_outlined),
-                    ])
+                    for (final option in DailyGoalOption.values)
                       LearningChoice(
-                        label: '$goal XP',
-                        icon: icon,
-                        subtitle: caption,
-                        selected: state.xp == goal,
-                        onTap: () => cubit.selectXp(goal),
+                        label: '${option.xp} XP',
+                        icon: option.icon,
+                        subtitle: option.caption,
+                        selected: state.xp == option.xp,
+                        onTap: () => cubit.selectXp(option.xp),
                       ),
                     LearningCard(
                       child: Column(
@@ -113,7 +111,7 @@ class DailyGoalPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                bottomNavigationBar: LearningFooter(
+                bottomNavigationBar: LearningFooter<DailyGoalContent>(
                   child: LearningPrimaryButton(
                     onPressed: () {
                       context.router.replaceAll([const LearningShellRoute()]);

@@ -7,45 +7,51 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../widgets/horse_stroke_animation.dart';
+import '../../domain/entities/writing_content.dart';
 
 @RoutePage()
 class WritingPage extends StatelessWidget {
   const WritingPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const LearningPreview(
+  Widget build(BuildContext context) => LearningPreview<WritingContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: BaseAppBar(customTitle: LearningBrand()),
           useSafeArea: true,
-          body: LearningContent.preview(
-            [
+          body: LearningContent<WritingContent>.preview(
+            const [
               SkeletonBlock.heading,
               SkeletonBlock.caption,
               SkeletonBlock.largeCard,
               SkeletonBlock.card,
             ],
-            [
-              LearningHeading('Luyện viết chữ Hán 马'),
+            (data) => [
+              LearningHeading('Luyện viết chữ Hán ${data.character}'),
               Row(
                 children: [
-                  LearningChip('mǎ • Con ngựa'),
-                  PronunciationButton(text: '马', locale: 'zh-CN'),
+                  LearningChip('${data.pinyin} • ${data.meaning}'),
+                  PronunciationButton(text: data.character, locale: 'zh-CN'),
                 ],
               ),
-              LearningCard(highlight: true, child: HorseStrokeAnimation()),
+              LearningCard(
+                highlight: true,
+                child: HorseStrokeAnimation(
+                  character: data.character,
+                  strokes: data.strokes,
+                ),
+              ),
               LearningHeading('Thứ tự nét'),
               LearningCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('1. 横折 (héngzhé, ngang gập)'),
-                    SizedBox(height: 12),
-                    Text('2. 竖折折钩 (shùzhézhégōu, sổ gập móc)'),
-                    SizedBox(height: 12),
-                    Text('3. 横 (héng, ngang)'),
+                    for (final (index, stroke) in data.strokes.indexed) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      Text('${index + 1}. ${stroke.description}'),
+                    ],
                   ],
                 ),
               ),

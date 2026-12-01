@@ -9,21 +9,22 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../domain/entities/grammar_content.dart';
 
 @RoutePage()
 class GrammarPage extends StatelessWidget {
   const GrammarPage({super.key});
 
   @override
-  Widget build(BuildContext context) => LearningPreview(
+  Widget build(BuildContext context) => LearningPreview<GrammarContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: const BaseAppBar(customTitle: LearningBrand()),
           useSafeArea: true,
-          body: const LearningContent.preview(
-            [
+          body: LearningContent<GrammarContent>.preview(
+            const [
               SkeletonBlock.caption,
               SkeletonBlock.heading,
               SkeletonBlock.card,
@@ -31,25 +32,23 @@ class GrammarPage extends StatelessWidget {
               SkeletonBlock.card,
               SkeletonBlock.card,
             ],
-            [
+            (data) => [
               Align(
                 alignment: Alignment.centerLeft,
                 child: LearningChip('Ngữ pháp'),
               ),
-              LearningHeading('Cấu trúc SOV'),
+              LearningHeading(data.topic),
               LearningCard(
                 highlight: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Chủ ngữ → Tân ngữ → Động từ',
+                      data.pattern,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     SizedBox(height: 8),
-                    Text(
-                      'Trong câu tiếng Hàn, tân ngữ đứng trước động từ. Động từ đứng cuối câu.',
-                    ),
+                    Text(data.explanation),
                   ],
                 ),
               ),
@@ -65,25 +64,23 @@ class GrammarPage extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: _SentencePart('Chủ ngữ', 'Tôi')),
-                        Expanded(child: _SentencePart('Tân ngữ', 'táo')),
-                        Expanded(child: _SentencePart('Động từ', 'thích ăn')),
+                        for (final part in data.parts)
+                          Expanded(
+                            child: _SentencePart(part.label, part.example),
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              LearningExampleCard(
-                sentence: '저는 사과를 좋아해요.',
-                translation: 'Tôi thích ăn táo.',
-              ),
-              LearningExampleCard(
-                sentence: '저는 밥을 먹어요.',
-                translation: 'Tôi ăn cơm.',
-              ),
+              for (final example in data.examples)
+                LearningExampleCard(
+                  sentence: example.sentence,
+                  translation: example.translation,
+                ),
             ],
           ),
-          bottomNavigationBar: LearningFooter(
+          bottomNavigationBar: LearningFooter<GrammarContent>(
             child: LearningPrimaryButton(
               onPressed: () => context.router.push(LessonPlayerRoute()),
               label: 'Luyện tập ngay',

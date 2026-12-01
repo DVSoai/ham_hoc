@@ -1,15 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum FlashcardFeedback { pending, again, remembered }
-
-typedef FlashcardState = ({bool flipped, FlashcardFeedback feedback});
+import '../models/flashcard_feedback.dart';
+import 'flashcard_state.dart';
 
 class FlashcardCubit extends Cubit<FlashcardState> {
-  FlashcardCubit()
-    : super((flipped: false, feedback: FlashcardFeedback.pending));
+  FlashcardCubit() : super(const FlashcardState());
 
-  void flip() => emit((flipped: !state.flipped, feedback: state.feedback));
+  void flip() => emit(state.copyWith(flipped: !state.flipped));
 
   void rate(FlashcardFeedback feedback) =>
-      emit((flipped: true, feedback: feedback));
+      emit(state.copyWith(flipped: true, feedback: feedback));
 }

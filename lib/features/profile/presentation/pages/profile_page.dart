@@ -9,6 +9,7 @@ import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../domain/entities/profile_content.dart';
 
 class _ProfileStat extends StatelessWidget {
   const _ProfileStat(this.label, this.icon, this.color, {this.subtitle});
@@ -31,7 +32,9 @@ class _ProfileStat extends StatelessWidget {
 }
 
 class _Settings extends StatelessWidget {
-  const _Settings();
+  const _Settings(this.data);
+
+  final ProfileContent data;
 
   @override
   Widget build(BuildContext context) => LearningCard(
@@ -40,19 +43,19 @@ class _Settings extends StatelessWidget {
         LearningActionTile(
           icon: Icons.track_changes,
           label: 'Mục tiêu ngày',
-          subtitle: '20 XP',
+          subtitle: '${data.goalXp} XP',
           onTap: () => context.router.root.push(const DailyGoalRoute()),
         ),
         LearningActionTile(
           icon: Icons.notifications_outlined,
           label: 'Nhắc nhở',
-          subtitle: '20:00',
+          subtitle: data.reminderTime,
           onTap: () => context.router.root.push(const DailyGoalRoute()),
         ),
         LearningActionTile(
           icon: Icons.translate,
           label: 'Ngôn ngữ',
-          subtitle: 'Tiếng Hàn',
+          subtitle: data.language,
           onTap: () => context.router.root.push(const OnboardingRoute()),
         ),
       ],
@@ -65,15 +68,15 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) => LearningPreview(
+  Widget build(BuildContext context) => LearningPreview<ProfileContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: const BaseAppBar(title: 'Hồ sơ cá nhân'),
           useSafeArea: true,
-          body: const LearningContent.preview(
-            [
+          body: LearningContent<ProfileContent>.preview(
+            const [
               SkeletonBlock.row,
               SkeletonBlock.tiles,
               SkeletonBlock.heading,
@@ -81,7 +84,7 @@ class ProfilePage extends StatelessWidget {
               SkeletonBlock.heading,
               SkeletonBlock.card,
             ],
-            [
+            (data) => [
               Row(
                 children: [
                   CircleAvatar(
@@ -94,22 +97,22 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 16),
-                  Expanded(child: LearningHeading('Bạn học')),
+                  Expanded(child: LearningHeading(data.name)),
                 ],
               ),
               LearningCard(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _ProfileStat('120 XP', Icons.bolt, AppColors.xp),
+                    _ProfileStat('${data.xp} XP', Icons.bolt, AppColors.xp),
                     _ProfileStat(
-                      '3 ngày',
+                      '${data.streakDays} ngày',
                       Icons.local_fire_department,
                       AppColors.streak,
                       subtitle: 'Streak',
                     ),
                     _ProfileStat(
-                      '12 từ',
+                      '${data.words} từ',
                       Icons.book_outlined,
                       AppColors.indigo,
                     ),
@@ -124,7 +127,7 @@ class ProfilePage extends StatelessWidget {
                     child: _Badge(
                       icon: Icons.local_fire_department,
                       color: AppColors.streak,
-                      title: 'Chăm chỉ 3 ngày',
+                      title: data.streakBadge,
                     ),
                   ),
                   SizedBox(width: 12),
@@ -132,13 +135,13 @@ class ProfilePage extends StatelessWidget {
                     child: _Badge(
                       icon: Icons.workspace_premium,
                       color: AppColors.indigo,
-                      title: 'Hoàn thành Unit 1',
+                      title: data.unitBadge,
                     ),
                   ),
                 ],
               ),
               LearningHeading('Cài đặt'),
-              _Settings(),
+              _Settings(data),
             ],
           ),
         ),

@@ -14,6 +14,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/router/app_router.dart';
 import '../../domain/usecases/get_wordbook_page.dart';
 import '../bloc/wordbook_cubit.dart';
+import '../bloc/wordbook_state.dart';
 
 @RoutePage()
 class WordbookPage extends StatelessWidget {
@@ -146,15 +147,16 @@ class _WordbookBody extends StatelessWidget {
                   },
                 ),
               ),
-              if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                const Padding(
-                  padding: EdgeInsets.all(16),
+              if (state.items.isNotEmpty &&
+                  MediaQuery.viewInsetsOf(context).bottom == 0)
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: LearningCard(
                     highlight: true,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.auto_stories_outlined),
-                      title: Text('Bạn đã học được 3 từ'),
+                      title: Text('Bạn đã học được ${state.items.length} từ'),
                     ),
                   ),
                 ),

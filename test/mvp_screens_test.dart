@@ -3,15 +3,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' show Either, Left, Right, Unit, unit;
+import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/app.dart';
+import 'package:ham_hoc/common/widgets/learning_widgets.dart'
+    show LearningChoice;
 import 'package:ham_hoc/common/widgets/content_loading.dart';
 import 'package:ham_hoc/core/error/failures.dart';
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart';
+import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart';
+import 'package:ham_hoc/features/lesson_player/data/datasources/fake_lesson_player_datasource.dart';
+import 'package:ham_hoc/features/lesson_player/domain/entities/lesson_player_content.dart';
 import 'package:ham_hoc/features/hangul/presentation/bloc/hangul_cubit.dart';
 import 'package:ham_hoc/features/lesson_player/presentation/bloc/lesson_player_cubit.dart';
 import 'package:ham_hoc/features/wordbook/presentation/bloc/wordbook_cubit.dart';
@@ -37,7 +42,7 @@ class _TestTranslations extends AssetLoader {
 
 Future<AppRouter> pumpApp(
   WidgetTester tester, {
-  LearningPreviewSource? preview,
+  LearningPreviewRepository<LessonPlayerContent>? preview,
   WordbookRepository? wordbook,
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -47,8 +52,8 @@ Future<AppRouter> pumpApp(
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
   if (preview != null) {
-    await sl.unregister<LoadLearningPreview>();
-    sl.registerSingleton(LoadLearningPreview(preview));
+    await sl.unregister<LoadLearningPreview<LessonPlayerContent>>();
+    sl.registerSingleton(LoadLearningPreview<LessonPlayerContent>(preview));
   }
   if (wordbook != null) {
     await sl.unregister<GetWordbookPage>();
@@ -186,10 +191,17 @@ void main() {
     final router = await pumpApp(tester);
     router.push(const DailyGoalRoute());
     await tester.pumpAndSettle();
+    final defaultOption = find.widgetWithText(LearningChoice, '20 XP');
+    expect(tester.widget<LearningChoice>(defaultOption).selected, isTrue);
+    final nextOption = find.widgetWithText(LearningChoice, '30 XP');
+    await tester.ensureVisible(nextOption);
+    await tester.tap(nextOption);
+    await tester.pumpAndSettle();
+    expect(tester.widget<LearningChoice>(nextOption).selected, isTrue);
     await tester.tap(find.text('Bắt đầu học'));
     await tester.pumpAndSettle();
 
-    const message = 'Đã chọn mục tiêu 20 XP mỗi ngày.';
+    const message = 'Đã chọn mục tiêu 30 XP mỗi ngày.';
     expect(find.text(message), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -288,7 +300,9 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pump();
     expect(find.byType(ContentSkeleton), findsOneWidget);
-    source.pending.complete(const Right(unit));
+    final sample = const FakeLessonPlayerDatasource().fetch();
+    await tester.pump(const Duration(milliseconds: 300));
+    source.pending.complete(Right(await sample));
     await tester.pumpAndSettle();
     expect(find.text('사과 có nghĩa là gì?'), findsOneWidget);
   });
@@ -314,17 +328,12 @@ void main() {
   );
 }
 
-class _RetryPreview implements LearningPreviewSource {
-  var _initial = true;
-  late Completer<Either<Failure, Unit>> pending;
+class _RetryPreview implements LearningPreviewRepository<LessonPlayerContent> {
+  late Completer<Either<Failure, LessonPlayerContent>> pending;
 
   @override
-  Future<Either<Failure, Unit>> prepare() {
-    if (_initial) {
-      _initial = false;
-      return Future.value(const Right(unit));
-    }
-    pending = Completer<Either<Failure, Unit>>();
+  Future<Either<Failure, LessonPlayerContent>> fetch() {
+    pending = Completer<Either<Failure, LessonPlayerContent>>();
     return pending.future;
   }
 }

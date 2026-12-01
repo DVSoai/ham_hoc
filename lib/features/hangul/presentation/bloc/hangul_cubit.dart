@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum HangulTab { consonants, vowels, syllables }
+import '../models/hangul_tab.dart';
+import 'hangul_state.dart';
 
-class HangulCubit extends Cubit<HangulTab> {
-  HangulCubit() : super(HangulTab.consonants);
+class HangulCubit extends Cubit<HangulState> {
+  HangulCubit() : super(const HangulState());
 
-  void select(HangulTab tab) => emit(tab);
+  void select(HangulTab tab) => emit(state.copyWith(activeTab: tab));
 }

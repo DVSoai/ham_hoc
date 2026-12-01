@@ -6,58 +6,28 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-
-const _tones = [
-  ('Thanh 1', 'mā', '妈', 'mẹ'),
-  ('Thanh 2', 'má', '麻', 'cây gai dầu'),
-  ('Thanh 3', 'mǎ', '马', 'ngựa'),
-  ('Thanh 4', 'mà', '骂', 'mắng'),
-];
-
-const _initials = [
-  'b',
-  'p',
-  'm',
-  'f',
-  'd',
-  't',
-  'n',
-  'l',
-  'g',
-  'k',
-  'h',
-  'j',
-  'q',
-  'x',
-  'zh',
-  'ch',
-  'sh',
-  'r',
-  'z',
-  'c',
-  's',
-];
+import '../../domain/entities/pinyin_content.dart';
 
 @RoutePage()
 class PinyinPage extends StatelessWidget {
   const PinyinPage({super.key});
 
   @override
-  Widget build(BuildContext context) => LearningPreview(
+  Widget build(BuildContext context) => LearningPreview<PinyinContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: const BaseAppBar(title: 'Bảng Pinyin & Thanh điệu'),
           useSafeArea: true,
-          body: LearningContent.preview(
+          body: LearningContent<PinyinContent>.preview(
             const [
               SkeletonBlock.heading,
               SkeletonBlock.tiles,
               SkeletonBlock.row,
               SkeletonBlock.card,
             ],
-            [
+            (data) => [
               const LearningHeading('4 thanh điệu'),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -73,7 +43,7 @@ class PinyinPage extends StatelessWidget {
                     spacing: gap,
                     runSpacing: gap,
                     children: [
-                      for (final (tone, pinyin, character, meaning) in _tones)
+                      for (final tone in data.tones)
                         SizedBox(
                           width: width,
                           child: LearningCard(
@@ -83,20 +53,20 @@ class PinyinPage extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Text(tone),
+                                Text(tone.label),
                                 Text(
-                                  pinyin,
+                                  tone.pinyin,
                                   style: Theme.of(context).textTheme.titleLarge,
                                 ),
                                 Text(
-                                  character,
+                                  tone.character,
                                   style: Theme.of(context).textTheme.titleLarge,
                                 ),
                                 PronunciationButton(
-                                  text: character,
+                                  text: tone.character,
                                   locale: 'zh-CN',
                                 ),
-                                Text(meaning, textAlign: TextAlign.center),
+                                Text(tone.meaning, textAlign: TextAlign.center),
                               ],
                             ),
                           ),
@@ -105,7 +75,7 @@ class PinyinPage extends StatelessWidget {
                   );
                 },
               ),
-              const LearningCard(child: Text('Thanh điệu đổi nghĩa của từ.')),
+              LearningCard(child: Text(data.toneNote)),
               const LearningHeading('Bảng Pinyin cơ bản'),
               const Text('Thanh mẫu'),
               LearningCard(
@@ -113,20 +83,23 @@ class PinyinPage extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 12,
                   children: [
-                    for (final initial in _initials)
+                    for (final initial in data.initials)
                       Text(initial, style: const TextStyle(fontSize: 18)),
                   ],
                 ),
               ),
               const LearningHeading('Bán nguyên âm'),
-              const LearningCard(
-                child: Text('y / w', style: TextStyle(fontSize: 20)),
+              LearningCard(
+                child: Text(
+                  data.semivowels,
+                  style: const TextStyle(fontSize: 20),
+                ),
               ),
               const LearningHeading('Vận mẫu đơn'),
-              const LearningCard(
+              LearningCard(
                 child: Text(
-                  'a • o • e • i • u • ü',
-                  style: TextStyle(fontSize: 20),
+                  data.simpleFinals,
+                  style: const TextStyle(fontSize: 20),
                 ),
               ),
             ],

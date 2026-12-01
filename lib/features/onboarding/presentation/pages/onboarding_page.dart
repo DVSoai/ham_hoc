@@ -9,14 +9,10 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../bloc/onboarding_cubit.dart';
-
-const _languages = [
-  (LearningLanguage.english, 'Tiếng Anh', AppColors.english, 'EN'),
-  (LearningLanguage.korean, 'Tiếng Hàn', AppColors.korean, 'KO'),
-  (LearningLanguage.chinese, 'Tiếng Trung', AppColors.chinese, 'ZH'),
-];
+import '../bloc/onboarding_state.dart';
+import '../models/learning_language.dart';
+import '../../domain/entities/onboarding_content.dart';
 
 @RoutePage()
 class OnboardingPage extends StatelessWidget {
@@ -25,17 +21,17 @@ class OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => OnboardingCubit(),
-    child: BlocBuilder<OnboardingCubit, LearningLanguage>(
+    child: BlocBuilder<OnboardingCubit, OnboardingState>(
       builder: (context, state) {
         final cubit = context.read<OnboardingCubit>();
-        return LearningPreview(
+        return LearningPreview<OnboardingContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(showLeading: true),
                 useSafeArea: true,
-                body: LearningContent.preview(
+                body: LearningContent<OnboardingContent>.preview(
                   const [
                     SkeletonBlock.logo,
                     SkeletonBlock.heading,
@@ -43,7 +39,7 @@ class OnboardingPage extends StatelessWidget {
                     SkeletonBlock.row,
                     SkeletonBlock.row,
                   ],
-                  [
+                  (data) => [
                     const SizedBox(height: 12),
                     const BookLogo(size: 96),
                     const Center(
@@ -52,23 +48,27 @@ class OnboardingPage extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
-                    const Center(child: LearningChip('Bước 1/3')),
+                    Center(
+                      child: LearningChip(
+                        'Bước ${data.step}/${data.totalSteps}',
+                      ),
+                    ),
                     const LearningHeading(
                       'Bạn muốn học ngôn ngữ nào?',
                       centered: true,
                     ),
-                    for (final (language, label, color, code) in _languages)
+                    for (final option in LearningLanguage.values)
                       LearningChoice(
-                        label: label,
+                        label: option.label,
                         icon: Icons.language_rounded,
-                        iconColor: color,
-                        subtitle: code,
-                        selected: state == language,
-                        onTap: () => cubit.select(language),
+                        iconColor: option.color,
+                        subtitle: option.code,
+                        selected: state.selectedLanguage == option,
+                        onTap: () => cubit.select(option),
                       ),
                   ],
                 ),
-                bottomNavigationBar: LearningFooter(
+                bottomNavigationBar: LearningFooter<OnboardingContent>(
                   child: LearningPrimaryButton(
                     onPressed: () =>
                         context.router.push(const PlacementRoute()),

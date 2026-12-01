@@ -2,12 +2,21 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:path_parsing/path_parsing.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../domain/entities/writing_content.dart';
 
 class HorseStrokeAnimation extends StatefulWidget {
-  const HorseStrokeAnimation({super.key});
+  const HorseStrokeAnimation({
+    super.key,
+    required this.character,
+    required this.strokes,
+  });
+
+  final String character;
+  final List<WritingStroke> strokes;
 
   @override
   State<HorseStrokeAnimation> createState() => _HorseStrokeAnimationState();
@@ -16,41 +25,46 @@ class HorseStrokeAnimation extends StatefulWidget {
 class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
     with SingleTickerProviderStateMixin {
   static const _size = 180.0;
-  static const _strokeCount = 3;
   static const _strokeWidth = 10.0;
-  static final _strokes = [
-    (
-      'M 40 28 L 130 28 L 121 82',
-      Path()
-        ..moveTo(40, 28)
-        ..lineTo(130, 28)
-        ..lineTo(121, 82),
-    ),
-    (
-      'M 43 52 L 35 96 L 153 96 Q 147 148 135 154 Q 129 156 119 149',
-      Path()
-        ..moveTo(43, 52)
-        ..lineTo(35, 96)
-        ..lineTo(153, 96)
-        ..quadraticBezierTo(147, 148, 135, 154)
-        ..quadraticBezierTo(129, 156, 119, 149),
-    ),
-    (
-      'M 18 124 L 121 124',
-      Path()
-        ..moveTo(18, 124)
-        ..lineTo(121, 124),
-    ),
-  ];
-  static final _guide = _svg(
-    AppColors.locked,
-    _strokes.map((stroke) => stroke.$1),
-    grid: true,
-  );
-  static final _foreground = [
-    for (final (svg, path) in _strokes)
-      (_svg(AppColors.indigo, [svg]), path.computeMetrics().single),
-  ];
+
+  late String _guide;
+  late List<_StrokeLayer> _foreground;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareStrokes();
+  }
+
+  @override
+  void didUpdateWidget(HorseStrokeAnimation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.strokes != widget.strokes) {
+      _controller.reset();
+      _prepareStrokes();
+    }
+  }
+
+  void _prepareStrokes() {
+    _guide = _svg(
+      AppColors.locked,
+      widget.strokes.map((stroke) => stroke.svgPath),
+      grid: true,
+    );
+    _foreground = [
+      for (final stroke in widget.strokes)
+        _StrokeLayer(
+          svg: _svg(AppColors.indigo, [stroke.svgPath]),
+          metric: _metricFor(stroke.svgPath),
+        ),
+    ];
+  }
+
+  ui.PathMetric _metricFor(String svgPath) {
+    final proxy = _FlutterPathProxy();
+    writeSvgPathDataToPath(svgPath, proxy);
+    return proxy.path.computeMetrics().single;
+  }
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -80,16 +94,18 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
 
   @override
   Widget build(BuildContext context) {
+    final strokeCount = _foreground.length;
+    if (strokeCount == 0) return const SizedBox.shrink();
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final progress = _controller.value * _strokeCount;
-        final stroke = progress.ceil().clamp(1, _strokeCount);
+        final progress = _controller.value * strokeCount;
+        final stroke = progress.ceil().clamp(1, strokeCount);
         return Column(
           children: [
             Semantics(
-              label: 'Thứ tự nét của chữ 马',
+              label: 'Thứ tự nét của chữ ${widget.character}',
               image: true,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -99,14 +115,14 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
                     fit: StackFit.expand,
                     children: [
                       SvgPicture.string(_guide, excludeFromSemantics: true),
-                      for (final (index, (svg, metric)) in _foreground.indexed)
+                      for (final (index, layer) in _foreground.indexed)
                         ClipPath(
                           clipper: _StrokeReveal(
-                            metric,
+                            layer.metric,
                             (progress - index).clamp(0.0, 1.0),
                           ),
                           child: SvgPicture.string(
-                            svg,
+                            layer.svg,
                             excludeFromSemantics: true,
                           ),
                         ),
@@ -115,15 +131,15 @@ class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
                 ),
               ),
             ),
-            Text('Nét $stroke/$_strokeCount'),
+            Text('Nét $stroke/$strokeCount'),
             const SizedBox(height: 8),
             LearningPrimaryButton(
               onPressed: () {
                 if (reduceMotion) {
                   final next = _controller.isCompleted ? 1 : stroke + 1;
                   _controller.value = progress == 0
-                      ? 1 / _strokeCount
-                      : next / _strokeCount;
+                      ? 1 / strokeCount
+                      : next / strokeCount;
                 } else {
                   _controller.forward(from: 0);
                 }
@@ -171,4 +187,34 @@ class _StrokeReveal extends CustomClipper<Path> {
   @override
   bool shouldReclip(_StrokeReveal oldClipper) =>
       oldClipper.progress != progress || oldClipper.metric != metric;
+}
+
+final class _StrokeLayer {
+  const _StrokeLayer({required this.svg, required this.metric});
+
+  final String svg;
+  final ui.PathMetric metric;
+}
+
+class _FlutterPathProxy implements PathProxy {
+  final path = Path();
+
+  @override
+  void moveTo(double x, double y) => path.moveTo(x, y);
+
+  @override
+  void lineTo(double x, double y) => path.lineTo(x, y);
+
+  @override
+  void cubicTo(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x3,
+    double y3,
+  ) => path.cubicTo(x1, y1, x2, y2, x3, y3);
+
+  @override
+  void close() => path.close();
 }

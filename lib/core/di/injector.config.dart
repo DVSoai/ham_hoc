@@ -13,12 +13,42 @@
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:ham_hoc/core/di/register_module.dart' as _i54;
 import 'package:ham_hoc/core/router/app_router.dart' as _i198;
+import 'package:ham_hoc/features/daily_goal/domain/entities/daily_goal_content.dart'
+    as _i946;
+import 'package:ham_hoc/features/flashcard/domain/entities/flashcard_content.dart'
+    as _i78;
+import 'package:ham_hoc/features/grammar/domain/entities/grammar_content.dart'
+    as _i976;
+import 'package:ham_hoc/features/hangul/domain/entities/hangul_content.dart'
+    as _i610;
+import 'package:ham_hoc/features/home/domain/entities/home_content.dart'
+    as _i462;
+import 'package:ham_hoc/features/lesson_player/domain/entities/lesson_player_content.dart'
+    as _i196;
+import 'package:ham_hoc/features/lesson_result/domain/entities/lesson_result_content.dart'
+    as _i377;
+import 'package:ham_hoc/features/onboarding/domain/entities/onboarding_content.dart'
+    as _i1023;
+import 'package:ham_hoc/features/pinyin/domain/entities/pinyin_content.dart'
+    as _i512;
+import 'package:ham_hoc/features/placement/domain/entities/placement_content.dart'
+    as _i321;
+import 'package:ham_hoc/features/profile/domain/entities/profile_content.dart'
+    as _i949;
+import 'package:ham_hoc/features/story/domain/entities/story_content.dart'
+    as _i164;
+import 'package:ham_hoc/features/vocabulary/domain/entities/vocabulary_content.dart'
+    as _i930;
+import 'package:ham_hoc/features/wordbook/domain/repositories/wordbook_repository.dart'
+    as _i0;
 import 'package:ham_hoc/features/wordbook/domain/usecases/get_wordbook_page.dart'
     as _i338;
+import 'package:ham_hoc/features/writing/domain/entities/writing_content.dart'
+    as _i457;
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart'
     as _i188;
-import 'package:ham_hoc/shared/data/datasources/local_learning_preview_source.dart'
-    as _i163;
+import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart'
+    as _i571;
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart'
     as _i219;
 import 'package:ham_hoc/shared/services/pronunciation_service.dart' as _i344;
@@ -37,17 +67,127 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.sharedPreferences,
       preResolve: true,
     );
-    gh.lazySingleton<_i338.GetWordbookPage>(() => registerModule.wordbookPage);
+    gh.lazySingleton<_i0.WordbookRepository>(
+      () => registerModule.wordbookRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i1023.OnboardingContent>>(
+      () => registerModule.onboardingRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i946.DailyGoalContent>>(
+      () => registerModule.dailyGoalRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i321.PlacementContent>>(
+      () => registerModule.placementRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i930.VocabularyContent>>(
+      () => registerModule.vocabularyRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i78.FlashcardContent>>(
+      () => registerModule.flashcardRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i976.GrammarContent>>(
+      () => registerModule.grammarRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i610.HangulContent>>(
+      () => registerModule.hangulRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i512.PinyinContent>>(
+      () => registerModule.pinyinRepository,
+    );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i196.LessonPlayerContent>
+    >(() => registerModule.lessonPlayerRepository);
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i164.StoryContent>>(
+      () => registerModule.storyRepository,
+    );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i377.LessonResultContent>
+    >(() => registerModule.lessonResultRepository);
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i949.ProfileContent>>(
+      () => registerModule.profileRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i462.HomeContent>>(
+      () => registerModule.homeRepository,
+    );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i457.WritingContent>>(
+      () => registerModule.writingRepository,
+    );
     gh.lazySingleton<_i198.AppRouter>(() => registerModule.appRouter);
     gh.lazySingleton<_i344.PronunciationService>(
       () => _i188.DevicePronunciationService(),
     );
-    gh.lazySingleton<_i219.LearningPreviewSource>(
-      () => _i163.LocalLearningPreviewSource(),
+    gh.lazySingleton<_i219.LoadLearningPreview<_i462.HomeContent>>(
+      () => registerModule.homeContent(
+        gh<_i571.LearningPreviewRepository<_i462.HomeContent>>(),
+      ),
     );
-    gh.lazySingleton<_i219.LoadLearningPreview>(
-      () =>
-          registerModule.loadLearningPreview(gh<_i219.LearningPreviewSource>()),
+    gh.lazySingleton<_i219.LoadLearningPreview<_i457.WritingContent>>(
+      () => registerModule.writingContent(
+        gh<_i571.LearningPreviewRepository<_i457.WritingContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i949.ProfileContent>>(
+      () => registerModule.profileContent(
+        gh<_i571.LearningPreviewRepository<_i949.ProfileContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i78.FlashcardContent>>(
+      () => registerModule.flashcardContent(
+        gh<_i571.LearningPreviewRepository<_i78.FlashcardContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i164.StoryContent>>(
+      () => registerModule.storyContent(
+        gh<_i571.LearningPreviewRepository<_i164.StoryContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i930.VocabularyContent>>(
+      () => registerModule.vocabularyContent(
+        gh<_i571.LearningPreviewRepository<_i930.VocabularyContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i512.PinyinContent>>(
+      () => registerModule.pinyinContent(
+        gh<_i571.LearningPreviewRepository<_i512.PinyinContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i338.GetWordbookPage>(
+      () => registerModule.wordbookPage(gh<_i0.WordbookRepository>()),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i321.PlacementContent>>(
+      () => registerModule.placementContent(
+        gh<_i571.LearningPreviewRepository<_i321.PlacementContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i196.LessonPlayerContent>>(
+      () => registerModule.lessonPlayerContent(
+        gh<_i571.LearningPreviewRepository<_i196.LessonPlayerContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i377.LessonResultContent>>(
+      () => registerModule.lessonResultContent(
+        gh<_i571.LearningPreviewRepository<_i377.LessonResultContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i946.DailyGoalContent>>(
+      () => registerModule.dailyGoalContent(
+        gh<_i571.LearningPreviewRepository<_i946.DailyGoalContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i1023.OnboardingContent>>(
+      () => registerModule.onboardingContent(
+        gh<_i571.LearningPreviewRepository<_i1023.OnboardingContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i976.GrammarContent>>(
+      () => registerModule.grammarContent(
+        gh<_i571.LearningPreviewRepository<_i976.GrammarContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(
+      () => registerModule.hangulContent(
+        gh<_i571.LearningPreviewRepository<_i610.HangulContent>>(),
+      ),
     );
     return this;
   }

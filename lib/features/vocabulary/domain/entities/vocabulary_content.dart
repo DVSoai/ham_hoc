@@ -1,0 +1,21 @@
+final class VocabularyContent {
+  const VocabularyContent({
+    required this.position,
+    required this.total,
+    required this.word,
+    required this.romanization,
+    required this.meaning,
+    required this.illustration,
+    required this.sentence,
+    required this.translation,
+  });
+
+  final int position;
+  final int total;
+  final String word;
+  final String romanization;
+  final String meaning;
+  final String illustration;
+  final String sentence;
+  final String translation;
+}

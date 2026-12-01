@@ -2,19 +2,16 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/usecase/usecase.dart';
+import '../repositories/learning_preview_repository.dart';
 
-abstract interface class LearningPreviewSource {
-  Future<Either<Failure, Unit>> prepare();
-}
+class LoadLearningPreview<T> implements UseCase<T, NoParams> {
+  const LoadLearningPreview(this._repository);
 
-class LoadLearningPreview implements UseCase<Unit, NoParams> {
-  const LoadLearningPreview(this._source);
-
-  final LearningPreviewSource _source;
+  final LearningPreviewRepository<T> _repository;
 
   @override
-  Future<Either<Failure, Unit>> call(NoParams params) =>
-      _source.prepare().timeout(
+  Future<Either<Failure, T>> call(NoParams params) =>
+      _repository.fetch().timeout(
         const Duration(seconds: 10),
         onTimeout: () => const Left(UnexpectedFailure()),
       );

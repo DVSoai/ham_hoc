@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class VocabularyCubit extends Cubit<bool> {
-  VocabularyCubit() : super(false);
+import 'vocabulary_state.dart';
 
-  void remember() => emit(true);
+class VocabularyCubit extends Cubit<VocabularyState> {
+  VocabularyCubit() : super(const VocabularyState());
+
+  void remember() => emit(state.copyWith(remembered: true));
 }

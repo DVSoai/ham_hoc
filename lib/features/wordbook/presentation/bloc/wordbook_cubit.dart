@@ -2,63 +2,15 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/base/bloc/cubit_with_api.dart';
 import '../../../../core/base/list/i_list_mixin.dart';
-import '../../../../core/base/list/i_list_state.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/wordbook_entry.dart';
 import '../../domain/usecases/get_wordbook_page.dart';
-import '../../domain/usecases/filter_wordbook_entries.dart';
 
-class WordbookState implements IListState<WordbookEntry> {
-  const WordbookState({
-    this.items = const [],
-    this.hasReachedMax = false,
-    this.isLoading = false,
-    this.isLoadingMore = false,
-    this.loadMoreFailed = false,
-    this.error,
-    this.unitOne = true,
-    this.query = '',
-  });
-
-  @override
-  final List<WordbookEntry> items;
-  @override
-  final bool hasReachedMax;
-  final bool isLoading;
-  final bool isLoadingMore;
-  final bool loadMoreFailed;
-  final String? error;
-  final bool unitOne;
-  final String query;
-
-  List<WordbookEntry> get visibleItems =>
-      filterWordbookEntries(items, query: query, unit: unitOne ? 1 : null);
-
-  WordbookState copyWith({
-    List<WordbookEntry>? items,
-    bool? hasReachedMax,
-    bool? isLoading,
-    bool? isLoadingMore,
-    bool? loadMoreFailed,
-    bool clearError = false,
-    String? error,
-    bool? unitOne,
-    String? query,
-  }) => WordbookState(
-    items: items ?? this.items,
-    hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-    isLoading: isLoading ?? this.isLoading,
-    error: clearError ? null : error ?? this.error,
-    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-    unitOne: unitOne ?? this.unitOne,
-    query: query ?? this.query,
-  );
-}
+import 'wordbook_state.dart';
 
 class WordbookCubit extends CubitWithApi<WordbookState>
     with IListMixin<WordbookEntry, WordbookState> {
-  WordbookCubit(this._getPage) : super(const WordbookState());
+  WordbookCubit(this._getPage) : super(WordbookState());
 
   final GetWordbookPage _getPage;
 

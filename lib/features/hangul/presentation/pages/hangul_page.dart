@@ -9,59 +9,28 @@ import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/hangul_cubit.dart';
-
-const _tabs = [
-  (HangulTab.consonants, 'Phụ âm (14)'),
-  (HangulTab.vowels, 'Nguyên âm (10)'),
-  (HangulTab.syllables, 'Ghép âm tiết'),
-];
-
-const _consonants = [
-  ('ㄱ', 'g/k', '가', 'ga'),
-  ('ㄴ', 'n', '나', 'na'),
-  ('ㄷ', 'd/t', '다', 'da'),
-  ('ㄹ', 'r/l', '라', 'ra'),
-  ('ㅁ', 'm', '마', 'ma'),
-  ('ㅂ', 'b/p', '바', 'ba'),
-  ('ㅅ', 's', '사', 'sa'),
-  ('ㅇ', 'ng', '아', 'a'),
-  ('ㅈ', 'j', '자', 'ja'),
-  ('ㅊ', 'ch', '차', 'cha'),
-  ('ㅋ', 'k', '카', 'ka'),
-  ('ㅌ', 't', '타', 'ta'),
-  ('ㅍ', 'p', '파', 'pa'),
-  ('ㅎ', 'h', '하', 'ha'),
-];
-
-const _vowels = [
-  ('ㅏ', 'a'),
-  ('ㅑ', 'ya'),
-  ('ㅓ', 'eo'),
-  ('ㅕ', 'yeo'),
-  ('ㅗ', 'o'),
-  ('ㅛ', 'yo'),
-  ('ㅜ', 'u'),
-  ('ㅠ', 'yu'),
-  ('ㅡ', 'eu'),
-  ('ㅣ', 'i'),
-];
+import '../bloc/hangul_state.dart';
+import '../models/hangul_tab.dart';
+import '../../domain/entities/hangul_content.dart';
 
 class _Consonant extends StatelessWidget {
   const _Consonant({required this.entry});
 
-  final (String, String, String, String) entry;
+  final HangulConsonant entry;
 
   @override
   Widget build(BuildContext context) {
-    final (letter, sound, example, romanization) = entry;
     return LearningCard(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: Column(
         children: [
-          Text(letter, style: Theme.of(context).textTheme.headlineMedium),
-          Text('[$sound]'),
-          Text('$example ($romanization)', textAlign: TextAlign.center),
-          PronunciationButton(text: example),
+          Text(entry.letter, style: Theme.of(context).textTheme.headlineMedium),
+          Text('[${entry.sound}]'),
+          Text(
+            '${entry.example} (${entry.romanization})',
+            textAlign: TextAlign.center,
+          ),
+          PronunciationButton(text: entry.example),
         ],
       ),
     );
@@ -75,10 +44,10 @@ class HangulPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => HangulCubit(),
-    child: BlocBuilder<HangulCubit, HangulTab>(
+    child: BlocBuilder<HangulCubit, HangulState>(
       builder: (context, state) {
         final cubit = context.read<HangulCubit>();
-        return LearningPreview(
+        return LearningPreview<HangulContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
             child: BaseScaffold(
@@ -95,7 +64,7 @@ class HangulPage extends StatelessWidget {
                   ],
                 ),
                 useSafeArea: true,
-                body: LearningContent.preview(
+                body: LearningContent<HangulContent>.preview(
                   const [
                     SkeletonBlock.caption,
                     SkeletonBlock.row,
@@ -105,28 +74,24 @@ class HangulPage extends StatelessWidget {
                     SkeletonBlock.tiles,
                     SkeletonBlock.tiles,
                   ],
-                  [
-                    const Text('Âm Hàn khác âm Việt, nghe audio để bắt chước.'),
+                  (data) => [
+                    Text(data.overviewNote),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        for (final (tab, name) in _tabs)
+                        for (final tab in HangulTab.values)
                           ChoiceChip(
-                            label: Text(name),
-                            selected: state == tab,
+                            label: Text(tab.label),
+                            selected: state.activeTab == tab,
                             onSelected: (_) => cubit.select(tab),
                           ),
                       ],
                     ),
-                    ...switch (state) {
+                    ...switch (state.activeTab) {
                       HangulTab.consonants => [
                         const LearningHeading('14 Phụ âm cơ bản'),
-                        const LearningCard(
-                          child: Text(
-                            'ㅇ không phát âm khi đứng đầu âm tiết, chỉ đọc là “ng” khi đứng cuối âm tiết.',
-                          ),
-                        ),
+                        LearningCard(child: Text(data.initialIeungNote)),
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final columns =
@@ -145,7 +110,7 @@ class HangulPage extends StatelessWidget {
                               spacing: gap,
                               runSpacing: gap,
                               children: [
-                                for (final entry in _consonants)
+                                for (final entry in data.consonants)
                                   SizedBox(
                                     width: width,
                                     child: _Consonant(entry: entry),
@@ -162,41 +127,30 @@ class HangulPage extends StatelessWidget {
                             spacing: 16,
                             runSpacing: 12,
                             children: [
-                              for (final (letter, romanization) in _vowels)
+                              for (final vowel in data.vowels)
                                 Text(
-                                  '$letter [$romanization]',
+                                  '${vowel.letter} [${vowel.romanization}]',
                                   style: const TextStyle(fontSize: 18),
                                 ),
                             ],
                           ),
                         ),
                       ],
-                      HangulTab.syllables => const [
-                        LearningHeading('Ghép âm tiết'),
-                        LearningCard(
-                          child: Column(
-                            children: [
-                              Text(
-                                'ㄱ + ㅏ → 가 (ga)',
-                                style: TextStyle(fontSize: 22),
-                              ),
-                              PronunciationButton(text: '가'),
-                              Text('Phụ âm đứng đầu, nguyên âm đứng sau.'),
-                            ],
+                      HangulTab.syllables => [
+                        const LearningHeading('Ghép âm tiết'),
+                        for (final example in data.examples)
+                          LearningCard(
+                            child: Column(
+                              children: [
+                                Text(
+                                  example.expression,
+                                  style: const TextStyle(fontSize: 22),
+                                ),
+                                PronunciationButton(text: example.audio),
+                                Text(example.note),
+                              ],
+                            ),
                           ),
-                        ),
-                        LearningCard(
-                          child: Column(
-                            children: [
-                              Text(
-                                'ㅇ + ㅏ → 아 (a)',
-                                style: TextStyle(fontSize: 22),
-                              ),
-                              PronunciationButton(text: '아'),
-                              Text('ㅇ đứng đầu âm tiết không phát âm.'),
-                            ],
-                          ),
-                        ),
                       ],
                     },
                   ],
