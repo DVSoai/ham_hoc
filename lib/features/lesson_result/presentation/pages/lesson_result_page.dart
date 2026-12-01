@@ -19,9 +19,10 @@ class LessonResultPage extends StatelessWidget {
   Widget build(BuildContext context) => LearningPreview<LessonResultContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
+      backgroundPainter: const LearningWaves(),
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
-          appBar: const BaseAppBar(customTitle: LearningBrand()),
+          appBar: const BaseAppBar(showLeading: false),
           useSafeArea: true,
           body: LearningContent<LessonResultContent>.preview(
             const [
@@ -32,59 +33,44 @@ class LessonResultPage extends StatelessWidget {
               SkeletonBlock.card,
             ],
             (data) => [
-              LearningIllustration(
-                icon: Icons.emoji_events_rounded,
-                color: AppColors.xp,
-                size: 108,
-              ),
-              LearningHeading('Hoàn thành bài học!', centered: true),
-              Center(child: LearningChip('+${data.xp} XP')),
-              LearningCard(
-                highlight: true,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.workspace_premium_rounded,
-                    color: AppColors.xp,
-                  ),
-                  title: Text('+${data.perfectXp} XP perfect'),
-                  subtitle: Text('Huy hiệu điểm tuyệt đối'),
-                ),
-              ),
-              LearningCard(
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.check_circle_outline,
-                    color: AppColors.success,
-                  ),
-                  title: Text(
-                    '${data.correct}/${data.total} = ${(data.correct * 100 / data.total).round()}%',
-                  ),
-                ),
-              ),
-              LearningCard(
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.local_fire_department_rounded,
-                    color: AppColors.streak,
-                  ),
-                  title: Text('Streak ${data.streakDays} ngày'),
-                ),
-              ),
+              const LearningArt('trophy', height: 160),
+              const LearningHeading('Hoàn thành bài học!', centered: true),
               LearningCard(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Tiến độ Unit ${data.unit} • ${data.completed}/${data.unitTotal}',
+                    for (final task in data.tasks)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        minTileHeight: 37,
+                        leading: const Icon(
+                          Icons.check_circle,
+                          color: AppColors.success,
+                        ),
+                        title: Text(
+                          task,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              LearningCard(
+                child: Row(
+                  children: [
+                    Expanded(child: _Reward('star', '+${data.xp} XP', '')),
+                    Expanded(
+                      child: _Reward(
+                        'streak',
+                        '+${data.streakDays} ngày',
+                        'Streak',
+                      ),
                     ),
-                    SizedBox(height: 8),
-                    LearningProgress(
-                      value: data.completed / data.unitTotal,
-                      label:
-                          'Tiến độ Unit ${data.unit}: ${data.completed}/${data.unitTotal}',
+                    Expanded(
+                      child: _Reward(
+                        'book_open',
+                        '+${data.words} từ',
+                        'Đã học',
+                      ),
                     ),
                   ],
                 ),
@@ -92,20 +78,37 @@ class LessonResultPage extends StatelessWidget {
             ],
           ),
           bottomNavigationBar: LearningFooter<LessonResultContent>(
-            child: LearningButtonRow(
-              secondary: LearningSecondaryButton(
-                onPressed: () => context.router.replace(LessonPlayerRoute()),
-                label: 'Ôn lại',
-              ),
-              primary: LearningPrimaryButton(
-                onPressed: () =>
-                    context.router.replace(const VocabularyRoute()),
-                label: 'Bài tiếp theo',
-              ),
+            child: LearningPrimaryButton(
+              label: 'Tiếp tục học',
+              onPressed: () => context.router.replace(const VocabularyRoute()),
             ),
           ),
         ),
       ),
     ),
+  );
+}
+
+class _Reward extends StatelessWidget {
+  const _Reward(this.art, this.value, this.caption);
+  final String art;
+  final String value;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      LearningArt(art, width: 38, height: 39),
+      const SizedBox(height: 7),
+      Text(
+        value,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: AppColors.indigoDark,
+        ),
+      ),
+      if (caption.isNotEmpty) Text(caption),
+    ],
   );
 }

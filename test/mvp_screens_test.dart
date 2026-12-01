@@ -44,6 +44,7 @@ Future<AppRouter> pumpApp(
   WidgetTester tester, {
   LearningPreviewRepository<LessonPlayerContent>? preview,
   WordbookRepository? wordbook,
+  bool startAtSplash = false,
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -70,11 +71,16 @@ Future<AppRouter> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
-  return sl<AppRouter>();
+  final router = sl<AppRouter>();
+  if (!startAtSplash) {
+    router.replaceAll([const LearningShellRoute()]);
+    await tester.pumpAndSettle();
+  }
+  return router;
 }
 
 void main() {
-  testWidgets('the 15 mobile paths render with the shared screen widgets', (
+  testWidgets('the 18 mobile paths render with the shared screen widgets', (
     tester,
   ) async {
     final router = await pumpApp(tester);
@@ -82,18 +88,21 @@ void main() {
       '/': 'Lộ trình học',
       '/onboarding': 'Bạn muốn học ngôn ngữ nào?',
       '/placement': 'Bạn đã biết một chút chưa?',
-      '/daily-goal': 'Chọn mục tiêu học tập',
+      '/daily-goal': 'Mục tiêu học tập của bạn là gì?',
       '/vocabulary': 'Từ mới 1/5',
       '/grammar': 'Cấu trúc SOV',
       '/lesson-player': 'Câu 4 / 10',
-      '/lesson-result': '9/10 = 90%',
+      '/lesson-result': '+20 XP',
       '/hangul': '14 Phụ âm cơ bản',
       '/pinyin': 'cây gai dầu',
       '/writing': 'Luyện viết chữ Hán 马',
-      '/story': 'Ở quán cà phê',
+      '/story': 'Hội thoại: Ở quán cà phê',
       '/flashcard': '12 từ cần ôn hôm nay',
-      '/wordbook': 'Bạn đã học được 3 từ',
+      '/wordbook': 'Unit 1 · Làm quen (3 từ)',
       '/profile': 'Bạn học',
+      '/splash': 'Bắt đầu học',
+      '/learning-path': 'Unit 1 · Làm quen',
+      '/settings': 'Tải nội dung ngoại tuyến',
     };
     for (final entry in paths.entries) {
       if (entry.key != '/') {
@@ -121,6 +130,15 @@ void main() {
         await tester.pumpAndSettle();
       }
     }
+  });
+
+  testWidgets('splash starts the onboarding flow', (tester) async {
+    final router = await pumpApp(tester, startAtSplash: true);
+    expect(router.currentPath, '/splash');
+    await tester.tap(find.text('Bắt đầu học'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/onboarding');
+    expect(find.text('Bạn muốn học ngôn ngữ nào?'), findsOneWidget);
   });
 
   testWidgets('the lesson check button requires an answer', (tester) async {
@@ -189,7 +207,7 @@ void main() {
 
   testWidgets('applying the daily goal uses the shared toast', (tester) async {
     final router = await pumpApp(tester);
-    router.push(const DailyGoalRoute());
+    router.push(DailyGoalRoute(showXpSettings: true));
     await tester.pumpAndSettle();
     final defaultOption = find.widgetWithText(LearningChoice, '20 XP');
     expect(tester.widget<LearningChoice>(defaultOption).selected, isTrue);
@@ -221,7 +239,7 @@ void main() {
         tester.element(find.text(label)).router;
 
     final home = stackFor('Lộ trình học');
-    await openTab('Bảng chữ');
+    await openTab('Học');
     final alphabet = stackFor('Bảng Hangul (Tiếng Hàn)');
     final hangulCubit = tester
         .element(find.text('Bảng Hangul (Tiếng Hàn)'))
@@ -248,7 +266,14 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('좋아해요'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text ??
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+      '좋아해요',
+    );
     expect(find.text('Quả táo'), findsNothing);
 
     await openTab('Hồ sơ');
@@ -257,9 +282,9 @@ void main() {
     expect(await router.maybePopTop(), isFalse);
     expect(find.text('Bạn học'), findsOneWidget);
 
-    await openTab('Lộ trình');
+    await openTab('Trang chủ');
     expect(stackFor('Lộ trình học'), same(home));
-    await openTab('Bảng chữ');
+    await openTab('Học');
     expect(stackFor('Bảng Hangul (Tiếng Hàn)'), same(alphabet));
     expect(
       tester.element(find.text('Bảng Hangul (Tiếng Hàn)')).read<HangulCubit>(),
@@ -272,7 +297,14 @@ void main() {
       tester.element(find.byType(TextField)).read<WordbookCubit>(),
       same(wordbookCubit),
     );
-    expect(find.text('좋아해요'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text ??
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+      '좋아해요',
+    );
     await openTab('Hồ sơ');
     expect(stackFor('Bạn học'), same(profile));
 

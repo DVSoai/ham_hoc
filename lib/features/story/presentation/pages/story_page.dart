@@ -26,6 +26,7 @@ class StoryPage extends StatelessWidget {
         return LearningPreview<StoryContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(customTitle: LearningBrand()),
@@ -41,19 +42,29 @@ class StoryPage extends StatelessWidget {
                     SkeletonBlock.pair,
                   ],
                   (data) => [
-                    LearningHeading(data.setting),
-                    const LearningIllustration(
-                      icon: Icons.local_cafe_rounded,
-                      size: 72,
+                    LearningHeading(
+                      'Hội thoại: ${data.setting}',
+                      centered: true,
+                    ),
+                    const Center(
+                      child: LearningArt('cafe', width: 190, height: 97),
                     ),
                     for (final line in data.dialogue)
                       LearningCard(
-                        highlight: line.speaker == 'A',
+                        tint: line.speaker == 'A'
+                            ? AppColors.indigoSoft
+                            : AppColors.korean.withAlpha(22),
                         padding: const EdgeInsets.all(10),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CircleAvatar(radius: 15, child: Text(line.speaker)),
+                            ClipOval(
+                              child: LearningArt(
+                                line.speaker == 'A' ? 'boy' : 'story_girl',
+                                width: 40,
+                                height: 40,
+                              ),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
@@ -79,14 +90,35 @@ class StoryPage extends StatelessWidget {
                           ],
                         ),
                       ),
-                    LearningHeading(data.question),
-                    for (final (index, answer) in data.answers.indexed)
-                      LearningChoice(
-                        label: answer.label,
-                        icon: answer.icon,
-                        selected: state.selectedAnswer == index,
-                        onTap: () => cubit.select(index),
+                    LearningCard(
+                      tint: AppColors.indigoSoft,
+                      child: Column(
+                        children: [
+                          LearningHeading(data.question, centered: true),
+                          const SizedBox(height: 10),
+                          Row(
+                            spacing: 8,
+                            children: [
+                              for (final (index, answer)
+                                  in data.answers.indexed)
+                                Expanded(
+                                  child: LearningChoice(
+                                    label: answer.label,
+                                    icon: answer.icon,
+                                    leading: LearningArt(
+                                      answer.art,
+                                      width: 22,
+                                      height: 22,
+                                    ),
+                                    selected: state.selectedAnswer == index,
+                                    onTap: () => cubit.select(index),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),

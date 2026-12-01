@@ -28,12 +28,12 @@ class LearningShellPage extends StatelessWidget {
             onDestinationSelected: tabs.setActiveIndex,
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.route_outlined),
-                label: 'Lộ trình',
+                icon: Icon(Icons.home_rounded),
+                label: 'Trang chủ',
               ),
               NavigationDestination(
-                icon: Icon(Icons.translate_rounded),
-                label: 'Bảng chữ',
+                icon: Icon(Icons.menu_book_rounded),
+                label: 'Học',
               ),
               NavigationDestination(
                 icon: Icon(Icons.book_outlined),

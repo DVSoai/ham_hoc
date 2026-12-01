@@ -23,6 +23,8 @@ import 'package:ham_hoc/features/hangul/domain/entities/hangul_content.dart'
     as _i610;
 import 'package:ham_hoc/features/home/domain/entities/home_content.dart'
     as _i462;
+import 'package:ham_hoc/features/learning_path/domain/entities/learning_path_content.dart'
+    as _i884;
 import 'package:ham_hoc/features/lesson_player/domain/entities/lesson_player_content.dart'
     as _i196;
 import 'package:ham_hoc/features/lesson_result/domain/entities/lesson_result_content.dart'
@@ -35,6 +37,10 @@ import 'package:ham_hoc/features/placement/domain/entities/placement_content.dar
     as _i321;
 import 'package:ham_hoc/features/profile/domain/entities/profile_content.dart'
     as _i949;
+import 'package:ham_hoc/features/settings/domain/entities/settings_content.dart'
+    as _i602;
+import 'package:ham_hoc/features/splash/domain/entities/splash_content.dart'
+    as _i876;
 import 'package:ham_hoc/features/story/domain/entities/story_content.dart'
     as _i164;
 import 'package:ham_hoc/features/vocabulary/domain/entities/vocabulary_content.dart'
@@ -112,6 +118,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.LearningPreviewRepository<_i457.WritingContent>>(
       () => registerModule.writingRepository,
     );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i876.SplashContent>>(
+      () => registerModule.splashRepository,
+    );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i884.LearningPathContent>
+    >(() => registerModule.learningPathRepository);
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i602.SettingsContent>>(
+      () => registerModule.settingsRepository,
+    );
     gh.lazySingleton<_i198.AppRouter>(() => registerModule.appRouter);
     gh.lazySingleton<_i344.PronunciationService>(
       () => _i188.DevicePronunciationService(),
@@ -134,6 +149,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i219.LoadLearningPreview<_i78.FlashcardContent>>(
       () => registerModule.flashcardContent(
         gh<_i571.LearningPreviewRepository<_i78.FlashcardContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i602.SettingsContent>>(
+      () => registerModule.settingsContent(
+        gh<_i571.LearningPreviewRepository<_i602.SettingsContent>>(),
       ),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i164.StoryContent>>(
@@ -164,9 +184,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i571.LearningPreviewRepository<_i196.LessonPlayerContent>>(),
       ),
     );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i876.SplashContent>>(
+      () => registerModule.splashContent(
+        gh<_i571.LearningPreviewRepository<_i876.SplashContent>>(),
+      ),
+    );
     gh.lazySingleton<_i219.LoadLearningPreview<_i377.LessonResultContent>>(
       () => registerModule.lessonResultContent(
         gh<_i571.LearningPreviewRepository<_i377.LessonResultContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i884.LearningPathContent>>(
+      () => registerModule.learningPathContent(
+        gh<_i571.LearningPreviewRepository<_i884.LearningPathContent>>(),
       ),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i946.DailyGoalContent>>(

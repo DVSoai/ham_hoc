@@ -47,6 +47,8 @@ flutter:
   assets:
     - assets/translations/
     - assets/images/
+    - assets/images/design/
+    - assets/images/flags/
     - assets/fonts/NotoSans-OFL.txt
     - assets/fonts/NotoSansKR-OFL.txt
     - assets/fonts/NotoSansSC-OFL.txt

@@ -23,8 +23,17 @@ class _ProfileStat extends StatelessWidget {
   Widget build(BuildContext context) => Flexible(
     child: Column(
       children: [
-        Icon(icon, color: color),
-        Text(label, textAlign: TextAlign.center),
+        LearningArt(_profileArt(icon), width: 38, height: 38),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: color,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         if (subtitle case final text?) Text(text, textAlign: TextAlign.center),
       ],
     ),
@@ -44,13 +53,15 @@ class _Settings extends StatelessWidget {
           icon: Icons.track_changes,
           label: 'Mục tiêu ngày',
           subtitle: '${data.goalXp} XP',
-          onTap: () => context.router.root.push(const DailyGoalRoute()),
+          onTap: () =>
+              context.router.root.push(DailyGoalRoute(showXpSettings: true)),
         ),
         LearningActionTile(
           icon: Icons.notifications_outlined,
           label: 'Nhắc nhở',
           subtitle: data.reminderTime,
-          onTap: () => context.router.root.push(const DailyGoalRoute()),
+          onTap: () =>
+              context.router.root.push(DailyGoalRoute(showXpSettings: true)),
         ),
         LearningActionTile(
           icon: Icons.translate,
@@ -71,9 +82,23 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) => LearningPreview<ProfileContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
+      backgroundPainter: const LearningWaves(),
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
-          appBar: const BaseAppBar(title: 'Hồ sơ cá nhân'),
+          appBar: BaseAppBar(
+            customTitle: const LearningBrand(),
+            actions: [
+              IconButton(
+                tooltip: 'Cài đặt',
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  color: AppColors.indigoDark,
+                ),
+                onPressed: () =>
+                    context.router.root.push(const SettingsRoute()),
+              ),
+            ],
+          ),
           useSafeArea: true,
           body: LearningContent<ProfileContent>.preview(
             const [
@@ -85,19 +110,28 @@ class ProfilePage extends StatelessWidget {
               SkeletonBlock.card,
             ],
             (data) => [
+              const LearningHeading('Hồ sơ cá nhân', centered: true),
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 38,
-                    backgroundColor: AppColors.indigoSoft,
-                    child: Icon(
-                      Icons.person,
-                      size: 38,
-                      color: AppColors.indigo,
+                  const ClipOval(
+                    child: LearningArt(
+                      'profile',
+                      width: 87,
+                      height: 87,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                  SizedBox(width: 16),
-                  Expanded(child: LearningHeading(data.name)),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LearningHeading(data.name),
+                        const SizedBox(height: 5),
+                        const LearningChip('Người học tích cực'),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               LearningCard(
@@ -109,7 +143,7 @@ class ProfilePage extends StatelessWidget {
                       '${data.streakDays} ngày',
                       Icons.local_fire_department,
                       AppColors.streak,
-                      subtitle: 'Streak',
+                      subtitle: 'Streak học',
                     ),
                     _ProfileStat(
                       '${data.words} từ',
@@ -160,10 +194,19 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => LearningCard(
     child: Column(
       children: [
-        Icon(icon, color: color, size: 42),
+        LearningArt(
+          icon == Icons.local_fire_department ? 'badge_streak' : 'badge_unit',
+          height: 70,
+        ),
         const SizedBox(height: 8),
         Text(title, textAlign: TextAlign.center),
       ],
     ),
   );
 }
+
+String _profileArt(IconData icon) => icon == Icons.bolt
+    ? 'star'
+    : icon == Icons.local_fire_department
+    ? 'streak'
+    : 'book_open';

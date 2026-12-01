@@ -16,6 +16,7 @@ class AppBackground extends StatelessWidget {
   final Widget child;
   final Color color;
   final Gradient? gradient;
+  final CustomPainter? backgroundPainter;
 
   /// Đường dẫn asset ảnh nền, ví dụ `assets/images/bg_home.png`.
   final String? image;
@@ -29,6 +30,7 @@ class AppBackground extends StatelessWidget {
     required this.child,
     this.color = AppColors.background,
     this.gradient,
+    this.backgroundPainter,
     this.image,
     this.imageFit = BoxFit.cover,
     this.unfocusOnTap = true,
@@ -44,7 +46,9 @@ class AppBackground extends StatelessWidget {
             ? null
             : DecorationImage(image: AssetImage(image!), fit: imageFit),
       ),
-      child: child,
+      child: backgroundPainter == null
+          ? child
+          : CustomPaint(painter: backgroundPainter, child: child),
     );
 
     if (!unfocusOnTap) return background;

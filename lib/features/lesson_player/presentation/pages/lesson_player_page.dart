@@ -10,7 +10,6 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../bloc/lesson_player_cubit.dart';
 import '../bloc/lesson_player_state.dart';
 import '../../domain/entities/lesson_player_content.dart';
@@ -30,6 +29,7 @@ class LessonPlayerPage extends StatelessWidget {
         return LearningPreview<LessonPlayerContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(customTitle: LearningBrand()),
@@ -46,22 +46,10 @@ class LessonPlayerPage extends StatelessWidget {
                     SkeletonBlock.row,
                   ],
                   (data) => [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: LearningProgress(
-                            value: data.number / data.total,
-                            label: 'Câu ${data.number} / ${data.total}',
-                          ),
-                        ),
-                        SizedBox(width: 12),
-                        for (var i = 0; i < data.hearts; i++)
-                          Icon(
-                            Icons.favorite,
-                            color: AppColors.error,
-                            semanticLabel: i == 0 ? '${data.hearts} tim' : null,
-                          ),
-                      ],
+                    LearningSessionBar(
+                      value: data.number / data.total,
+                      hearts: data.hearts,
+                      onClose: () => context.router.maybePop(),
                     ),
                     Align(
                       alignment: Alignment.centerLeft,
@@ -73,11 +61,10 @@ class LessonPlayerPage extends StatelessWidget {
                         highlight: true,
                         child: Column(
                           children: [
-                            ExcludeSemantics(
-                              child: Text(
-                                data.illustration,
-                                style: const TextStyle(fontSize: 64),
-                              ),
+                            LearningArt(
+                              data.illustration,
+                              width: 174,
+                              height: 172,
                             ),
                             PronunciationButton(text: data.word),
                           ],
@@ -88,6 +75,8 @@ class LessonPlayerPage extends StatelessWidget {
                       LearningChoice(
                         label: answer.label,
                         icon: answer.icon,
+                        leading: LearningArt(answer.art, width: 40, height: 39),
+                        minHeight: 54,
                         selected: state.selectedAnswer == index,
                         onTap: () => cubit.select(index),
                       ),
@@ -99,12 +88,13 @@ class LessonPlayerPage extends StatelessWidget {
                         ? null
                         : () {
                             if (isPlacement) {
-                              context.router.replace(const DailyGoalRoute());
+                              context.router.replace(DailyGoalRoute());
                             } else {
                               context.router.replace(const LessonResultRoute());
                             }
                           },
                     label: 'Kiểm tra',
+                    showArrow: false,
                   ),
                 ),
               ),

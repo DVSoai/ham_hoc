@@ -6,14 +6,15 @@ class FakeLessonResultDatasource
   const FakeLessonResultDatasource()
     : super(
         const LessonResultContent(
-          xp: 10,
-          perfectXp: 15,
-          correct: 9,
-          total: 10,
-          streakDays: 3,
-          unit: 1,
-          completed: 2,
-          unitTotal: 8,
+          xp: 20,
+          streakDays: 1,
+          words: 3,
+          tasks: [
+            'Bạn đã hoàn thành Bài 1',
+            'Học từ vựng',
+            'Làm bài luyện tập',
+            'Ôn lại kiến thức',
+          ],
         ),
       );
 }

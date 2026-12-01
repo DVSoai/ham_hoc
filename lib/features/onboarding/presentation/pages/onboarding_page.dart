@@ -8,6 +8,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/onboarding_cubit.dart';
 import '../bloc/onboarding_state.dart';
@@ -27,6 +28,7 @@ class OnboardingPage extends StatelessWidget {
         return LearningPreview<OnboardingContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(showLeading: true),
@@ -40,13 +42,30 @@ class OnboardingPage extends StatelessWidget {
                     SkeletonBlock.row,
                   ],
                   (data) => [
-                    const SizedBox(height: 12),
-                    const BookLogo(size: 96),
+                    const Center(child: BookLogo(size: 100)),
                     const Center(
                       child: Text(
                         'Ham Học',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 23,
+                          color: AppColors.indigoDark,
+                        ),
                       ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [
+                        for (var step = 1; step <= data.totalSteps; step++)
+                          Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: step == data.step
+                                ? AppColors.indigo
+                                : AppColors.indigoSoft,
+                          ),
+                      ],
                     ),
                     Center(
                       child: LearningChip(
@@ -57,12 +76,19 @@ class OnboardingPage extends StatelessWidget {
                       'Bạn muốn học ngôn ngữ nào?',
                       centered: true,
                     ),
+                    const Text(
+                      'Chọn một ngôn ngữ để bắt đầu hành trình học tập của bạn nhé!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     for (final option in LearningLanguage.values)
                       LearningChoice(
                         label: option.label,
                         icon: Icons.language_rounded,
                         iconColor: option.color,
-                        subtitle: option.code,
+                        subtitle: option.englishLabel,
+                        leading: LearningFlag(option.flag),
+                        minHeight: 61,
                         selected: state.selectedLanguage == option,
                         onTap: () => cubit.select(option),
                       ),

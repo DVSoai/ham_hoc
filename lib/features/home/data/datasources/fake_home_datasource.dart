@@ -6,12 +6,12 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
     : super(
         const HomeContent(
           language: 'Tiếng Hàn',
-          greeting: 'Tiếp tục học tiếng Hàn!',
+          greeting: 'Chào mừng, Bạn học!',
           level: 'L0 — Nền tảng',
           unit: 1,
-          unitName: 'Hangul',
-          unitCompleted: 2,
-          unitTotal: 8,
+          unitName: 'Làm quen',
+          unitCompleted: 1,
+          unitTotal: 5,
           streakDays: 3,
           hearts: 5,
           xp: 120,
@@ -20,15 +20,15 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
           goalXp: 20,
           path: [
             LearningPathEntry(
-              title: 'Bảng Hangul',
+              title: 'Xin chào!',
               destination: LearningPathDestination.alphabet,
             ),
             LearningPathEntry(
-              title: 'Học từ mới',
+              title: 'Giới thiệu bản thân',
               destination: LearningPathDestination.vocabulary,
             ),
             LearningPathEntry(
-              title: 'Ngữ pháp',
+              title: 'Bạn đến từ đâu?',
               destination: LearningPathDestination.grammar,
             ),
             LearningPathEntry(

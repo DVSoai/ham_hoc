@@ -35,15 +35,35 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colorScheme.surface,
       fontFamily: 'Noto Sans',
       fontFamilyFallback: const ['Noto Sans KR', 'Noto Sans SC'],
+      textTheme: const TextTheme(
+        headlineSmall: TextStyle(
+          fontSize: 26,
+          fontWeight: FontWeight.w800,
+          height: 1.18,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
+          height: 1.22,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          height: 1.2,
+        ),
+        bodyMedium: TextStyle(fontSize: 15, height: 1.32),
+        labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 76,
+        height: 70,
+        backgroundColor: AppColors.white,
         indicatorColor: colorScheme.primaryContainer,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(mediumRadius),
+            borderRadius: BorderRadius.circular(24),
           ),
         ),
       ),

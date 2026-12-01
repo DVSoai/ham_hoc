@@ -9,8 +9,10 @@ import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'app_toast.dart';
 import 'content_loading.dart';
 import 'i_list_view.dart';
+import 'learning_art.dart';
 import 'learning_preview.dart';
 
+export 'learning_art.dart';
 export 'content_loading.dart' show SkeletonBlock;
 export 'learning_preview.dart' show LearningPreview;
 
@@ -29,7 +31,7 @@ class LearningContent<T> extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         itemCount: items.length,
         itemBuilder: (_, index) => items[index],
-        separator: const SizedBox(height: 14),
+        separator: const SizedBox(height: 12),
       );
     },
   );
@@ -40,19 +42,24 @@ class LearningCard extends StatelessWidget {
     super.key,
     required this.child,
     this.highlight = false,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(14),
+    this.tint,
   });
 
   final Widget child;
   final bool highlight;
+  final Color? tint;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: highlight ? AppColors.indigoSoft : AppColors.white,
+    color: tint ?? (highlight ? AppColors.indigoSoft : AppColors.white),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppTheme.mediumRadius),
-      side: BorderSide(color: highlight ? AppColors.indigo : AppColors.locked),
+      side: BorderSide(
+        color: highlight ? AppColors.indigo : AppColors.indigoSoft,
+        width: 1.5,
+      ),
     ),
     clipBehavior: Clip.antiAlias,
     child: Padding(padding: padding, child: child),
@@ -71,8 +78,8 @@ class LearningHeading extends StatelessWidget {
     text,
     textAlign: centered ? TextAlign.center : TextAlign.start,
     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-      color: AppColors.text,
-      fontWeight: FontWeight.w700,
+      color: AppColors.indigoDark,
+      fontWeight: FontWeight.w800,
     ),
   );
 }
@@ -106,9 +113,9 @@ class LearningProgress extends StatelessWidget {
   Widget build(BuildContext context) => LinearProgressIndicator(
     value: value,
     semanticsLabel: label,
-    minHeight: 8,
+    minHeight: 10,
     borderRadius: BorderRadius.circular(AppTheme.smallRadius),
-    backgroundColor: AppColors.locked,
+    backgroundColor: AppColors.indigoSoft,
   );
 }
 
@@ -118,21 +125,8 @@ class BookLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.indigo,
-        borderRadius: BorderRadius.circular(AppTheme.largeRadius),
-      ),
-      child: Icon(
-        Icons.menu_book_rounded,
-        size: size * .55,
-        color: AppColors.white,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      LearningArt(size > 58 ? 'logo' : 'book', width: size, height: size);
 }
 
 class LearningChoice extends StatelessWidget {
@@ -144,12 +138,16 @@ class LearningChoice extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.iconColor,
+    this.leading,
+    this.minHeight = 62,
   });
 
   final String label;
   final String? subtitle;
   final IconData icon;
   final Color? iconColor;
+  final Widget? leading;
+  final double minHeight;
   final bool selected;
   final VoidCallback onTap;
 
@@ -158,16 +156,33 @@ class LearningChoice extends StatelessWidget {
     color: selected ? AppColors.indigoSoft : AppColors.white,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppTheme.mediumRadius),
-      side: BorderSide(color: selected ? AppColors.indigo : AppColors.locked),
+      side: BorderSide(
+        color: selected ? AppColors.indigo : AppColors.indigoSoft,
+        width: 1.5,
+      ),
     ),
     clipBehavior: Clip.antiAlias,
     child: Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
       child: ListTile(
-        leading: Icon(icon, color: iconColor ?? AppColors.indigo),
-        title: Text(label),
-        subtitle: subtitle == null ? null : Text(subtitle!),
+        minTileHeight: minHeight,
+        leading: leading ?? Icon(icon, color: iconColor ?? AppColors.indigo),
+        title: Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle!,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
         trailing: Icon(
           selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
           color: selected ? AppColors.indigo : AppColors.textSecondary,
@@ -183,10 +198,12 @@ class PronunciationButton extends StatelessWidget {
     super.key,
     required this.text,
     this.locale = 'ko-KR',
+    this.size = 42,
   });
 
   final String text;
   final String locale;
+  final double size;
 
   Future<void> _play(BuildContext context) async {
     if (await sl<PronunciationService>().speak(text, locale)) return;
@@ -197,21 +214,38 @@ class PronunciationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: 'Nghe phát âm',
+    style: IconButton.styleFrom(
+      backgroundColor: AppColors.indigoSoft,
+      fixedSize: Size.square(size),
+      minimumSize: Size.square(size),
+      padding: EdgeInsets.zero,
+    ),
     onPressed: () => _play(context),
     icon: const Icon(Icons.volume_up_rounded, color: AppColors.indigo),
   );
 }
 
 class LearningBrand extends StatelessWidget {
-  const LearningBrand({super.key});
+  const LearningBrand({super.key, this.title = 'Ham Học'});
+
+  final String title;
 
   @override
-  Widget build(BuildContext context) => const Row(
+  Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      BookLogo(size: 34),
-      SizedBox(width: 8),
-      Flexible(child: Text('Ham Học', overflow: TextOverflow.ellipsis)),
+      const BookLogo(size: 36),
+      const SizedBox(width: 9),
+      Flexible(
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: AppColors.indigoDark,
+            fontWeight: FontWeight.w800,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     ],
   );
 }
@@ -283,6 +317,98 @@ class LearningStep extends StatelessWidget {
       ),
       const SizedBox(width: 12),
       LearningChip('Bước $step/$totalSteps'),
+    ],
+  );
+}
+
+class LearningSessionBar extends StatelessWidget {
+  const LearningSessionBar({
+    super.key,
+    required this.onClose,
+    this.value = .36,
+    this.hearts = 5,
+  });
+
+  final VoidCallback onClose;
+  final double value;
+  final int hearts;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      IconButton(
+        onPressed: onClose,
+        tooltip: 'Đóng bài học',
+        icon: const Icon(Icons.close_rounded, color: AppColors.indigoDark),
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.indigoSoft,
+          minimumSize: const Size.square(38),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: LearningProgress(value: value, label: 'Tiến độ bài học'),
+      ),
+      const SizedBox(width: 12),
+      Flexible(
+        child: Semantics(
+          label: '$hearts tim',
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              for (var index = 0; index < hearts; index++)
+                const Flexible(
+                  child: LearningArt('heart', width: 21, height: 22),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class LearningIntro extends StatelessWidget {
+  const LearningIntro({
+    super.key,
+    required this.title,
+    required this.art,
+    this.subtitle,
+    this.tag,
+  });
+
+  final String title;
+  final String art;
+  final String? subtitle;
+  final String? tag;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (tag case final text?) ...[
+              LearningChip(text),
+              const SizedBox(height: 7),
+            ],
+            LearningHeading(title),
+            if (subtitle case final text?) ...[
+              const SizedBox(height: 5),
+              Text(
+                text,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(width: 8),
+      LearningArt(art, width: 106, height: 97),
     ],
   );
 }

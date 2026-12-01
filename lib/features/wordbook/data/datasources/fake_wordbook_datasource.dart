@@ -9,13 +9,21 @@ class FakeWordbookDatasource implements WordbookDatasource {
       word: '사과',
       romanization: 'sa-gwa',
       meaning: 'Quả táo',
+      illustration: 'apple',
       unit: 1,
     ),
-    WordbookEntry(word: '밥', romanization: 'bap', meaning: 'Cơm', unit: 1),
+    WordbookEntry(
+      word: '밥',
+      romanization: 'bap',
+      meaning: 'Cơm',
+      illustration: 'rice',
+      unit: 1,
+    ),
     WordbookEntry(
       word: '좋아해요',
       romanization: 'joahaeyo',
       meaning: 'Thích',
+      illustration: 'heart',
       unit: 1,
     ),
   ];

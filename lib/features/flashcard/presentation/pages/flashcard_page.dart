@@ -9,6 +9,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../bloc/flashcard_cubit.dart';
 import '../bloc/flashcard_state.dart';
 import '../models/flashcard_feedback.dart';
@@ -27,9 +28,10 @@ class FlashcardPage extends StatelessWidget {
         return LearningPreview<FlashcardContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
-                appBar: const BaseAppBar(title: 'Ôn tập từ vựng'),
+                appBar: const BaseAppBar(customTitle: LearningBrand()),
                 useSafeArea: true,
                 body: LearningContent<FlashcardContent>.preview(
                   const [
@@ -39,40 +41,55 @@ class FlashcardPage extends StatelessWidget {
                     SkeletonBlock.pair,
                   ],
                   (data) => [
-                    LearningHeading('${data.total} từ cần ôn hôm nay'),
-                    Semantics(
-                      button: true,
-                      hint: 'Lật thẻ',
-                      child: GestureDetector(
-                        onTap: cubit.flip,
-                        child: LearningCard(
-                          highlight: true,
-                          child: SizedBox(
-                            height: 220,
-                            child: Center(
-                              child: Text(
-                                state.flipped ? data.meaning : data.word,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.displayMedium,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    const LearningHeading('Ôn tập từ vựng', centered: true),
+                    Center(
+                      child: LearningChip('${data.total} từ cần ôn hôm nay'),
                     ),
-                    TextButton(
-                      onPressed: cubit.flip,
-                      child: Text(
-                        state.flipped
-                            ? 'Xem mặt trước'
-                            : 'Chạm để lật thẻ xem nghĩa',
-                      ),
-                    ),
-                    Text('Tiến độ ôn tập • ${data.reviewed}/${data.total}'),
                     LearningProgress(
                       value: data.reviewed / data.total,
                       label: 'Đã ôn ${data.reviewed}/${data.total}',
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: LearningChip('${data.reviewed}/${data.total}'),
+                    ),
+                    LearningCard(
+                      child: Column(
+                        children: [
+                          GestureDetector(
+                            onTap: cubit.flip,
+                            child: Column(
+                              children: [
+                                const LearningArt('apple', height: 142),
+                                Text(
+                                  state.flipped ? data.meaning : data.word,
+                                  style: const TextStyle(
+                                    fontSize: 46,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                if (!state.flipped)
+                                  Text(
+                                    '[${data.romanization}]',
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          PronunciationButton(text: data.word),
+                          TextButton(
+                            onPressed: cubit.flip,
+                            child: Text(
+                              state.flipped
+                                  ? 'Xem mặt trước'
+                                  : 'Chạm để lật thẻ xem nghĩa',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     LearningButtonRow(
                       secondary: LearningSecondaryButton(

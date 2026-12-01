@@ -10,6 +10,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/vocabulary_cubit.dart';
 import '../bloc/vocabulary_state.dart';
@@ -28,6 +29,7 @@ class VocabularyPage extends StatelessWidget {
         return LearningPreview<VocabularyContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(customTitle: LearningBrand()),
@@ -40,41 +42,63 @@ class VocabularyPage extends StatelessWidget {
                     SkeletonBlock.card,
                   ],
                   (data) => [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: LearningChip(
-                        'Từ mới ${data.position}/${data.total}',
-                      ),
-                    ),
-                    LearningProgress(
+                    LearningSessionBar(
                       value: data.position / data.total,
-                      label: 'Từ mới ${data.position}/${data.total}',
+                      onClose: () => context.router.maybePop(),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        LearningChip('Từ mới ${data.position}/${data.total}'),
+                        const Flexible(
+                          child: LearningChip(
+                            'Unit 1 · L0: Làm quen với Hangul',
+                          ),
+                        ),
+                      ],
                     ),
                     LearningCard(
-                      highlight: true,
                       child: Column(
                         children: [
-                          ExcludeSemantics(
-                            child: Text(
-                              data.illustration,
-                              style: const TextStyle(fontSize: 76),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.korean.withAlpha(19),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            width: double.infinity,
+                            child: LearningArt(data.illustration, height: 172),
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            data.word,
+                            style: const TextStyle(
+                              fontSize: 54,
+                              fontWeight: FontWeight.w900,
+                              height: 1.1,
                             ),
                           ),
                           Text(
-                            data.word,
-                            style: Theme.of(context).textTheme.displayMedium,
+                            '[${data.romanization}]',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                          Text('[${data.romanization}]'),
+                          const SizedBox(height: 9),
                           LearningChip(data.meaning),
-                          PronunciationButton(text: data.word),
+                          const SizedBox(height: 10),
+                          PronunciationButton(text: data.word, size: 46),
+                          const SizedBox(height: 8),
+                          const Divider(color: AppColors.indigoSoft),
+                          LearningExampleCard(
+                            title: 'Câu ví dụ',
+                            sentence: data.sentence,
+                            translation: data.translation,
+                            playAudio: false,
+                          ),
                         ],
                       ),
-                    ),
-                    LearningExampleCard(
-                      title: 'Ví dụ',
-                      sentence: data.sentence,
-                      translation: data.translation,
-                      playAudio: false,
                     ),
                   ],
                 ),

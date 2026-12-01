@@ -1,6 +1,12 @@
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/splash/data/datasources/fake_splash_datasource.dart';
+import '../../features/splash/domain/entities/splash_content.dart';
+import '../../features/learning_path/data/datasources/fake_learning_path_datasource.dart';
+import '../../features/learning_path/domain/entities/learning_path_content.dart';
+import '../../features/settings/data/datasources/fake_settings_datasource.dart';
+import '../../features/settings/domain/entities/settings_content.dart';
 import '../../features/onboarding/data/datasources/fake_onboarding_datasource.dart';
 import '../../features/onboarding/domain/entities/onboarding_content.dart';
 import '../../features/daily_goal/data/datasources/fake_daily_goal_datasource.dart';
@@ -202,6 +208,39 @@ abstract class RegisterModule {
   @lazySingleton
   LoadLearningPreview<WritingContent> writingContent(
     LearningPreviewRepository<WritingContent> repository,
+  ) => LoadLearningPreview(repository);
+
+  @lazySingleton
+  LearningPreviewRepository<SplashContent> get splashRepository =>
+      const SampleLearningPreviewRepository<SplashContent>(
+        FakeSplashDatasource(),
+      );
+
+  @lazySingleton
+  LoadLearningPreview<SplashContent> splashContent(
+    LearningPreviewRepository<SplashContent> repository,
+  ) => LoadLearningPreview(repository);
+
+  @lazySingleton
+  LearningPreviewRepository<LearningPathContent> get learningPathRepository =>
+      const SampleLearningPreviewRepository<LearningPathContent>(
+        FakeLearningPathDatasource(),
+      );
+
+  @lazySingleton
+  LoadLearningPreview<LearningPathContent> learningPathContent(
+    LearningPreviewRepository<LearningPathContent> repository,
+  ) => LoadLearningPreview(repository);
+
+  @lazySingleton
+  LearningPreviewRepository<SettingsContent> get settingsRepository =>
+      const SampleLearningPreviewRepository<SettingsContent>(
+        FakeSettingsDatasource(),
+      );
+
+  @lazySingleton
+  LoadLearningPreview<SettingsContent> settingsContent(
+    LearningPreviewRepository<SettingsContent> repository,
   ) => LoadLearningPreview(repository);
 
   @lazySingleton

@@ -13,11 +13,14 @@ import '../../../../core/router/app_router.dart';
 import '../bloc/daily_goal_cubit.dart';
 import '../bloc/daily_goal_state.dart';
 import '../models/daily_goal_option.dart';
+import '../models/learning_intent.dart';
 import '../../domain/entities/daily_goal_content.dart';
 
 @RoutePage()
 class DailyGoalPage extends StatelessWidget {
-  const DailyGoalPage({super.key});
+  const DailyGoalPage({super.key, this.showXpSettings = false});
+
+  final bool showXpSettings;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -28,6 +31,7 @@ class DailyGoalPage extends StatelessWidget {
         return LearningPreview<DailyGoalContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: const BaseAppBar(customTitle: LearningBrand()),
@@ -45,70 +49,95 @@ class DailyGoalPage extends StatelessWidget {
                   ],
                   (data) => [
                     LearningStep(step: data.step, totalSteps: data.totalSteps),
-                    const LearningIllustration(
-                      icon: Icons.track_changes_rounded,
-                    ),
-                    const LearningHeading(
-                      'Chọn mục tiêu học tập',
-                      centered: true,
-                    ),
-                    for (final option in DailyGoalOption.values)
-                      LearningChoice(
-                        label: '${option.xp} XP',
-                        icon: option.icon,
-                        subtitle: option.caption,
-                        selected: state.xp == option.xp,
-                        onTap: () => cubit.selectXp(option.xp),
+                    if (!showXpSettings) ...[
+                      const LearningHeading(
+                        'Mục tiêu học tập của bạn là gì?',
+                        centered: true,
                       ),
-                    LearningCard(
-                      child: Column(
-                        children: [
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Nhắc nhở học tập'),
-                            value: state.reminder,
-                            onChanged: (enabled) {
-                              cubit.setReminder(enabled);
-                              AppToast.info(
-                                enabled
-                                    ? 'Đã bật nhắc nhở trong bản mẫu.'
-                                    : 'Đã tắt nhắc nhở trong bản mẫu.',
-                              );
-                            },
+                      const Text(
+                        'Chọn mục tiêu để cá nhân hóa lộ trình học.',
+                        textAlign: TextAlign.center,
+                      ),
+                      for (final intent in LearningIntent.values)
+                        LearningChoice(
+                          label: intent.label,
+                          subtitle: intent.caption,
+                          icon: intent.icon,
+                          selected: state.intent == intent,
+                          onTap: () => cubit.selectIntent(intent),
+                        ),
+                    ],
+                    if (showXpSettings) ...[
+                      const LearningArt('goal', height: 119),
+                      const LearningHeading(
+                        'Chọn mục tiêu học tập',
+                        centered: true,
+                      ),
+                      for (final option in DailyGoalOption.values)
+                        LearningChoice(
+                          label: '${option.xp} XP',
+                          icon: option.icon,
+                          leading: LearningArt(
+                            _xpArt(option),
+                            width: 45,
+                            height: 43,
                           ),
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.schedule),
-                            title: const Text('Thời gian nhắc'),
-                            trailing: Text(
-                              MaterialLocalizations.of(context).formatTimeOfDay(
-                                TimeOfDay(
-                                  hour: state.hour,
-                                  minute: state.minute,
-                                ),
-                                alwaysUse24HourFormat: true,
-                              ),
-                            ),
-                            enabled: state.reminder,
-                            onTap: () async {
-                              final time = await showTimePicker(
-                                context: context,
-                                initialTime: TimeOfDay(
-                                  hour: state.hour,
-                                  minute: state.minute,
-                                ),
-                              );
-                              if (time != null && context.mounted) {
-                                cubit.setTime(time.hour, time.minute);
-                                AppToast.success(
-                                  'Đã chọn giờ nhắc trong bản mẫu.',
+                          subtitle: option.caption,
+                          selected: state.xp == option.xp,
+                          onTap: () => cubit.selectXp(option.xp),
+                        ),
+                      LearningCard(
+                        child: Column(
+                          children: [
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Nhắc nhở học tập'),
+                              value: state.reminder,
+                              onChanged: (enabled) {
+                                cubit.setReminder(enabled);
+                                AppToast.info(
+                                  enabled
+                                      ? 'Đã bật nhắc nhở trong bản mẫu.'
+                                      : 'Đã tắt nhắc nhở trong bản mẫu.',
                                 );
-                              }
-                            },
-                          ),
-                        ],
+                              },
+                            ),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.schedule),
+                              title: const Text('Thời gian nhắc'),
+                              trailing: Text(
+                                MaterialLocalizations.of(
+                                  context,
+                                ).formatTimeOfDay(
+                                  TimeOfDay(
+                                    hour: state.hour,
+                                    minute: state.minute,
+                                  ),
+                                  alwaysUse24HourFormat: true,
+                                ),
+                              ),
+                              enabled: state.reminder,
+                              onTap: () async {
+                                final time = await showTimePicker(
+                                  context: context,
+                                  initialTime: TimeOfDay(
+                                    hour: state.hour,
+                                    minute: state.minute,
+                                  ),
+                                );
+                                if (time != null && context.mounted) {
+                                  cubit.setTime(time.hour, time.minute);
+                                  AppToast.success(
+                                    'Đã chọn giờ nhắc trong bản mẫu.',
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 bottomNavigationBar: LearningFooter<DailyGoalContent>(
@@ -116,7 +145,9 @@ class DailyGoalPage extends StatelessWidget {
                     onPressed: () {
                       context.router.replaceAll([const LearningShellRoute()]);
                       AppToast.success(
-                        'Đã chọn mục tiêu ${state.xp} XP mỗi ngày.',
+                        showXpSettings
+                            ? 'Đã chọn mục tiêu ${state.xp} XP mỗi ngày.'
+                            : 'Đã chọn mục tiêu: ${state.intent.label}.',
                       );
                     },
                     label: 'Bắt đầu học',
@@ -130,3 +161,10 @@ class DailyGoalPage extends StatelessWidget {
     ),
   );
 }
+
+String _xpArt(DailyGoalOption option) => switch (option) {
+  DailyGoalOption.gentle => 'sprout',
+  DailyGoalOption.steady => 'calendar',
+  DailyGoalOption.serious => 'trophy_small',
+  DailyGoalOption.diligent => 'crown',
+};

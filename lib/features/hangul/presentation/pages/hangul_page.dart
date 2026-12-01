@@ -7,6 +7,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../bloc/hangul_cubit.dart';
 import '../bloc/hangul_state.dart';
@@ -24,13 +25,30 @@ class _Consonant extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: Column(
         children: [
-          Text(entry.letter, style: Theme.of(context).textTheme.headlineMedium),
-          Text('[${entry.sound}]'),
-          Text(
-            '${entry.example} (${entry.romanization})',
-            textAlign: TextAlign.center,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  entry.letter,
+                  style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              PronunciationButton(text: entry.example, size: 28),
+            ],
           ),
-          PronunciationButton(text: entry.example),
+          Text(
+            '[${entry.sound}]',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 5),
+          LearningChip('${entry.example} (${entry.romanization})'),
         ],
       ),
     );
@@ -50,10 +68,13 @@ class HangulPage extends StatelessWidget {
         return LearningPreview<HangulContent>(
           child: AppBackground(
             gradient: AppTheme.learningBackground,
+            backgroundPainter: const LearningWaves(),
             child: BaseScaffold(
               configs: BaseScaffoldConfigs(
                 appBar: BaseAppBar(
-                  title: 'Bảng Hangul (Tiếng Hàn)',
+                  customTitle: const LearningBrand(
+                    title: 'Bảng Hangul (Tiếng Hàn)',
+                  ),
                   actions: [
                     IconButton(
                       tooltip: 'Bảng Pinyin',
@@ -75,13 +96,49 @@ class HangulPage extends StatelessWidget {
                     SkeletonBlock.tiles,
                   ],
                   (data) => [
-                    Text(data.overviewNote),
+                    LearningCard(
+                      tint: AppColors.indigoSoft,
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.info_outline,
+                            color: AppColors.indigoDark,
+                          ),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              data.overviewNote,
+                              style: const TextStyle(
+                                color: AppColors.indigoDark,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
                         for (final tab in HangulTab.values)
                           ChoiceChip(
+                            showCheckmark: false,
+                            labelPadding: const EdgeInsets.symmetric(
+                              horizontal: 2,
+                            ),
+                            selectedColor: AppColors.indigo,
+                            backgroundColor: AppColors.indigoSoft,
+                            side: BorderSide.none,
+                            shape: const StadiumBorder(),
+                            labelStyle: TextStyle(
+                              color: state.activeTab == tab
+                                  ? AppColors.white
+                                  : AppColors.indigoDark,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
                             label: Text(tab.label),
                             selected: state.activeTab == tab,
                             onSelected: (_) => cubit.select(tab),
@@ -91,7 +148,6 @@ class HangulPage extends StatelessWidget {
                     ...switch (state.activeTab) {
                       HangulTab.consonants => [
                         const LearningHeading('14 Phụ âm cơ bản'),
-                        LearningCard(child: Text(data.initialIeungNote)),
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final columns =
@@ -119,6 +175,7 @@ class HangulPage extends StatelessWidget {
                             );
                           },
                         ),
+                        LearningCard(child: Text(data.initialIeungNote)),
                       ],
                       HangulTab.vowels => [
                         const LearningHeading('10 Nguyên âm cơ bản'),

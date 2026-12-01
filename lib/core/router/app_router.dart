@@ -17,6 +17,9 @@ import '../../features/vocabulary/presentation/pages/vocabulary_page.dart';
 import '../../features/wordbook/presentation/pages/wordbook_page.dart';
 import '../../features/writing/presentation/pages/writing_page.dart';
 
+import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/learning_path/presentation/pages/learning_path_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
 import 'learning_shell_page.dart';
 
 part 'app_router.gr.dart';
@@ -30,6 +33,9 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
+    AutoRoute(path: '/splash', page: SplashRoute.page),
+    AutoRoute(path: '/learning-path', page: LearningPathRoute.page),
+    AutoRoute(path: '/settings', page: SettingsRoute.page),
     AutoRoute(path: '/onboarding', page: OnboardingRoute.page),
     AutoRoute(path: '/placement', page: PlacementRoute.page),
     AutoRoute(path: '/daily-goal', page: DailyGoalRoute.page),

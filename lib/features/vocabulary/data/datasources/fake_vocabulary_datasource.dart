@@ -11,7 +11,7 @@ class FakeVocabularyDatasource
           word: '사과',
           romanization: 'sa-gwa',
           meaning: 'Quả táo',
-          illustration: '🍎',
+          illustration: 'apple_slice',
           sentence: '저는 사과를 좋아해요.',
           translation: 'Tôi thích ăn táo.',
         ),

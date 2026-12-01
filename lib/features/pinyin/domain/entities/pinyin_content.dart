@@ -2,14 +2,14 @@ final class PinyinContent {
   const PinyinContent({
     required this.tones,
     required this.toneNote,
-    required this.initials,
+    required this.initialGroups,
     required this.semivowels,
     required this.simpleFinals,
   });
 
   final List<PinyinTone> tones;
   final String toneNote;
-  final List<String> initials;
+  final List<PinyinInitialGroup> initialGroups;
   final String semivowels;
   final String simpleFinals;
 }
@@ -26,4 +26,10 @@ final class PinyinTone {
   final String pinyin;
   final String character;
   final String meaning;
+}
+
+final class PinyinInitialGroup {
+  const PinyinInitialGroup({required this.label, required this.entries});
+  final String label;
+  final List<String> entries;
 }

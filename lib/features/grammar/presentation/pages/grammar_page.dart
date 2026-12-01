@@ -8,6 +8,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../domain/entities/grammar_content.dart';
 
@@ -19,6 +20,7 @@ class GrammarPage extends StatelessWidget {
   Widget build(BuildContext context) => LearningPreview<GrammarContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
+      backgroundPainter: const LearningWaves(),
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: const BaseAppBar(customTitle: LearningBrand()),
@@ -33,11 +35,16 @@ class GrammarPage extends StatelessWidget {
               SkeletonBlock.card,
             ],
             (data) => [
+              LearningSessionBar(onClose: () => context.router.maybePop()),
               Align(
                 alignment: Alignment.centerLeft,
                 child: LearningChip('Ngữ pháp'),
               ),
-              LearningHeading(data.topic),
+              LearningIntro(
+                title: data.topic,
+                art: 'sov',
+                subtitle: data.pattern,
+              ),
               LearningCard(
                 highlight: true,
                 child: Column(
@@ -66,16 +73,29 @@ class GrammarPage extends StatelessWidget {
                       children: [
                         for (final part in data.parts)
                           Expanded(
-                            child: _SentencePart(part.label, part.example),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.indigoSoft,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: _SentencePart(part.label, part.example),
+                            ),
                           ),
                       ],
                     ),
                   ],
                 ),
               ),
-              for (final example in data.examples)
+              const LearningHeading('Ví dụ cụ thể'),
+              for (final (index, example) in data.examples.indexed)
                 LearningExampleCard(
                   sentence: example.sentence,
+                  illustration: index == 0 ? 'apple_slice' : 'rice',
                   translation: example.translation,
                 ),
             ],

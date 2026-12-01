@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +18,8 @@ class App extends StatelessWidget {
     theme: AppTheme.light,
     routerConfig: sl<AppRouter>().config(
       navigatorObservers: () => [appRouteObserver],
+      deepLinkBuilder: (link) =>
+          link.path == '/' ? DeepLink(const [SplashRoute()]) : link,
     ),
     localizationsDelegates: context.localizationDelegates,
     supportedLocales: context.supportedLocales,

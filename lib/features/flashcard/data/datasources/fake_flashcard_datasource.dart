@@ -7,6 +7,7 @@ class FakeFlashcardDatasource
     : super(
         const FlashcardContent(
           word: '사과',
+          romanization: 'sa-gwa',
           meaning: 'Quả táo',
           reviewed: 3,
           total: 12,

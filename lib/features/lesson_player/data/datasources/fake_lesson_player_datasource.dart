@@ -12,7 +12,7 @@ class FakeLessonPlayerDatasource
           hearts: 5,
           question: '사과 có nghĩa là gì?',
           word: '사과',
-          illustration: '🍎',
+          illustration: 'apple',
           answers: [
             LearningAnswer(
               label: 'Quả táo',

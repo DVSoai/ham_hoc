@@ -9,24 +9,36 @@ class LearningExampleCard extends StatelessWidget {
     required this.translation,
     this.title,
     this.playAudio = true,
+    this.illustration,
   });
 
   final String sentence;
   final String translation;
   final String? title;
   final bool playAudio;
+  final String? illustration;
 
   @override
   Widget build(BuildContext context) => LearningCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
       children: [
-        if (title case final label?) ...[
-          Text(label, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
+        if (illustration case final asset?) ...[
+          LearningArt(asset, width: 62, height: 62),
+          const SizedBox(width: 10),
         ],
-        Text(sentence, style: Theme.of(context).textTheme.titleMedium),
-        Text(translation),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title case final label?) ...[
+                Text(label, style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: 6),
+              ],
+              Text(sentence, style: Theme.of(context).textTheme.titleMedium),
+              Text(translation),
+            ],
+          ),
+        ),
         if (playAudio) PronunciationButton(text: sentence),
       ],
     ),

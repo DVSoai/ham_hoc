@@ -11,110 +11,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/home_content.dart';
 
-class _Status extends StatelessWidget {
-  const _Status(this.icon, this.value, this.color, this.description);
-
-  final IconData icon;
-  final String value;
-  final Color color;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: description,
-    excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 20, color: color),
-        const SizedBox(width: 4),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ],
-    ),
-  );
-}
-
-class _LessonStep extends StatelessWidget {
-  const _LessonStep({
-    required this.title,
-    required this.icon,
-    required this.route,
-    required this.completed,
-    required this.hasNext,
-    required this.isCurrent,
-  });
-
-  final String title;
-  final IconData icon;
-  final PageRouteInfo? route;
-  final bool completed;
-  final bool hasNext;
-  final bool isCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    final destination = route;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 40,
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 17,
-                  backgroundColor: destination == null
-                      ? AppColors.locked
-                      : AppColors.indigoSoft,
-                  child: Icon(
-                    completed ? Icons.check_rounded : icon,
-                    size: 18,
-                    color: completed ? AppColors.success : AppColors.indigoDark,
-                  ),
-                ),
-                if (hasNext)
-                  const Expanded(
-                    child: VerticalDivider(
-                      width: 2,
-                      thickness: 2,
-                      color: AppColors.locked,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: LearningCard(
-              highlight: isCurrent,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(title),
-                subtitle: completed ? const Text('Đã hoàn thành') : null,
-                enabled: destination != null,
-                trailing: destination == null
-                    ? null
-                    : const Icon(Icons.chevron_right),
-                onTap: switch (destination) {
-                  null => null,
-                  HangulRoute() => () => context.tabsRouter.setActiveIndex(
-                    context.tabsRouter.stack.indexWhere(
-                      (page) =>
-                          page.routeData.name == AppRouter.alphabetTab.name,
-                    ),
-                  ),
-                  _ => () => context.router.root.push(destination),
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 @RoutePage()
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -123,22 +19,23 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) => LearningPreview<HomeContent>(
     child: AppBackground(
       gradient: AppTheme.learningBackground,
+      backgroundPainter: const LearningWaves(),
       child: BaseScaffold(
         configs: BaseScaffoldConfigs(
           appBar: BaseAppBar(
             showLeading: false,
             centerTitle: false,
-            customTitle: const Row(
-              children: [
-                BookLogo(size: 38),
-                SizedBox(width: 10),
-                Text('Ham Học'),
-              ],
-            ),
+            customTitle: const LearningBrand(),
             actions: [
               IconButton(
                 tooltip: 'Thiết lập lộ trình',
-                icon: const Icon(Icons.tune_rounded),
+                icon: const Badge(
+                  smallSize: 8,
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    color: AppColors.indigoDark,
+                  ),
+                ),
                 onPressed: () =>
                     context.router.root.push(const OnboardingRoute()),
               ),
@@ -157,102 +54,134 @@ class HomePage extends StatelessWidget {
             ],
             (data) => [
               LearningHeading(data.greeting),
-              Wrap(
-                spacing: 8,
-                runSpacing: 10,
-                children: [
-                  _Status(
-                    Icons.local_fire_department_rounded,
-                    '${data.streakDays} ngày',
-                    AppColors.streak,
-                    'Streak ${data.streakDays} ngày',
-                  ),
-                  _Status(
-                    Icons.favorite_rounded,
-                    '${data.hearts} Tim',
-                    AppColors.error,
-                    '${data.hearts} Tim',
-                  ),
-                  _Status(
-                    Icons.bolt_rounded,
-                    '${data.xp} XP',
-                    AppColors.xp,
-                    '${data.xp} XP',
-                  ),
-                  _Status(
-                    Icons.diamond_outlined,
-                    '${data.gems} Gem',
-                    AppColors.indigo,
-                    '${data.gems} Gem',
-                  ),
-                ],
-              ),
               LearningCard(
+                padding: EdgeInsets.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Mục tiêu hôm nay • ${data.todayXp}/${data.goalXp} XP',
-                    ),
-                    SizedBox(height: 10),
-                    LearningProgress(
-                      value: data.todayXp / data.goalXp,
-                      label: 'Hôm nay ${data.todayXp}/${data.goalXp} XP',
-                    ),
-                  ],
-                ),
-              ),
-              LearningCard(
-                highlight: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.language,
-                      style: TextStyle(
-                        color: AppColors.korean,
-                        fontWeight: FontWeight.bold,
+                    SizedBox(
+                      height: 143,
+                      width: double.infinity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const CustomPaint(painter: LearningLandscape()),
+                          const Align(
+                            alignment: Alignment.bottomRight,
+                            child: LearningArt(
+                              'korea',
+                              width: 237,
+                              height: 132,
+                            ),
+                          ),
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: LearningChip(data.language),
+                          ),
+                        ],
                       ),
                     ),
-                    LearningHeading(data.level),
-                    SizedBox(height: 8),
-                    Text(
-                      'Unit ${data.unit} • ${data.unitName} • ${data.unitCompleted}/${data.unitTotal}',
-                    ),
-                    SizedBox(height: 8),
-                    LearningProgress(
-                      value: data.unitCompleted / data.unitTotal,
-                      label:
-                          'Tiến độ Unit ${data.unit} ${data.unitName}: ${data.unitCompleted}/${data.unitTotal}',
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Unit ${data.unit} · ${data.unitName}',
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Mở lộ trình học',
+                                icon: const Icon(
+                                  Icons.play_circle_fill,
+                                  color: AppColors.indigo,
+                                  size: 37,
+                                ),
+                                onPressed: () => context.router.root.push(
+                                  const LearningPathRoute(),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text('Bài ${data.unitCompleted}/${data.unitTotal}'),
+                          const SizedBox(height: 6),
+                          LearningProgress(
+                            value: data.unitCompleted / data.unitTotal,
+                            label: 'Tiến độ bài học',
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              const LearningHeading('Lộ trình học'),
-              for (final (index, entry) in data.path.indexed)
-                _LessonStep(
-                  title: entry.title,
-                  icon: _pathIcon(entry.destination),
-                  route: _pathRoute(entry.destination),
-                  completed: index < data.unitCompleted,
-                  isCurrent: index == data.unitCompleted,
-                  hasNext: index < data.path.length - 1,
+              for (final (index, entry) in data.path.take(3).indexed)
+                LearningCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const LearningArt('star', width: 44, height: 44),
+                    title: Text(
+                      'Bài ${index + 1}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: Text(
+                      entry.title,
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    trailing: const Icon(
+                      Icons.play_circle_outline_rounded,
+                      color: AppColors.indigo,
+                    ),
+                    onTap: () => _openStep(context, entry.destination),
+                  ),
                 ),
-              const LearningHeading('Công cụ học'),
+              TextButton(
+                onPressed: () =>
+                    context.router.root.push(const LearningPathRoute()),
+                child: const Text('Lộ trình học'),
+              ),
               LearningCard(
                 child: Column(
                   children: [
+                    for (final entry
+                        in data.path
+                            .skip(3)
+                            .where((entry) => entry.destination != null))
+                      LearningActionTile(
+                        label: entry.title,
+                        icon: _pathIcon(entry.destination),
+                        onTap: () => context.router.root.push(
+                          _pathRoute(entry.destination)!,
+                        ),
+                      ),
                     LearningActionTile(
-                      icon: Icons.translate,
                       label: 'Bảng Pinyin',
+                      icon: Icons.translate,
                       onTap: () =>
                           context.router.root.push(const PinyinRoute()),
                     ),
                     LearningActionTile(
-                      icon: Icons.draw_outlined,
                       label: 'Luyện viết',
+                      icon: Icons.draw_outlined,
                       onTap: () =>
                           context.router.root.push(const WritingRoute()),
+                    ),
+                    LearningActionTile(
+                      label: 'Bảng Hangul',
+                      icon: Icons.translate_rounded,
+                      onTap: () => context.tabsRouter.setActiveIndex(1),
                     ),
                   ],
                 ),
@@ -286,3 +215,12 @@ PageRouteInfo? _pathRoute(LearningPathDestination? destination) =>
       LearningPathDestination.review => const FlashcardRoute(),
       null => null,
     };
+
+void _openStep(BuildContext context, LearningPathDestination? destination) {
+  if (destination == LearningPathDestination.alphabet) {
+    context.tabsRouter.setActiveIndex(1);
+    return;
+  }
+  final route = _pathRoute(destination);
+  if (route != null) context.router.root.push(route);
+}

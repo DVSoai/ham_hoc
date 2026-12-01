@@ -7,6 +7,8 @@ class FakeWritingDatasource
     : super(
         const WritingContent(
           character: '马',
+          attempts: 0,
+          target: 5,
           pinyin: 'mǎ',
           meaning: 'Con ngựa',
           strokes: [

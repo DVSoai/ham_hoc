@@ -24,7 +24,7 @@ class HorseStrokeAnimation extends StatefulWidget {
 
 class _HorseStrokeAnimationState extends State<HorseStrokeAnimation>
     with SingleTickerProviderStateMixin {
-  static const _size = 180.0;
+  static const _size = 197.0;
   static const _strokeWidth = 10.0;
 
   late String _guide;
@@ -217,4 +217,17 @@ class _FlutterPathProxy implements PathProxy {
 
   @override
   void close() => path.close();
+}
+
+class WritingStrokePreview extends StatelessWidget {
+  const WritingStrokePreview(this.svgPath, {super.key});
+  final String svgPath;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.string(
+    _HorseStrokeAnimationState._svg(AppColors.error, [svgPath]),
+    width: 49,
+    height: 49,
+    excludeFromSemantics: true,
+  );
 }
