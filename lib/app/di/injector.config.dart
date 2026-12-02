@@ -15,6 +15,10 @@ import 'package:ham_hoc/app/di/register_module.dart' as _i715;
 import 'package:ham_hoc/app/router/app_router.dart' as _i785;
 import 'package:ham_hoc/features/daily_goal/domain/entities/daily_goal_content.dart'
     as _i946;
+import 'package:ham_hoc/features/decks/data/datasources/fake_deck_library_repository.dart'
+    as _i172;
+import 'package:ham_hoc/features/decks/domain/repositories/deck_library_repository.dart'
+    as _i811;
 import 'package:ham_hoc/features/flashcard/domain/entities/flashcard_content.dart'
     as _i78;
 import 'package:ham_hoc/features/grammar/domain/entities/grammar_content.dart'
@@ -34,6 +38,8 @@ import 'package:ham_hoc/features/onboarding/domain/entities/onboarding_content.d
     as _i1023;
 import 'package:ham_hoc/features/pinyin/domain/entities/pinyin_content.dart'
     as _i512;
+import 'package:ham_hoc/features/placement/domain/entities/placement_assessment.dart'
+    as _i841;
 import 'package:ham_hoc/features/placement/domain/entities/placement_content.dart'
     as _i321;
 import 'package:ham_hoc/features/profile/domain/entities/profile_content.dart'
@@ -64,6 +70,8 @@ import 'package:ham_hoc/shared/domain/repositories/learning_preferences_reposito
     as _i191;
 import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart'
     as _i571;
+import 'package:ham_hoc/shared/domain/repositories/learning_resources_repository.dart'
+    as _i631;
 import 'package:ham_hoc/shared/domain/usecases/load_learning_preview.dart'
     as _i219;
 import 'package:ham_hoc/shared/domain/usecases/manage_learning_preferences.dart'
@@ -93,9 +101,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.LearningPreviewRepository<_i946.DailyGoalContent>>(
       () => registerModule.dailyGoalRepository,
     );
-    gh.lazySingleton<_i571.LearningPreviewRepository<_i321.PlacementContent>>(
-      () => registerModule.placementRepository,
-    );
     gh.lazySingleton<_i571.LearningPreviewRepository<_i930.VocabularyContent>>(
       () => registerModule.vocabularyRepository,
     );
@@ -108,9 +113,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.LearningPreviewRepository<_i512.PinyinContent>>(
       () => registerModule.pinyinRepository,
     );
-    gh.lazySingleton<
-      _i571.LearningPreviewRepository<_i196.LessonPlayerContent>
-    >(() => registerModule.lessonPlayerRepository);
     gh.lazySingleton<_i571.LearningPreviewRepository<_i164.StoryContent>>(
       () => registerModule.storyRepository,
     );
@@ -128,7 +130,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i785.AppRouter>(() => registerModule.appRouter);
     gh.lazySingleton<_i390.FakeLearningStatisticsDatasource>(
-      () => const _i390.FakeLearningStatisticsDatasource(),
+      () => _i390.FakeLearningStatisticsDatasource(),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i457.WritingContent>>(
       () => registerModule.writingContent(
@@ -158,15 +160,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1037.LocalLearningPreferences>(
       () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
     );
-    gh.lazySingleton<_i219.LoadLearningPreview<_i321.PlacementContent>>(
-      () => registerModule.placementContent(
-        gh<_i571.LearningPreviewRepository<_i321.PlacementContent>>(),
+    gh.lazySingleton<_i631.LearningResourcesRepository>(
+      () => registerModule.learningResources(
+        gh<_i390.FakeLearningStatisticsDatasource>(),
       ),
     );
-    gh.lazySingleton<_i219.LoadLearningPreview<_i196.LessonPlayerContent>>(
-      () => registerModule.lessonPlayerContent(
-        gh<_i571.LearningPreviewRepository<_i196.LessonPlayerContent>>(),
-      ),
+    gh.lazySingleton<_i811.DeckLibraryRepository>(
+      () => _i172.FakeDeckLibraryRepository(),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i876.SplashContent>>(
       () => registerModule.splashContent(
@@ -209,13 +209,32 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i390.FakeLearningStatisticsDatasource>(),
       ),
     );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i841.PlacementAssessment>
+    >(
+      () => registerModule.placementAssessmentRepository(
+        gh<_i191.LearningPreferencesRepository>(),
+      ),
+    );
     gh.lazySingleton<_i0.WordbookRepository>(
       () => registerModule.wordbookRepository(
         gh<_i191.LearningPreferencesRepository>(),
       ),
     );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i321.PlacementContent>>(
+      () => registerModule.placementRepository(
+        gh<_i191.LearningPreferencesRepository>(),
+      ),
+    );
     gh.lazySingleton<_i571.LearningPreviewRepository<_i78.FlashcardContent>>(
       () => registerModule.flashcardRepository(
+        gh<_i191.LearningPreferencesRepository>(),
+      ),
+    );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i196.LessonPlayerContent>
+    >(
+      () => registerModule.lessonPlayerRepository(
         gh<_i191.LearningPreferencesRepository>(),
       ),
     );
@@ -234,6 +253,11 @@ extension GetItInjectableX on _i174.GetIt {
     >(
       () => registerModule.learningPathRepository(
         gh<_i191.LearningPreferencesRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i841.PlacementAssessment>>(
+      () => registerModule.placementAssessment(
+        gh<_i571.LearningPreviewRepository<_i841.PlacementAssessment>>(),
       ),
     );
     gh.lazySingleton<_i901.ManageLearningPreferences>(
@@ -263,6 +287,16 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i338.GetWordbookPage>(
       () => registerModule.wordbookPage(gh<_i0.WordbookRepository>()),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i321.PlacementContent>>(
+      () => registerModule.placementContent(
+        gh<_i571.LearningPreviewRepository<_i321.PlacementContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i196.LessonPlayerContent>>(
+      () => registerModule.lessonPlayerContent(
+        gh<_i571.LearningPreviewRepository<_i196.LessonPlayerContent>>(),
+      ),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i884.LearningPathContent>>(
       () => registerModule.learningPathContent(

@@ -1,6 +1,10 @@
+import '../../shared/data/datasources/fake_learning_statistics_datasource.dart';
+import '../../shared/domain/repositories/learning_resources_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/placement/domain/entities/placement_assessment.dart';
+import '../../features/placement/data/datasources/fake_placement_assessment_datasource.dart';
 import '../../features/splash/data/datasources/fake_splash_datasource.dart';
 import '../../features/splash/domain/entities/splash_content.dart';
 import '../../features/learning_path/data/datasources/fake_learning_path_datasource.dart';
@@ -55,6 +59,23 @@ import '../../shared/domain/usecases/manage_learning_preferences.dart';
 @module
 abstract class RegisterModule {
   @lazySingleton
+  LearningResourcesRepository learningResources(
+    FakeLearningStatisticsDatasource statistics,
+  ) => statistics;
+
+  @lazySingleton
+  LearningPreviewRepository<PlacementAssessment> placementAssessmentRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakePlacementAssessmentDatasource(),
+  });
+
+  @lazySingleton
+  LoadLearningPreview<PlacementAssessment> placementAssessment(
+    LearningPreviewRepository<PlacementAssessment> repository,
+  ) => LoadLearningPreview(repository);
+
+  @lazySingleton
   LearningPreviewRepository<IpaContent> get ipaRepository =>
       const SampleLearningPreviewRepository(FakeIpaDatasource());
 
@@ -106,10 +127,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<PlacementContent> get placementRepository =>
-      const SampleLearningPreviewRepository<PlacementContent>(
-        FakePlacementDatasource(),
-      );
+  LearningPreviewRepository<PlacementContent> placementRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakePlacementDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<PlacementContent> placementContent(
@@ -171,10 +193,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<LessonPlayerContent> get lessonPlayerRepository =>
-      const SampleLearningPreviewRepository<LessonPlayerContent>(
-        FakeLessonPlayerDatasource(),
-      );
+  LearningPreviewRepository<LessonPlayerContent> lessonPlayerRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeLessonPlayerDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<LessonPlayerContent> lessonPlayerContent(

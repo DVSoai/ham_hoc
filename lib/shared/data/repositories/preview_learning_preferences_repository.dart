@@ -1,3 +1,4 @@
+import '../../domain/entities/learning_level.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/active_course.dart';
@@ -47,6 +48,10 @@ class PreviewLearningPreferencesRepository
           enrollment: Enrollment(
             courseCode: course.code,
             goal: _local.goalFor(course.code),
+            startingLevel: LearningLevel.values.firstWhere(
+              (level) => level.name == _local.levelFor(course.code),
+              orElse: () => LearningLevel.l0,
+            ),
             completedLessons: sample.completedLessons,
             learnedWords: sample.learnedWords,
           ),
@@ -65,11 +70,15 @@ class PreviewLearningPreferencesRepository
   }
 
   @override
-  Future<void> enroll(Course course, String goal) async {
+  Future<void> enroll(
+    Course course,
+    String goal,
+    LearningLevel startingLevel,
+  ) async {
     if (!course.isAvailable) {
       throw ArgumentError.value(course, 'course', 'Course unavailable');
     }
-    await _local.enroll(course.code, goal);
+    await _local.enroll(course.code, goal, startingLevel.name);
   }
 
   @override

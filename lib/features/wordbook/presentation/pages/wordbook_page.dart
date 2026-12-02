@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 import '../../../../shared/presentation/course/active_course_scope.dart';
 
 import '../../../../common/widgets/app_toast.dart';
@@ -43,6 +44,29 @@ class _CoursePage extends StatelessWidget {
           appBar: BaseAppBar(
             customTitle: const LearningBrand(),
             actions: [
+              Builder(
+                builder: (context) => IconButton(
+                  tooltip: 'Bộ thẻ và ghi chú',
+                  icon: const Icon(LucideIcons.notebookPen),
+                  onPressed: () {
+                    final state = context.read<WordbookCubit>().state;
+                    final course = context
+                        .read<ActiveCourseCubit>()
+                        .preferences
+                        .courseSelection
+                        .activeCourse
+                        .course;
+                    context.router.root.push(
+                      DeckLibraryRoute(
+                        course: course,
+                        words: state.visibleItems
+                            .map((entry) => entry.toStudyWord())
+                            .toList(),
+                      ),
+                    );
+                  },
+                ),
+              ),
               IconButton(
                 tooltip: 'Ôn tập flashcard',
                 icon: const Icon(LucideIcons.layers),

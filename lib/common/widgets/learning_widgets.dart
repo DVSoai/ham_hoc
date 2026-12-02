@@ -149,6 +149,7 @@ class LearningChoice extends StatelessWidget {
     this.iconColor,
     this.leading,
     this.minHeight = 62,
+    this.feedbackColor,
   });
 
   final String label;
@@ -158,15 +159,20 @@ class LearningChoice extends StatelessWidget {
   final Widget? leading;
   final double minHeight;
   final bool selected;
+  final Color? feedbackColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.indigoSoft : AppColors.white,
+    color: selected
+        ? (feedbackColor?.withAlpha(28) ?? AppColors.indigoSoft)
+        : AppColors.white,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppTheme.mediumRadius),
       side: BorderSide(
-        color: selected ? AppColors.indigo : AppColors.indigoSoft,
+        color: selected
+            ? (feedbackColor ?? AppColors.indigo)
+            : AppColors.indigoSoft,
         width: 1.5,
       ),
     ),
@@ -196,7 +202,9 @@ class LearningChoice extends StatelessWidget {
               ),
         trailing: Icon(
           selected ? LucideIcons.circleDot : LucideIcons.circle,
-          color: selected ? AppColors.indigo : AppColors.textSecondary,
+          color: selected
+              ? (feedbackColor ?? AppColors.indigo)
+              : AppColors.textSecondary,
         ),
         onTap: onTap,
       ),
