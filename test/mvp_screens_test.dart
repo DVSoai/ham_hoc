@@ -513,6 +513,10 @@ void main() {
         expect(find.text('Thử lại'), findsNothing, reason: path);
         expect(find.text('사과 có nghĩa là gì?'), findsNothing);
       }
+      expect(find.text('Câu 10/10'), findsOneWidget);
+      await tester.tap(find.text('Học khóa khác'));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/onboarding');
     });
   }
 

@@ -19,14 +19,21 @@ export 'content_loading.dart' show SkeletonBlock;
 export 'learning_preview.dart' show LearningPreview;
 
 class LearningContent<T> extends StatelessWidget {
-  const LearningContent.preview(this.blocks, this.children, {super.key});
+  const LearningContent.preview(
+    this.blocks,
+    this.children, {
+    super.key,
+    this.unavailable,
+  });
 
   final List<SkeletonBlock> blocks;
+  final Widget? unavailable;
   final List<Widget> Function(T data) children;
 
   @override
   Widget build(BuildContext context) => LearningPreviewBody<T>(
     blocks: blocks,
+    unavailable: unavailable,
     builder: (data) {
       final items = children(data);
       return IListView(

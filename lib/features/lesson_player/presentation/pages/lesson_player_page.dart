@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/course_reference.dart';
+import '../../../../common/widgets/content_loading.dart'
+    show ContentUnavailable;
+import '../../../../common/widgets/exercise_progress.dart';
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_answer_option.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -179,6 +182,15 @@ class LessonPlayerPage extends StatelessWidget {
                           ),
                       ];
                     },
+                    unavailable: ContentUnavailable(
+                      progress: ExerciseProgress(
+                        question: 10,
+                        total: 10,
+                        hearts: state.hearts,
+                      ),
+                      onChooseCourse: () =>
+                          context.router.root.push(const OnboardingRoute()),
+                    ),
                   ),
                   bottomNavigationBar: state.phase == LessonPhase.answering
                       ? LearningFooter<LessonPlayerContent>(

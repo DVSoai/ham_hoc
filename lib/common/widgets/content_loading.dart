@@ -3,6 +3,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import 'exercise_progress.dart';
+import 'learning_actions.dart';
+import 'learning_art.dart';
 
 enum SkeletonBlock {
   progress(8),
@@ -146,17 +149,68 @@ class ContentLoadError extends StatelessWidget {
 }
 
 class ContentUnavailable extends StatelessWidget {
-  const ContentUnavailable({super.key});
+  const ContentUnavailable({super.key, this.onChooseCourse, this.progress});
+
+  final VoidCallback? onChooseCourse;
+  final ExerciseProgress? progress;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Text(
-        'Đang cập nhật',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.titleMedium,
+  Widget build(BuildContext context) {
+    if (progress == null && onChooseCourse == null) {
+      return Center(
+        child: Text(
+          'Đang cập nhật',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 32).clamp(0.0, double.infinity),
+          ),
+          child: Column(
+            children: [
+              ?progress,
+              SizedBox(
+                height: (constraints.maxHeight * .20).clamp(24.0, 130.0),
+              ),
+              const LearningArt(
+                'exercise_unavailable',
+                width: 255,
+                height: 185,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Đang cập nhật',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: AppColors.indigoDark,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Nội dung này đang được bổ sung.\nVui lòng quay lại sau nhé!',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              if (onChooseCourse case final chooseCourse?) ...[
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: LearningPrimaryButton(
+                    label: 'Học khóa khác',
+                    onPressed: chooseCourse,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
