@@ -9,10 +9,10 @@ class DailyGoalCubit extends Cubit<DailyGoalState> {
   DailyGoalCubit(this._preferences)
     : super(
         DailyGoalState(
-          xp: _preferences.state.goalXp,
-          reminder: _preferences.state.reminders,
-          hour: _preferences.state.reminderMinutes ~/ 60,
-          minute: _preferences.state.reminderMinutes % 60,
+          xp: _preferences.preferences.settings.goalXp,
+          reminder: _preferences.preferences.settings.reminders,
+          hour: _preferences.preferences.settings.reminderMinutes ~/ 60,
+          minute: _preferences.preferences.settings.reminderMinutes % 60,
         ),
       );
 

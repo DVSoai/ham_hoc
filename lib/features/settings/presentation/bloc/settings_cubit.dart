@@ -8,8 +8,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._preferences)
     : super(
         SettingsState(
-          notifications: _preferences.state.reminders,
-          sound: _preferences.state.sound,
+          notifications: _preferences.preferences.settings.reminders,
+          sound: _preferences.preferences.settings.sound,
         ),
       );
 
@@ -28,8 +28,8 @@ class SettingsCubit extends Cubit<SettingsState> {
       if (!isClosed) {
         emit(
           state.copyWith(
-            notifications: _preferences.state.reminders,
-            sound: _preferences.state.sound,
+            notifications: _preferences.preferences.settings.reminders,
+            sound: _preferences.preferences.settings.sound,
           ),
         );
       }

@@ -144,3 +144,19 @@ class ContentLoadError extends StatelessWidget {
     ),
   );
 }
+
+class ContentUnavailable extends StatelessWidget {
+  const ContentUnavailable({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Text(
+        'Đang cập nhật',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    ),
+  );
+}

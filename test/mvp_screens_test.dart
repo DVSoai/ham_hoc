@@ -17,6 +17,11 @@ import 'package:ham_hoc/features/hangul/data/datasources/fake_hangul_datasource.
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
+import 'package:ham_hoc/shared/data/datasources/fake_learning_statistics_datasource.dart';
+import 'package:ham_hoc/shared/data/repositories/preview_learning_preferences_repository.dart';
+import 'package:ham_hoc/shared/presentation/course/active_course_cubit.dart';
+import 'package:ham_hoc/common/widgets/learning_preview.dart';
+import 'package:ham_hoc/features/home/domain/entities/home_content.dart';
 import 'package:ham_hoc/shared/domain/entities/course.dart';
 import 'package:ham_hoc/shared/domain/repositories/learning_preferences_repository.dart';
 import 'package:ham_hoc/common/widgets/learning_widgets.dart'
@@ -72,8 +77,9 @@ Future<AppRouter> pumpApp(
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
   if (previewCourse != null) {
-    final preferences = LocalLearningPreferences.preview(
-      sl<SharedPreferences>(),
+    final preferences = PreviewLearningPreferencesRepository.preview(
+      LocalLearningPreferences(sl<SharedPreferences>()),
+      const FakeLearningStatisticsDatasource(),
       previewCourse,
     );
     await sl.unregister<LearningPreferencesRepository>();
@@ -192,7 +198,10 @@ void main() {
       expect(find.text('Tiếng Hàn'), findsOneWidget);
       expect(find.text('Tiếng Trung'), findsNothing);
       expect(find.text('10 / 30 XP'), findsOneWidget);
-      expect(sl<LearningPreferencesRepository>().read().sound, isFalse);
+      expect(
+        (await sl<LearningPreferencesRepository>().read()).settings.sound,
+        isFalse,
+      );
     },
   );
 
@@ -218,11 +227,16 @@ void main() {
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
     expect(
-      sl<LearningPreferencesRepository>().read().activeCourse.course,
+      (await sl<LearningPreferencesRepository>().read())
+          .courseSelection
+          .activeCourse
+          .course,
       Course.korean,
     );
     expect(
-      sl<LearningPreferencesRepository>().read().hasCompletedOnboarding,
+      (await sl<LearningPreferencesRepository>().read())
+          .courseSelection
+          .hasCompletedOnboarding,
       isFalse,
     );
     router.push(DailyGoalRoute());
@@ -230,11 +244,17 @@ void main() {
     await tester.tap(find.text('Bắt đầu học'));
     await tester.pumpAndSettle();
     expect(
-      sl<LearningPreferencesRepository>().read().hasCompletedOnboarding,
+      (await sl<LearningPreferencesRepository>().read())
+          .courseSelection
+          .hasCompletedOnboarding,
       isTrue,
     );
     expect(
-      sl<LearningPreferencesRepository>().read().activeCourse.enrollment.goal,
+      (await sl<LearningPreferencesRepository>().read())
+          .courseSelection
+          .activeCourse
+          .enrollment
+          .goal,
       'communication',
     );
     expect(sl<SharedPreferences>().getString('learning.course'), 'vi-ko');
@@ -247,8 +267,9 @@ void main() {
     'a failed utterance does not poison the queue and sound off skips playback',
     () async {
       SharedPreferences.setMockInitialValues({});
-      final preferences = LocalLearningPreferences(
-        await SharedPreferences.getInstance(),
+      final preferences = PreviewLearningPreferencesRepository(
+        LocalLearningPreferences(await SharedPreferences.getInstance()),
+        const FakeLearningStatisticsDatasource(),
       );
       final speech = DevicePronunciationService(preferences);
       final messenger =
@@ -312,7 +333,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      sl<LearningPreferencesRepository>().read().activeCourse.course,
+      (await sl<LearningPreferencesRepository>().read())
+          .courseSelection
+          .activeCourse
+          .course,
       Course.korean,
     );
     final speaker = tester.widget<PronunciationButton>(
@@ -443,6 +467,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.currentPath, '/learning-path');
   });
+
+  testWidgets('unavailable course content has no retry or load error', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester, previewCourse: Course.english);
+    for (final path in [
+      '/learning-path',
+      '/flashcard',
+      '/wordbook',
+      '/profile',
+    ]) {
+      router.pushPath(path);
+      await tester.pumpAndSettle();
+      expect(find.text('Đang cập nhật'), findsOneWidget, reason: path);
+      expect(find.text('Thử lại'), findsNothing, reason: path);
+      expect(find.byType(ContentLoadError), findsNothing, reason: path);
+      await router.maybePop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets(
+    'Home skips sound changes and rebuilds for daily XP goal changes',
+    (tester) async {
+      await pumpApp(tester);
+      final preview = find.byType(LearningPreview<HomeContent>);
+      final before = tester.widget(preview);
+      final cubit = tester.element(preview).read<ActiveCourseCubit>();
+      await cubit.setSound(false);
+      await tester.pumpAndSettle();
+      expect(tester.widget(preview), same(before));
+
+      await cubit.setGoal(30, 1200, true);
+      await tester.pumpAndSettle();
+      expect(find.text('10 / 30 XP'), findsOneWidget);
+      expect(tester.widget(preview), isNot(same(before)));
+    },
+  );
 
   testWidgets('splash starts the onboarding flow', (tester) async {
     final router = await pumpApp(tester, startAtSplash: true);

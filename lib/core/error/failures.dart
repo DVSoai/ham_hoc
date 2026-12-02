@@ -42,3 +42,8 @@ class ValidationFailure extends Failure {
 class UnexpectedFailure extends Failure {
   const UnexpectedFailure({super.message, super.code});
 }
+
+/// The selected course has no published content for this section.
+class ContentUnavailableFailure extends Failure {
+  const ContentUnavailableFailure();
+}

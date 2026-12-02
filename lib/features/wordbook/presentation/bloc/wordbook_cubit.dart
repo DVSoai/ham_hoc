@@ -27,6 +27,7 @@ class WordbookCubit extends CubitWithApi<WordbookState>
       emit: emit,
       loadingState: () => state.copyWith(
         isLoading: true,
+        unavailable: false,
         loadMoreFailed: false,
         clearError: true,
       ),
@@ -34,6 +35,13 @@ class WordbookCubit extends CubitWithApi<WordbookState>
         items: items,
         hasReachedMax: reachedMax,
         isLoading: false,
+      ),
+      unavailableState: () => state.copyWith(
+        items: const [],
+        hasReachedMax: true,
+        isLoading: false,
+        unavailable: true,
+        clearError: true,
       ),
       errorState: (_) =>
           state.copyWith(error: 'Không tải được sổ từ.', isLoading: false),

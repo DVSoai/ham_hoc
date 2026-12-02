@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/repositories/learning_preferences_repository.dart';
 import 'active_course_cubit.dart';
+import 'active_course_state.dart';
 
 /// Recreates page-local loading and controls when the active course changes.
 class ActiveCourseScope extends StatelessWidget {
@@ -12,11 +12,14 @@ class ActiveCourseScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<ActiveCourseCubit, LearningPreferences>(
+      BlocBuilder<ActiveCourseCubit, ActiveCourseState>(
         buildWhen: (previous, current) =>
-            previous.activeCourse.course != current.activeCourse.course,
-        builder: (_, preferences) => KeyedSubtree(
-          key: ValueKey(preferences.activeCourse.course.code),
+            previous.preferences!.courseSelection.activeCourse.course !=
+            current.preferences!.courseSelection.activeCourse.course,
+        builder: (_, state) => KeyedSubtree(
+          key: ValueKey(
+            state.preferences!.courseSelection.activeCourse.course.code,
+          ),
           child: child,
         ),
       );

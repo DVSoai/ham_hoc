@@ -6,7 +6,7 @@ final class ManageLearningPreferences {
 
   final LearningPreferencesRepository _repository;
 
-  LearningPreferences read() => _repository.read();
+  Future<LearningPreferences> read() => _repository.read();
   Future<void> enroll(Course course, String goal) =>
       _repository.enroll(course, goal);
   Future<void> setGoal(int xp, int minutes, bool reminders) =>

@@ -60,6 +60,7 @@ mixin IListMixin<T, S extends IListState<T>> on BlocBase<S> {
     S Function()? loadingState,
     required S Function(List<T> items, bool hasReachedMax) successState,
     required S Function(String errorMessage) errorState,
+    S Function()? unavailableState,
   }) async {
     if (loadingState != null) emit(loadingState());
 
@@ -68,6 +69,13 @@ mixin IListMixin<T, S extends IListState<T>> on BlocBase<S> {
 
     result.fold(
       (failure) {
+        if (failure is ContentUnavailableFailure && unavailableState != null) {
+          emit(unavailableState());
+          refreshController
+            ..finishRefresh()
+            ..finishLoad(IndicatorResult.noMore);
+          return;
+        }
         emit(errorState(_messageOf(failure)));
         refreshController.finishRefresh(IndicatorResult.fail);
       },

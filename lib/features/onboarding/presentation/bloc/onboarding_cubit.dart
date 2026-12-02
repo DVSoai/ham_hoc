@@ -6,7 +6,12 @@ import 'onboarding_state.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(this._active)
-    : super(OnboardingState(selectedCourse: _active.state.activeCourse.course));
+    : super(
+        OnboardingState(
+          selectedCourse:
+              _active.preferences.courseSelection.activeCourse.course,
+        ),
+      );
 
   final ActiveCourseCubit _active;
 

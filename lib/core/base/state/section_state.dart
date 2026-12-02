@@ -8,6 +8,7 @@ enum SectionStatus {
   loadingMore,
   loadMoreFailure,
   noMoreData,
+  unavailable,
 }
 
 /// State cho một khối dữ liệu (một section/màn) tải từ API.

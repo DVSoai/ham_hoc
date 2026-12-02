@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../shared/presentation/course/active_course_cubit.dart';
+import '../../../../shared/presentation/course/active_course_state.dart';
 import '../../../../shared/presentation/course/course_style.dart';
-import '../../../../shared/domain/repositories/learning_preferences_repository.dart';
 
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -51,11 +51,12 @@ class _Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<ActiveCourseCubit, LearningPreferences>(
-        builder: (context, preferences) {
+      BlocBuilder<ActiveCourseCubit, ActiveCourseState>(
+        builder: (context, state) {
+          final preferences = state.preferences!;
           final time = TimeOfDay(
-            hour: preferences.reminderMinutes ~/ 60,
-            minute: preferences.reminderMinutes % 60,
+            hour: preferences.settings.reminderMinutes ~/ 60,
+            minute: preferences.settings.reminderMinutes % 60,
           );
           return LearningCard(
             child: Column(
@@ -63,7 +64,7 @@ class _Settings extends StatelessWidget {
                 LearningActionTile(
                   icon: LucideIcons.target,
                   label: 'Mục tiêu ngày',
-                  subtitle: '${preferences.goalXp} XP',
+                  subtitle: '${preferences.settings.goalXp} XP',
                   onTap: () => context.router.root.push(
                     DailyGoalRoute(showXpSettings: true),
                   ),
@@ -71,7 +72,7 @@ class _Settings extends StatelessWidget {
                 LearningActionTile(
                   icon: LucideIcons.bell,
                   label: 'Nhắc nhở',
-                  subtitle: preferences.reminders
+                  subtitle: preferences.settings.reminders
                       ? MaterialLocalizations.of(
                           context,
                         ).formatTimeOfDay(time, alwaysUse24HourFormat: true)
@@ -83,7 +84,8 @@ class _Settings extends StatelessWidget {
                 LearningActionTile(
                   icon: LucideIcons.languages,
                   label: 'Ngôn ngữ',
-                  subtitle: preferences.activeCourse.course.label,
+                  subtitle:
+                      preferences.courseSelection.activeCourse.course.label,
                   onTap: () =>
                       context.router.root.push(const OnboardingRoute()),
                 ),
@@ -130,7 +132,9 @@ class ProfilePage extends StatelessWidget {
               SkeletonBlock.card,
             ],
             (data) {
-              final preferences = context.watch<ActiveCourseCubit>().state;
+              final preferences = context
+                  .watch<ActiveCourseCubit>()
+                  .preferences;
               return [
                 const LearningHeading('Hồ sơ cá nhân', centered: true),
                 Row(
@@ -161,18 +165,18 @@ class ProfilePage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _ProfileStat(
-                        '${preferences.accountXp} XP',
+                        '${preferences.statistics.accountXp} XP',
                         LucideIcons.zap,
                         AppColors.xp,
                       ),
                       _ProfileStat(
-                        '${preferences.streakDays} ngày',
+                        '${preferences.statistics.streakDays} ngày',
                         LucideIcons.flame,
                         AppColors.streak,
                         subtitle: 'Streak học',
                       ),
                       _ProfileStat(
-                        '${preferences.activeCourse.enrollment.learnedWords} từ',
+                        '${preferences.courseSelection.activeCourse.enrollment.learnedWords} từ',
                         LucideIcons.book,
                         AppColors.indigo,
                       ),

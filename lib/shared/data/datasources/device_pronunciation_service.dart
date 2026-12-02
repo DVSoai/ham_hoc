@@ -21,12 +21,12 @@ class DevicePronunciationService implements PronunciationService {
 
   Future<bool> _play(String text, String locale) async {
     try {
-      if (!_preferences.read().sound) return false;
+      if (!(await _preferences.read()).settings.sound) return false;
       await _speech.stop();
       final available = await _speech.isLanguageAvailable(locale);
       if (available != true && available != 1) return false;
       await _speech.setLanguage(locale);
-      if (!_preferences.read().sound) return false;
+      if (!(await _preferences.read()).settings.sound) return false;
       return await _speech.speak(text) == 1;
     } catch (_) {
       return false;
