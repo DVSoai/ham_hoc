@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/base/screen/base_scaffold.dart';
+import '../../core/theme/app_colors.dart';
 import 'app_router.dart';
 
 @RoutePage()
@@ -14,6 +15,7 @@ class LearningShellPage extends StatelessWidget {
     // Flutter NavigatorObservers can be attached to only one Navigator.
     inheritNavigatorObservers: false,
     homeIndex: 0,
+    transitionBuilder: (_, child, _) => child,
     routes: [
       AppRouter.homeTab(),
       AppRouter.reviewTab(),
@@ -24,6 +26,7 @@ class LearningShellPage extends StatelessWidget {
       final tabs = context.tabsRouter;
       return BaseScaffold(
         configs: BaseScaffoldConfigs(
+          backgroundColor: AppColors.background,
           body: child,
           bottomNavigationBar: NavigationBar(
             selectedIndex: tabs.activeIndex,
