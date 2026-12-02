@@ -10,9 +10,14 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:dio/dio.dart' as _i361;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:ham_hoc/app/di/register_module.dart' as _i715;
 import 'package:ham_hoc/app/router/app_router.dart' as _i785;
+import 'package:ham_hoc/core/network/auth/auth_session_events.dart' as _i721;
+import 'package:ham_hoc/core/network/auth/auth_token_storage.dart' as _i226;
+import 'package:ham_hoc/core/network/network_module.dart' as _i939;
 import 'package:ham_hoc/features/daily_goal/domain/entities/daily_goal_content.dart'
     as _i946;
 import 'package:ham_hoc/features/decks/data/datasources/fake_deck_library_repository.dart'
@@ -88,6 +93,7 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
+    final networkModule = _$NetworkModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
@@ -129,6 +135,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.settingsRepository,
     );
     gh.lazySingleton<_i785.AppRouter>(() => registerModule.appRouter);
+    gh.lazySingleton<_i721.AuthSessionEvents>(
+      () => _i721.AuthSessionEvents(),
+      dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i558.FlutterSecureStorage>(
+      () => networkModule.secureStorage,
+    );
     gh.lazySingleton<_i390.FakeLearningStatisticsDatasource>(
       () => _i390.FakeLearningStatisticsDatasource(),
     );
@@ -160,6 +173,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1037.LocalLearningPreferences>(
       () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i226.AuthTokenStorage>(
+      () => _i226.SecureAuthTokenStorage(gh<_i558.FlutterSecureStorage>()),
+    );
     gh.lazySingleton<_i631.LearningResourcesRepository>(
       () => registerModule.learningResources(
         gh<_i390.FakeLearningStatisticsDatasource>(),
@@ -186,6 +202,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i219.LoadLearningPreview<_i1023.OnboardingContent>>(
       () => registerModule.onboardingContent(
         gh<_i571.LearningPreviewRepository<_i1023.OnboardingContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i361.Dio>(
+      () => networkModule.dio(
+        gh<_i226.AuthTokenStorage>(),
+        gh<_i721.AuthSessionEvents>(),
       ),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i976.GrammarContent>>(
@@ -308,3 +330,5 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$RegisterModule extends _i715.RegisterModule {}
+
+class _$NetworkModule extends _i939.NetworkModule {}

@@ -35,6 +35,17 @@ class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure({super.message, super.code});
 }
 
+/// Dữ liệu xung đột với trạng thái trên server (HTTP 409),
+/// vd tài khoản Google đã thuộc thành viên khác.
+class ConflictFailure extends Failure {
+  const ConflictFailure({super.message, super.code});
+}
+
+/// Phiên bản app thấp hơn `min_app_version` của server (HTTP 426).
+class UpgradeRequiredFailure extends Failure {
+  const UpgradeRequiredFailure({super.message, super.code});
+}
+
 class ValidationFailure extends Failure {
   const ValidationFailure({required String super.message, super.code});
 }
