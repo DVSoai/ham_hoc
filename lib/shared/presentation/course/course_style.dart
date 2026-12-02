@@ -5,9 +5,10 @@ import '../../domain/entities/course.dart';
 extension CourseStyle on Course {
   Color get color => Color(config.accent);
 
-  String? get bannerAsset => switch (this) {
+  String get bannerAsset => switch (this) {
     Course.korean => 'korea',
-    Course.english || Course.chinese => null,
+    Course.english => 'england',
+    Course.chinese => 'china',
   };
 
   String get label => switch (this) {
