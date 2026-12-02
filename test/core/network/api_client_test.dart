@@ -18,9 +18,13 @@ class _MemoryTokens implements AuthTokenStorage {
   _MemoryTokens([this.tokens]);
 
   AuthTokens? tokens;
+  bool failReads = false;
 
   @override
-  Future<AuthTokens?> read() async => tokens;
+  Future<AuthTokens?> read() async {
+    if (failReads) throw StateError('keystore unavailable');
+    return tokens;
+  }
 
   @override
   Future<void> save(AuthTokens value) async => tokens = value;
@@ -223,6 +227,80 @@ void main() {
       throwsA(isA<DioException>()),
     );
     await upgrade;
+  });
+
+  test('refresh retries once after a 5xx, then succeeds', () async {
+    var refreshCalls = 0;
+    final adapter = _FakeAdapter((options) {
+      if (options.path == ApiConfig.refreshPath) {
+        refreshCalls++;
+        return refreshCalls == 1
+            ? _json(503, {})
+            : _json(200, {
+                'access_token': 'new-access',
+                'refresh_token': 'new-refresh',
+              });
+      }
+      return options.headers['Authorization'] == 'Bearer new-access'
+          ? _json(200, {'ok': true})
+          : _json(401, {});
+    });
+
+    final response = await build(adapter).get<dynamic>('/v1/me');
+
+    expect(response.data, {'ok': true});
+    expect(refreshCalls, 2);
+    expect(storage.tokens, _new);
+  });
+
+  test('malformed refresh body returns the 401 and keeps tokens', () async {
+    final adapter = _FakeAdapter(
+      (options) => options.path == ApiConfig.refreshPath
+          ? _json(200, {'unexpected': true})
+          : _json(401, {}),
+    );
+
+    await expectLater(
+      build(adapter).get<dynamic>('/v1/me').timeout(const Duration(seconds: 2)),
+      throwsA(
+        isA<DioException>().having(
+          (e) => e.response?.statusCode,
+          'status',
+          401,
+        ),
+      ),
+    );
+    expect(storage.tokens, _old);
+  });
+
+  test('missing refresh_token in the response keeps the old one', () async {
+    final adapter = _FakeAdapter((options) {
+      if (options.path == ApiConfig.refreshPath) {
+        return _json(200, {'access_token': 'new-access'});
+      }
+      return options.headers['Authorization'] == 'Bearer new-access'
+          ? _json(200, {'ok': true})
+          : _json(401, {});
+    });
+
+    await build(adapter).get<dynamic>('/v1/me');
+
+    expect(
+      storage.tokens,
+      const AuthTokens(accessToken: 'new-access', refreshToken: 'old-refresh'),
+    );
+  });
+
+  test('unreadable token storage still sends the request', () async {
+    storage.failReads = true;
+    final adapter = _FakeAdapter((_) => _json(200, {'ok': true}));
+
+    final response = await build(
+      adapter,
+    ).get<dynamic>('/v1/me').timeout(const Duration(seconds: 2));
+
+    expect(response.data, {'ok': true});
+    expect(adapter.requests.single.headers['Authorization'], isNull);
   });
 
   group('mapDioException', () {
