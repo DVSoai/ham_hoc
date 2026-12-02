@@ -59,7 +59,11 @@ class CourseBanner extends StatelessWidget {
     borderRadius: BorderRadius.circular(22),
     child: AspectRatio(
       aspectRatio: 3.5,
-      child: LearningArt(course.bannerAsset, fit: BoxFit.cover),
+      child: LearningArt(
+        course.bannerAsset,
+        fit: BoxFit.cover,
+        alignment: course.bannerAlignment,
+      ),
     ),
   );
 }

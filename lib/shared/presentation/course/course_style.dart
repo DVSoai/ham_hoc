@@ -11,6 +11,11 @@ extension CourseStyle on Course {
     Course.chinese => 'china',
   };
 
+  Alignment get bannerAlignment => switch (this) {
+    Course.korean => Alignment.topCenter,
+    Course.english || Course.chinese => Alignment.center,
+  };
+
   String get label => switch (this) {
     Course.korean => 'Tiếng Hàn',
     Course.english => 'Tiếng Anh',
