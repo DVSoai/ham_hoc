@@ -326,6 +326,105 @@ class LessonResultRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [LessonSessionPage]
+class LessonSessionRoute extends PageRouteInfo<LessonSessionRouteArgs> {
+  LessonSessionRoute({
+    Key? key,
+    String? level,
+    int unit = 1,
+    int lesson = 1,
+    List<StudyWord>? words,
+    String? deckTitle,
+    List<PageRouteInfo>? children,
+  }) : super(
+         LessonSessionRoute.name,
+         args: LessonSessionRouteArgs(
+           key: key,
+           level: level,
+           unit: unit,
+           lesson: lesson,
+           words: words,
+           deckTitle: deckTitle,
+         ),
+         rawQueryParams: {'level': level, 'unit': unit, 'lesson': lesson},
+         initialChildren: children,
+       );
+
+  static const String name = 'LessonSessionRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<LessonSessionRouteArgs>(
+        orElse: () => LessonSessionRouteArgs(
+          level: queryParams.optString('level'),
+          unit: queryParams.getInt('unit', 1),
+          lesson: queryParams.getInt('lesson', 1),
+        ),
+      );
+      return LessonSessionPage(
+        key: args.key,
+        level: args.level,
+        unit: args.unit,
+        lesson: args.lesson,
+        words: args.words,
+        deckTitle: args.deckTitle,
+      );
+    },
+  );
+}
+
+class LessonSessionRouteArgs {
+  const LessonSessionRouteArgs({
+    this.key,
+    this.level,
+    this.unit = 1,
+    this.lesson = 1,
+    this.words,
+    this.deckTitle,
+  });
+
+  final Key? key;
+
+  final String? level;
+
+  final int unit;
+
+  final int lesson;
+
+  final List<StudyWord>? words;
+
+  final String? deckTitle;
+
+  @override
+  String toString() {
+    return 'LessonSessionRouteArgs{key: $key, level: $level, unit: $unit, lesson: $lesson, words: $words, deckTitle: $deckTitle}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LessonSessionRouteArgs) return false;
+    return key == other.key &&
+        level == other.level &&
+        unit == other.unit &&
+        lesson == other.lesson &&
+        const ListEquality<StudyWord>().equals(words, other.words) &&
+        deckTitle == other.deckTitle;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      level.hashCode ^
+      unit.hashCode ^
+      lesson.hashCode ^
+      const ListEquality<StudyWord>().hash(words) ^
+      deckTitle.hashCode;
+}
+
+/// generated route for
 /// [OnboardingPage]
 class OnboardingRoute extends PageRouteInfo<void> {
   const OnboardingRoute({List<PageRouteInfo>? children})

@@ -1,0 +1,298 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "schema_version": 1,
+  "course": "vi-ko",
+  "symbols": [
+    {
+      "id": "ko-sym-ㅏ",
+      "symbol": "ㅏ",
+      "kind": "vowel",
+      "reading": "a",
+      "sound_hint": { "vi": "Như “a” tiếng Việt." },
+      "stroke_count": 2,
+      "audio": { "tts": { "text": "아", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅓ",
+      "symbol": "ㅓ",
+      "kind": "vowel",
+      "reading": "eo",
+      "sound_hint": { "vi": "Gần “ơ” nhưng mở miệng rộng hơn, môi không tròn." },
+      "stroke_count": 2,
+      "audio": { "tts": { "text": "어", "locale": "ko-KR" } },
+      "note": { "vi": "Người Việt hay đọc nhầm ㅓ thành “ô”. “ô” là ㅗ." }
+    },
+    {
+      "id": "ko-sym-ㅗ",
+      "symbol": "ㅗ",
+      "kind": "vowel",
+      "reading": "o",
+      "sound_hint": { "vi": "Như “ô”, tròn môi." },
+      "stroke_count": 2,
+      "audio": { "tts": { "text": "오", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅜ",
+      "symbol": "ㅜ",
+      "kind": "vowel",
+      "reading": "u",
+      "sound_hint": { "vi": "Như “u”, tròn môi và đẩy môi ra trước." },
+      "stroke_count": 2,
+      "audio": { "tts": { "text": "우", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅡ",
+      "symbol": "ㅡ",
+      "kind": "vowel",
+      "reading": "eu",
+      "sound_hint": { "vi": "Như “ư”, môi dẹt sang hai bên." },
+      "stroke_count": 1,
+      "audio": { "tts": { "text": "으", "locale": "ko-KR" } },
+      "note": { "vi": "Đừng nhầm với ㅜ (u): ㅡ môi dẹt, ㅜ môi tròn." }
+    },
+    {
+      "id": "ko-sym-ㅣ",
+      "symbol": "ㅣ",
+      "kind": "vowel",
+      "reading": "i",
+      "sound_hint": { "vi": "Như “i”." },
+      "stroke_count": 1,
+      "audio": { "tts": { "text": "이", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅑ",
+      "symbol": "ㅑ",
+      "kind": "vowel",
+      "reading": "ya",
+      "sound_hint": { "vi": "Như “ya” (gia đọc nhanh): ㅏ thêm một nét thành ㅑ." },
+      "stroke_count": 3,
+      "audio": { "tts": { "text": "야", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅕ",
+      "symbol": "ㅕ",
+      "kind": "vowel",
+      "reading": "yeo",
+      "sound_hint": { "vi": "Như “yơ”: ㅓ thêm một nét thành ㅕ." },
+      "stroke_count": 3,
+      "audio": { "tts": { "text": "여", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅛ",
+      "symbol": "ㅛ",
+      "kind": "vowel",
+      "reading": "yo",
+      "sound_hint": { "vi": "Như “yô”: ㅗ thêm một nét thành ㅛ." },
+      "stroke_count": 3,
+      "audio": { "tts": { "text": "요", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅠ",
+      "symbol": "ㅠ",
+      "kind": "vowel",
+      "reading": "yu",
+      "sound_hint": { "vi": "Như “yu”: ㅜ thêm một nét thành ㅠ." },
+      "stroke_count": 3,
+      "audio": { "tts": { "text": "유", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-sym-ㅇ",
+      "symbol": "ㅇ",
+      "kind": "consonant",
+      "name": "이응",
+      "reading": "– / ng",
+      "sound_hint": { "vi": "Đứng ĐẦU âm tiết thì không đọc (chỉ giữ chỗ). Đứng CUỐI âm tiết (patchim) đọc là “ng”." },
+      "stroke_count": 1,
+      "note": { "vi": "Nguyên âm không bao giờ đứng một mình khi viết: luôn có ㅇ đứng trước, như 아, 이, 우." }
+    }
+  ],
+  "senses": [
+    {
+      "id": "ko-아이-1",
+      "term": "아이",
+      "reading": "ai",
+      "meaning": { "vi": "đứa trẻ" },
+      "pos": "noun",
+      "level": "l0",
+      "topics": ["people"],
+      "audio": { "tts": { "text": "아이", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "아이가 우유를 마셔요.",
+          "reading": "aiga uyureul masyeoyo",
+          "translation": { "vi": "Đứa trẻ uống sữa." }
+        }
+      ]
+    },
+    {
+      "id": "ko-오이-1",
+      "term": "오이",
+      "reading": "oi",
+      "meaning": { "vi": "dưa chuột" },
+      "pos": "noun",
+      "level": "l0",
+      "topics": ["food"],
+      "audio": { "tts": { "text": "오이", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "오이가 있어요.",
+          "reading": "oiga isseoyo",
+          "translation": { "vi": "Có dưa chuột." }
+        }
+      ]
+    },
+    {
+      "id": "ko-우유-1",
+      "term": "우유",
+      "reading": "uyu",
+      "meaning": { "vi": "sữa" },
+      "pos": "noun",
+      "hanviet": "ngưu nhũ",
+      "hanja": "牛乳",
+      "level": "l0",
+      "topics": ["drink"],
+      "audio": { "tts": { "text": "우유", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "우유 주세요.",
+          "reading": "uyu juseyo",
+          "translation": { "vi": "Cho tôi sữa." }
+        }
+      ]
+    },
+    {
+      "id": "ko-여우-1",
+      "term": "여우",
+      "reading": "yeou",
+      "meaning": { "vi": "con cáo" },
+      "pos": "noun",
+      "level": "l0",
+      "topics": ["animal"],
+      "audio": { "tts": { "text": "여우", "locale": "ko-KR" } }
+    },
+    {
+      "id": "ko-이-1",
+      "term": "이",
+      "reading": "i",
+      "meaning": { "vi": "răng" },
+      "pos": "noun",
+      "level": "l0",
+      "topics": ["body"],
+      "audio": { "tts": { "text": "이", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "이를 닦아요.",
+          "reading": "ireul dakkayo",
+          "translation": { "vi": "Đánh răng." }
+        }
+      ],
+      "note": { "vi": "Cùng mặt chữ với 이 = “hai” (số Hán) và 이 = “này”. Mỗi nghĩa là một mục riêng." }
+    },
+    {
+      "id": "ko-이-2",
+      "term": "이",
+      "reading": "i",
+      "meaning": { "vi": "hai (số Hán)" },
+      "pos": "number",
+      "hanviet": "nhị",
+      "hanja": "二",
+      "level": "l1",
+      "topics": ["number"],
+      "audio": { "tts": { "text": "이", "locale": "ko-KR" } },
+      "note": { "vi": "Học ở L1 Unit 2 (số Hán). Có sẵn ở đây để kiểm tra trường hợp cùng mặt chữ khác nghĩa." }
+    },
+    {
+      "id": "ko-저-1",
+      "term": "저",
+      "reading": "jeo",
+      "meaning": { "vi": "tôi (khiêm nhường, lịch sự)" },
+      "pos": "pronoun",
+      "level": "l1",
+      "audio": { "tts": { "text": "저", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "저는 민수예요.",
+          "reading": "jeoneun minsuyeyo",
+          "translation": { "vi": "Tôi là Min-su." }
+        }
+      ]
+    },
+    {
+      "id": "ko-학생-1",
+      "term": "학생",
+      "reading": "haksaeng",
+      "meaning": { "vi": "học sinh, sinh viên" },
+      "pos": "noun",
+      "hanviet": "học sinh",
+      "hanja": "學生",
+      "level": "l1",
+      "topics": ["job"],
+      "audio": { "tts": { "text": "학생", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "저는 학생이에요.",
+          "reading": "jeoneun haksaengieyo",
+          "translation": { "vi": "Tôi là học sinh." }
+        }
+      ]
+    },
+    {
+      "id": "ko-선생님-1",
+      "term": "선생님",
+      "reading": "seonsaengnim",
+      "meaning": { "vi": "thầy giáo, cô giáo" },
+      "pos": "noun",
+      "hanviet": "tiên sinh",
+      "hanja": "先生",
+      "level": "l1",
+      "topics": ["job"],
+      "audio": { "tts": { "text": "선생님", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "선생님, 안녕하세요?",
+          "reading": "seonsaengnim, annyeonghaseyo?",
+          "translation": { "vi": "Em chào thầy (cô) ạ." }
+        }
+      ],
+      "note": { "vi": "님 là hậu tố tôn kính, không có âm Hán–Việt." }
+    },
+    {
+      "id": "ko-의사-1",
+      "term": "의사",
+      "reading": "uisa",
+      "meaning": { "vi": "bác sĩ" },
+      "pos": "noun",
+      "hanviet": "y sư",
+      "hanja": "醫師",
+      "level": "l1",
+      "topics": ["job"],
+      "audio": { "tts": { "text": "의사", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "저는 의사예요.",
+          "reading": "jeoneun uisayeyo",
+          "translation": { "vi": "Tôi là bác sĩ." }
+        }
+      ]
+    },
+    {
+      "id": "ko-가수-1",
+      "term": "가수",
+      "reading": "gasu",
+      "meaning": { "vi": "ca sĩ" },
+      "pos": "noun",
+      "hanviet": "ca thủ",
+      "hanja": "歌手",
+      "level": "l1",
+      "topics": ["job"],
+      "audio": { "tts": { "text": "가수", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "가수예요?",
+          "reading": "gasuyeyo?",
+          "translation": { "vi": "Bạn là ca sĩ à?" }
+        }
+      ]
+    }
+  ]
+}

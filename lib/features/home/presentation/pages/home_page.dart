@@ -165,7 +165,9 @@ class HomePage extends StatelessWidget {
                   ),
                   for (final (index, entry) in data.lessons.indexed)
                     LearningCard(
-                      tint: entry.status == LessonStatus.locked
+                      tint:
+                          (entry.status == LessonStatus.locked ||
+                              entry.status == LessonStatus.planned)
                           ? null
                           : course.color.withAlpha(22),
                       padding: const EdgeInsets.symmetric(
@@ -190,7 +192,9 @@ class HomePage extends StatelessWidget {
                             ?entry.description,
                           ].join('\n'),
                         ),
-                        trailing: entry.status == LessonStatus.locked
+                        trailing:
+                            (entry.status == LessonStatus.locked ||
+                                entry.status == LessonStatus.planned)
                             ? const Icon(LucideIcons.lock)
                             : _PlayButton(
                                 onPressed: () => _openLesson(
@@ -294,6 +298,10 @@ class HomePage extends StatelessWidget {
     int number,
     LearningPathEntry entry,
   ) {
+    if (entry.assetLesson case final lesson?) {
+      context.router.root.push(LessonSessionRoute(lesson: lesson));
+      return;
+    }
     if (entry.status == LessonStatus.locked) {
       AppToast.info('Bài $number chưa mở khóa. Hãy hoàn thành bài trước.');
       return;
@@ -343,7 +351,7 @@ void _openDestination(
     LearningPathDestination.alphabet => const AlphabetHubRoute(),
     LearningPathDestination.vocabulary => const VocabularyRoute(),
     LearningPathDestination.grammar => const GrammarRoute(),
-    LearningPathDestination.practice => LessonPlayerRoute(),
+    LearningPathDestination.practice => LessonSessionRoute(lesson: 0),
     LearningPathDestination.story => const StoryRoute(),
     LearningPathDestination.review => const FlashcardRoute(),
     LearningPathDestination.learningPath => const LearningPathRoute(),

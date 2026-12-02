@@ -8,7 +8,10 @@ import 'dart:ui' as ui;
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
+import 'package:ham_hoc/features/lesson_engine/data/asset_lesson_repository.dart';
+import 'package:ham_hoc/features/lesson_engine/domain/lesson.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,6 +65,14 @@ class _TestTranslations extends AssetLoader {
           as Map<String, dynamic>;
 }
 
+class _LessonTestBundle extends CachingAssetBundle {
+  _LessonTestBundle(this.assets);
+  final Map<String, ByteData> assets;
+
+  @override
+  Future<ByteData> load(String key) => SynchronousFuture(assets[key]!);
+}
+
 Future<AppRouter> pumpApp(
   WidgetTester tester, {
   LearningPreviewRepository<LessonPlayerContent>? preview,
@@ -79,10 +90,24 @@ Future<AppRouter> pumpApp(
       tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
     );
   }
+  final lessonAssets = await tester.runAsync(() async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final paths = [
+      'AssetManifest.bin',
+      ...manifest.listAssets().where(
+        (path) => path.startsWith('assets/content/'),
+      ),
+    ];
+    return {for (final path in paths) path: await rootBundle.load(path)};
+  });
   SharedPreferences.setMockInitialValues(storedPreferences);
   addTearDown(sl.reset);
   await EasyLocalization.ensureInitialized();
   await configureDependencies();
+  await sl.unregister<LessonRepository>();
+  sl.registerSingleton<LessonRepository>(
+    AssetLessonRepository(_LessonTestBundle(lessonAssets!)),
+  );
   if (previewCourse != null) {
     final preferences = PreviewLearningPreferencesRepository.preview(
       LocalLearningPreferences(sl<SharedPreferences>()),
@@ -149,10 +174,10 @@ void main() {
     testWidgets(
       '${course.code} Home and alphabet reference follow ActiveCourse',
       (tester) async {
-        await pumpApp(tester, previewCourse: course);
+        final router = await pumpApp(tester, previewCourse: course);
         final (unit, gems, alphabet, section) = switch (course) {
           Course.korean => (
-            'Làm quen',
+            'Nguyên âm cơ bản',
             '0',
             'Bảng Hangul (Tiếng Hàn)',
             '14 Phụ âm cơ bản',
@@ -170,11 +195,17 @@ void main() {
         await tester.scrollUntilVisible(find.text('Bài 4'), 250);
         await tester.tap(find.text('Bài 4'));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Bài 4 chưa mở khóa. Hãy hoàn thành bài trước.'),
-          findsOneWidget,
-        );
-        await tester.pumpAndSettle(const Duration(seconds: 4));
+        if (course == Course.korean) {
+          expect(find.text('Đang cập nhật'), findsOneWidget);
+          await router.maybePop();
+          await tester.pumpAndSettle();
+        } else {
+          expect(
+            find.text('Bài 4 chưa mở khóa. Hãy hoàn thành bài trước.'),
+            findsOneWidget,
+          );
+          await tester.pumpAndSettle(const Duration(seconds: 4));
+        }
         await tester.scrollUntilVisible(find.text('Học thêm chủ đề'), 240);
         expect(find.text('Học thêm chủ đề'), findsOneWidget);
         expect(find.text('Ôn tập hôm nay'), findsOneWidget);
@@ -365,7 +396,7 @@ void main() {
       '/daily-goal': 'Mục tiêu học tập của bạn là gì?',
       '/vocabulary': 'Từ mới 1/5',
       '/grammar': 'Cấu trúc SOV',
-      '/lesson-player': 'Câu 1 / 10',
+      '/lesson-preview': 'Câu 1 / 10',
       '/lesson-result': '+20 XP',
       '/hangul': '14 Phụ âm cơ bản',
       '/pinyin': 'cây gai dầu',
@@ -377,7 +408,7 @@ void main() {
       '/wordbook': 'Unit 1 · Làm quen (3 từ)',
       '/profile': 'Bạn học',
       '/splash': 'Bắt đầu học',
-      '/learning-path': 'Unit 1 · Làm quen',
+      '/learning-path': 'Unit 1 · Nguyên âm cơ bản',
       '/settings': 'Tải nội dung ngoại tuyến',
     };
     for (final entry in paths.entries) {
@@ -410,7 +441,7 @@ void main() {
       } else if (entry.key != '/') {
         await router.maybePop();
         await tester.pumpAndSettle();
-        if (entry.key == '/lesson-player') {
+        if (entry.key == '/lesson-preview') {
           await tester.tap(find.text('Thoát'));
           await tester.pumpAndSettle();
         }
@@ -463,15 +494,19 @@ void main() {
     final router = await pumpApp(tester);
     await tester.tap(find.byTooltip('Bắt đầu học').first);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/vocabulary');
+    expect(router.currentPath, '/lesson-player');
     await router.maybePop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thoát'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Bài 2').hitTestable(), 240);
     await tester.tap(find.text('Bài 2'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/vocabulary');
+    expect(router.currentPath, '/lesson-player');
     await router.maybePop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thoát'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Lộ trình học'), 240);
@@ -749,7 +784,7 @@ void main() {
       await tester.scrollUntilVisible(replay.hitTestable(), 180);
       await tester.tap(replay);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/lesson-player');
+      expect(router.currentPath, '/lesson-preview');
       final reopened = tester.element(check).read<LessonPlayerCubit>();
       expect(reopened, isNot(same(cubit)));
       expect(reopened.state.gems, 70);

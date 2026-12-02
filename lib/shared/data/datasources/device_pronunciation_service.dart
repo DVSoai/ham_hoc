@@ -13,13 +13,13 @@ class DevicePronunciationService implements PronunciationService {
   Future<void> _pending = Future.value();
 
   @override
-  Future<bool> speak(String text, String locale) {
-    final play = _pending.then((_) => _play(text, locale));
+  Future<bool> speak(String text, String locale, {bool slow = false}) {
+    final play = _pending.then((_) => _play(text, locale, slow));
     _pending = play.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return play;
   }
 
-  Future<bool> _play(String text, String locale) async {
+  Future<bool> _play(String text, String locale, bool slow) async {
     try {
       if (!(await _preferences.read()).settings.sound) return false;
       await _speech.stop();
@@ -27,7 +27,15 @@ class DevicePronunciationService implements PronunciationService {
       if (available != true && available != 1) return false;
       await _speech.setLanguage(locale);
       if (!(await _preferences.read()).settings.sound) return false;
-      return await _speech.speak(text) == 1;
+      if (!slow) return await _speech.speak(text) == 1;
+      await _speech.awaitSpeakCompletion(true);
+      try {
+        await _speech.setSpeechRate(.3);
+        return await _speech.speak(text) == 1;
+      } finally {
+        await _speech.setSpeechRate(.5);
+        await _speech.awaitSpeakCompletion(false);
+      }
     } catch (_) {
       return false;
     }

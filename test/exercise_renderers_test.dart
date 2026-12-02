@@ -92,7 +92,10 @@ void main() {
   testWidgets('matching shuffles meanings and returns the connected IDs', (
     tester,
   ) async {
-    final meanings = items(Samples.fruitMeanings);
+    final meanings = [
+      for (final (index, label) in Samples.fruitMeanings.indexed)
+        ExerciseItem(id: fruit[index].id, label: label),
+    ];
     Map<String, String>? result;
     await show(
       tester,
@@ -111,6 +114,11 @@ void main() {
       verticalPositions,
       isNot(orderedEquals([...verticalPositions]..sort())),
     );
+    expect(tester.widget<FilledButton>(check).onPressed, isNull);
+    await tester.tap(find.text(fruit.first.label));
+    await tester.pump();
+    await tester.tap(find.text(meanings[1].label));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(tester.widget<FilledButton>(check).onPressed, isNull);
     for (var index = 0; index < fruit.length; index++) {
       await tester.tap(find.text(fruit[index].label));
@@ -252,6 +260,7 @@ void main() {
             instruction: Samples.jamoInstruction,
             jamo: items(Samples.jamo),
             targetOrder: Samples.jamo,
+            layout: JamoLayout.leftRightFinal,
             composedSyllable: Samples.syllable,
             example: Samples.jamoExample,
             layoutExamples: Samples.jamoLayoutExamples,

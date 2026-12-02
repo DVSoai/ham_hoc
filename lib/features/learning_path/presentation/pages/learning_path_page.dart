@@ -74,7 +74,9 @@ class _CoursePage extends StatelessWidget {
                           : AppColors.textSecondary,
                     ),
                     onTap: unit.active
-                        ? () => context.router.push(LessonPlayerRoute())
+                        ? () => context.router.push(
+                            LessonSessionRoute(unit: unit.number, lesson: 0),
+                          )
                         : null,
                   ),
                 ),

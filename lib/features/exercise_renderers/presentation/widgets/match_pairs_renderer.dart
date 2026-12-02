@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/exercise_layout.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -18,12 +19,16 @@ class MatchPairsRenderer extends StatelessWidget {
     required this.targets,
     required this.onCheck,
     this.random,
+    this.sourceAudio = const {},
+    this.targetAudio = const {},
   }) : assert(sources.length == targets.length);
 
   final List<ExerciseItem> sources;
   final List<ExerciseItem> targets;
   final ValueChanged<Map<String, String>> onCheck;
   final Random? random;
+  final Map<String, VoidCallback> sourceAudio;
+  final Map<String, VoidCallback> targetAudio;
 
   static const _gap = 8.0;
 
@@ -57,7 +62,11 @@ class MatchPairsRenderer extends StatelessWidget {
                             selected:
                                 state.active == item.id ||
                                 state.pairs.containsKey(item.id),
-                            onTap: () => cubit.selectSource(item.id),
+                            locked: state.pairs.containsKey(item.id),
+                            onListen: sourceAudio[item.id],
+                            onTap: state.pairs.containsKey(item.id)
+                                ? null
+                                : () => cubit.selectSource(item.id),
                           ),
                       ],
                     ),
@@ -86,7 +95,12 @@ class MatchPairsRenderer extends StatelessWidget {
                             item: item,
                             height: rowHeight,
                             selected: state.pairs.containsValue(item.id),
-                            onTap: state.active == null
+                            locked: state.pairs.containsValue(item.id),
+                            onListen: targetAudio[item.id],
+                            rejected: state.rejected == item.id,
+                            onTap:
+                                state.active == null ||
+                                    state.pairs.containsValue(item.id)
                                 ? null
                                 : () => cubit.connect(item.id),
                           ),
@@ -109,37 +123,65 @@ class _PairTile extends StatelessWidget {
     required this.height,
     required this.selected,
     required this.onTap,
+    this.locked = false,
+    this.rejected = false,
+    this.onListen,
   });
 
   final ExerciseItem item;
   final double height;
   final bool selected;
   final VoidCallback? onTap;
+  final bool locked;
+  final bool rejected;
+  final VoidCallback? onListen;
 
   @override
   Widget build(BuildContext context) => Semantics(
     selected: selected,
-    child: Material(
-      color: selected ? AppColors.indigoSoft : AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: selected ? AppColors.indigo : AppColors.locked),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 5,
-              children: [
-                if (item.art case final art?)
-                  LearningArt(art, width: 29, height: 29),
-                Flexible(child: Text(item.label, textAlign: TextAlign.center)),
-              ],
+    child: Opacity(
+      opacity: locked ? .5 : 1,
+      child: Material(
+        color: rejected
+            ? AppColors.error.withAlpha(45)
+            : selected
+            ? AppColors.indigoSoft
+            : AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? AppColors.indigo : AppColors.locked,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: height,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 5,
+                children: [
+                  if (item.art case final art?)
+                    LearningArt(art, width: 29, height: 29),
+                  Flexible(
+                    child: Text(item.label, textAlign: TextAlign.center),
+                  ),
+                  if (onListen != null)
+                    IconButton(
+                      tooltip: 'Nghe ${item.label}',
+                      onPressed: onListen,
+                      icon: const Icon(LucideIcons.volume2, size: 17),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 36,
+                        height: 44,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

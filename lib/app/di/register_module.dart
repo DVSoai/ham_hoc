@@ -1,3 +1,11 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
+
+import '../../features/lesson_engine/data/asset_lesson_repository.dart';
+import '../../features/lesson_engine/data/device_lesson_audio_service.dart';
+import '../../features/lesson_engine/data/fake_lesson_progress_repository.dart';
+import '../../features/lesson_engine/domain/lesson.dart';
+import '../../shared/services/pronunciation_service.dart';
 import '../../shared/data/datasources/fake_learning_statistics_datasource.dart';
 import '../../shared/domain/repositories/learning_resources_repository.dart';
 import 'package:injectable/injectable.dart';
@@ -58,6 +66,20 @@ import '../../shared/domain/usecases/manage_learning_preferences.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  LessonRepository get assetLessons => AssetLessonRepository(rootBundle);
+
+  @lazySingleton
+  LessonAudioService lessonAudio(
+    PronunciationService speech,
+    LearningPreferencesRepository preferences,
+  ) => DeviceLessonAudioService(speech, preferences, AudioPlayer());
+
+  @lazySingleton
+  LessonProgressRepository lessonProgress(
+    LearningResourcesRepository resources,
+  ) => FakeLessonProgressRepository(resources);
+
   @lazySingleton
   LearningResourcesRepository learningResources(
     FakeLearningStatisticsDatasource statistics,
@@ -241,10 +263,11 @@ abstract class RegisterModule {
   @lazySingleton
   LearningPreviewRepository<HomeContent> homeRepository(
     LearningPreferencesRepository preferences,
-  ) => CourseLearningPreviewRepository(preferences, const {
-    Course.korean: FakeHomeDatasource(),
-    Course.chinese: FakeChineseHomeDatasource(),
-    Course.english: FakeEnglishHomeDatasource(),
+    LessonRepository lessons,
+  ) => CourseLearningPreviewRepository(preferences, {
+    Course.korean: FakeHomeDatasource(lessons, preferences),
+    Course.chinese: const FakeChineseHomeDatasource(),
+    Course.english: const FakeEnglishHomeDatasource(),
   });
 
   @lazySingleton
@@ -277,8 +300,9 @@ abstract class RegisterModule {
   @lazySingleton
   LearningPreviewRepository<LearningPathContent> learningPathRepository(
     LearningPreferencesRepository preferences,
-  ) => CourseLearningPreviewRepository(preferences, const {
-    Course.korean: FakeLearningPathDatasource(),
+    LessonRepository lessons,
+  ) => CourseLearningPreviewRepository(preferences, {
+    Course.korean: FakeLearningPathDatasource(lessons, preferences),
   });
 
   @lazySingleton

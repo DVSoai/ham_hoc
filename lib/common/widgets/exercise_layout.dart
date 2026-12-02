@@ -9,11 +9,13 @@ class ExerciseLayout extends StatelessWidget {
     required this.title,
     required this.children,
     required this.onCheck,
+    this.checkLabel = 'Kiểm tra',
   });
 
   final String title;
   final List<Widget> children;
   final VoidCallback? onCheck;
+  final String checkLabel;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -34,7 +36,7 @@ class ExerciseLayout extends StatelessWidget {
         child: SizedBox(
           width: double.infinity,
           child: LearningPrimaryButton(
-            label: 'Kiểm tra',
+            label: checkLabel,
             showArrow: false,
             onPressed: onCheck,
           ),

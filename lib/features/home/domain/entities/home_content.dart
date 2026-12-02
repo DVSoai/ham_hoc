@@ -33,6 +33,7 @@ final class LearningPathEntry {
     required this.title,
     required this.status,
     this.destination,
+    this.assetLesson,
     this.romanization,
     this.description,
   });
@@ -40,6 +41,7 @@ final class LearningPathEntry {
   final String title;
   final LessonStatus status;
   final LearningPathDestination? destination;
+  final int? assetLesson;
   final String? romanization;
   final String? description;
 }
@@ -51,7 +53,7 @@ final class HomeShortcut {
   final LearningPathDestination destination;
 }
 
-enum LessonStatus { completed, current, available, locked }
+enum LessonStatus { completed, current, available, locked, planned }
 
 enum LearningPathDestination {
   alphabet,

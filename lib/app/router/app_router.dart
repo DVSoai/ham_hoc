@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show Key;
 
 import '../../features/decks/presentation/pages/deck_library_page.dart';
 import '../../features/decks/presentation/pages/deck_study_page.dart';
+import '../../features/lesson_engine/presentation/pages/lesson_session_page.dart';
 import '../../features/lesson_player/domain/entities/lesson_player_content.dart';
 import '../../features/lesson_player/presentation/pages/unit_practice_result_page.dart';
 import '../../features/placement/domain/entities/placement_assessment.dart';
@@ -103,7 +104,8 @@ class AppRouter extends RootStackRouter {
     ),
     AutoRoute(path: '/vocabulary', page: VocabularyRoute.page),
     AutoRoute(path: '/grammar', page: GrammarRoute.page),
-    AutoRoute(path: '/lesson-player', page: LessonPlayerRoute.page),
+    AutoRoute(path: '/lesson-player', page: LessonSessionRoute.page),
+    AutoRoute(path: '/lesson-preview', page: LessonPlayerRoute.page),
     AutoRoute(path: '/lesson-result', page: LessonResultRoute.page),
     AutoRoute(path: '/writing', page: WritingRoute.page),
     AutoRoute(path: '/story', page: StoryRoute.page),
