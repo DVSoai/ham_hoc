@@ -125,17 +125,28 @@ void main() {
     expect(hangul.compoundVowels, hasLength(11));
   });
 
-  for (final course in [Course.chinese, Course.english]) {
+  for (final course in Course.values) {
     testWidgets(
       '${course.code} Home and alphabet reference follow ActiveCourse',
       (tester) async {
         await pumpApp(tester, previewCourse: course);
-        final chinese = course == Course.chinese;
-        expect(
-          find.text(chinese ? 'Unit 1 • Xin chào' : 'Unit 1 • Hello'),
-          findsOneWidget,
-        );
-        expect(find.text('120'), findsOneWidget);
+        final (unit, gems, alphabet, section) = switch (course) {
+          Course.korean => (
+            'Làm quen',
+            '0',
+            'Bảng Hangul (Tiếng Hàn)',
+            '14 Phụ âm cơ bản',
+          ),
+          Course.chinese => ('Xin chào', '120', 'Bảng Pinyin', '4 thanh điệu'),
+          Course.english => (
+            'Hello',
+            '120',
+            'Bảng IPA',
+            'Nguyên âm đơn (12 âm)',
+          ),
+        };
+        expect(find.text('Unit 1 • $unit'), findsOneWidget);
+        expect(find.text(gems), findsOneWidget);
         await tester.scrollUntilVisible(find.text('Bài 4'), 250);
         await tester.tap(find.text('Bài 4'));
         await tester.pumpAndSettle();
@@ -144,13 +155,13 @@ void main() {
           findsOneWidget,
         );
         await tester.pumpAndSettle(const Duration(seconds: 4));
+        await tester.scrollUntilVisible(find.text('Học thêm chủ đề'), 240);
+        expect(find.text('Học thêm chủ đề'), findsOneWidget);
+        expect(find.text('Ôn tập hôm nay'), findsOneWidget);
         await tester.tap(find.widgetWithText(NavigationDestination, 'Học'));
         await tester.pumpAndSettle();
-        expect(find.text(chinese ? 'Bảng Pinyin' : 'Bảng IPA'), findsOneWidget);
-        expect(
-          find.text(chinese ? '4 thanh điệu' : 'Nguyên âm đơn (12 âm)'),
-          findsOneWidget,
-        );
+        expect(find.text(alphabet), findsOneWidget);
+        expect(find.text(section), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

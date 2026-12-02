@@ -9,17 +9,14 @@ class FakeEnglishHomeDatasource
           greeting: 'Chào mừng, Bạn học!',
           unit: 1,
           unitName: 'Hello',
-          unitTotal: 5,
-          hearts: 5,
+
           gems: 120,
           todayXp: 10,
-          regional: RegionalHomeContent(
-            level: 'L0 — Nền tảng',
-            currentLesson: 1,
-            reviewDue: 12,
-            topics: ['Ẩm thực', 'Du lịch', 'Mua sắm'],
-          ),
-          path: [
+          level: 'L0 — Nền tảng',
+          currentLesson: 1,
+          reviewDue: 12,
+          topics: ['Ẩm thực', 'Du lịch', 'Mua sắm'],
+          lessons: [
             LearningPathEntry(
               title: "Hello!",
               status: LessonStatus.available,

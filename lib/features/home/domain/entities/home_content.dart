@@ -1,35 +1,31 @@
 final class HomeContent {
   const HomeContent({
     required this.greeting,
-
+    required this.level,
     required this.unit,
     required this.unitName,
-
-    required this.unitTotal,
-
-    required this.hearts,
-
+    required this.currentLesson,
+    required this.lessons,
     required this.gems,
     required this.todayXp,
-
-    required this.path,
-    this.regional,
+    required this.reviewDue,
+    required this.topics,
+    this.reviewDestination,
+    this.shortcuts = const [],
   });
 
   final String greeting;
-
+  final String level;
   final int unit;
   final String unitName;
-
-  final int unitTotal;
-
-  final int hearts;
-
+  final int currentLesson;
+  final List<LearningPathEntry> lessons;
   final int gems;
   final int todayXp;
-
-  final List<LearningPathEntry> path;
-  final RegionalHomeContent? regional;
+  final int reviewDue;
+  final List<String> topics;
+  final LearningPathDestination? reviewDestination;
+  final List<HomeShortcut> shortcuts;
 }
 
 final class LearningPathEntry {
@@ -48,6 +44,13 @@ final class LearningPathEntry {
   final String? description;
 }
 
+final class HomeShortcut {
+  const HomeShortcut(this.label, this.destination);
+
+  final String label;
+  final LearningPathDestination destination;
+}
+
 enum LessonStatus { completed, current, available, locked }
 
 enum LearningPathDestination {
@@ -57,18 +60,5 @@ enum LearningPathDestination {
   practice,
   story,
   review,
-}
-
-final class RegionalHomeContent {
-  const RegionalHomeContent({
-    required this.level,
-    required this.currentLesson,
-    required this.reviewDue,
-    required this.topics,
-  });
-
-  final String level;
-  final int currentLesson;
-  final int reviewDue;
-  final List<String> topics;
+  learningPath,
 }

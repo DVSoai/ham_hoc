@@ -10,14 +10,21 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
           unit: 1,
           unitName: 'Làm quen',
 
-          unitTotal: 5,
-
-          hearts: 5,
-
           gems: 0,
           todayXp: 10,
+          level: 'L0 — Nền tảng',
+          currentLesson: 2,
+          reviewDue: 12,
+          topics: ['Ẩm thực', 'Du lịch', 'Mua sắm'],
+          reviewDestination: LearningPathDestination.review,
+          shortcuts: [
+            HomeShortcut('Lộ trình học', LearningPathDestination.learningPath),
+            HomeShortcut('Luyện tập', LearningPathDestination.practice),
+            HomeShortcut('Hội thoại', LearningPathDestination.story),
+            HomeShortcut('Bảng Hangul', LearningPathDestination.alphabet),
+          ],
 
-          path: [
+          lessons: [
             LearningPathEntry(
               title: 'Xin chào!',
               status: LessonStatus.completed,
@@ -40,21 +47,6 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
             LearningPathEntry(
               title: 'Tổng kết Unit 1',
               status: LessonStatus.locked,
-            ),
-            LearningPathEntry(
-              title: 'Luyện tập',
-              status: LessonStatus.available,
-              destination: LearningPathDestination.practice,
-            ),
-            LearningPathEntry(
-              title: 'Hội thoại',
-              status: LessonStatus.available,
-              destination: LearningPathDestination.story,
-            ),
-            LearningPathEntry(
-              title: 'Ôn tập',
-              status: LessonStatus.available,
-              destination: LearningPathDestination.review,
             ),
           ],
         ),
