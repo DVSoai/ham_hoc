@@ -7,7 +7,8 @@ final class LessonPlayerContent {
     required this.language,
     required this.number,
     required this.total,
-    required this.hearts,
+    required this.unitNumber,
+    required this.unitTitle,
     required this.question,
     required this.word,
     required this.illustration,
@@ -16,13 +17,13 @@ final class LessonPlayerContent {
     this.explanation = '',
     this.practiceQuestions = const [],
     this.reviewWords = const [],
-    this.gems = 0,
   });
 
   final Course language;
   final int number;
   final int total;
-  final int hearts;
+  final int unitNumber;
+  final String unitTitle;
   final String question;
   final String word;
   final String illustration;
@@ -31,7 +32,6 @@ final class LessonPlayerContent {
   final String explanation;
   final List<UnitPracticeQuestion> practiceQuestions;
   final List<StudyWord> reviewWords;
-  final int gems;
 }
 
 final class UnitPracticeQuestion {
@@ -49,7 +49,17 @@ final class UnitPracticeQuestion {
 }
 
 final class UnitPracticeResult {
-  const UnitPracticeResult({required this.correct, required this.total});
+  const UnitPracticeResult({
+    required this.correct,
+    required this.total,
+    required this.course,
+    required this.unitNumber,
+    required this.unitTitle,
+  });
+
+  final Course course;
+  final int unitNumber;
+  final String unitTitle;
 
   final int correct;
   final int total;

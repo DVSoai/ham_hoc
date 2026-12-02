@@ -62,9 +62,6 @@ class _CoursePage extends StatelessWidget {
                         words: state.visibleItems
                             .map((entry) => entry.toStudyWord())
                             .toList(),
-                        collection: state.items
-                            .map((entry) => entry.toStudyWord())
-                            .toList(),
                       ),
                     );
                   },

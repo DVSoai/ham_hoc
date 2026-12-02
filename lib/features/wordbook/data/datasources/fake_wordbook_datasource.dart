@@ -1,36 +1,32 @@
-import '../../../../shared/domain/entities/course.dart';
+import '../../../../shared/data/datasources/fake_study_word_catalog.dart';
+import '../../../../shared/domain/entities/study_word.dart';
 import '../../domain/entities/wordbook_entry.dart';
 import 'wordbook_datasource.dart';
 
 class FakeWordbookDatasource implements WordbookDatasource {
   const FakeWordbookDatasource();
 
-  static const _entries = [
-    WordbookEntry(
-      language: Course.korean,
-      word: '사과',
-      romanization: 'sa-gwa',
-      meaning: 'Quả táo',
-      illustration: 'apple',
-      unit: 1,
-    ),
-    WordbookEntry(
-      language: Course.korean,
-      word: '밥',
-      romanization: 'bap',
-      meaning: 'Cơm',
-      illustration: 'rice',
-      unit: 1,
-    ),
-    WordbookEntry(
-      language: Course.korean,
-      word: '좋아해요',
-      romanization: 'joahaeyo',
-      meaning: 'Thích',
-      illustration: 'heart',
-      unit: 1,
-    ),
+  static final _entries = [
+    _entry(sampleApple, 1, 'apple'),
+    _entry(sampleRice, 1, 'rice'),
+    _entry(sampleLike, 1, 'heart'),
+    _entry(samplePear, 2),
+    _entry(sampleBoat, 2),
   ];
+
+  static WordbookEntry _entry(
+    StudyWord word,
+    int unit, [
+    String? illustration,
+  ]) => WordbookEntry(
+    id: word.id,
+    language: word.course,
+    word: word.word,
+    romanization: word.reading,
+    meaning: word.meaning,
+    unit: unit,
+    illustration: illustration,
+  );
 
   @override
   Future<List<WordbookEntry>> fetchPage({

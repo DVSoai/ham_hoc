@@ -8,7 +8,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/domain/entities/learning_level.dart';
 import '../../domain/entities/placement_assessment.dart';
 import 'placement_session_page.dart';
@@ -29,7 +28,7 @@ class PlacementOutcomePage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const CourseFlagChip(Course.korean),
+            CourseFlagChip(result.course),
             const LearningArt('trophy', height: 172),
             LearningHeading(
               'Trình độ của bạn: ${result.recommended.label}',

@@ -1,9 +1,7 @@
-import '../../../../shared/domain/entities/study_word.dart';
-
 final class StudyDeck {
-  const StudyDeck({required this.name, required this.words});
+  const StudyDeck({required this.name, required this.wordIds});
   final String name;
-  final List<StudyWord> words;
+  final List<String> wordIds;
 }
 
 final class DeckLibrary {

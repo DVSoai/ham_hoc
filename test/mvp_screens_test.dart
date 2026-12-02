@@ -1,3 +1,5 @@
+import 'package:ham_hoc/features/decks/data/datasources/fake_deck_library_repository.dart';
+import 'package:ham_hoc/features/decks/presentation/bloc/deck_library_cubit.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -84,7 +86,7 @@ Future<AppRouter> pumpApp(
   if (previewCourse != null) {
     final preferences = PreviewLearningPreferencesRepository.preview(
       LocalLearningPreferences(sl<SharedPreferences>()),
-      const FakeLearningStatisticsDatasource(),
+      FakeLearningStatisticsDatasource(),
       previewCourse,
     );
     await sl.unregister<LearningPreferencesRepository>();
@@ -274,7 +276,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final preferences = PreviewLearningPreferencesRepository(
         LocalLearningPreferences(await SharedPreferences.getInstance()),
-        const FakeLearningStatisticsDatasource(),
+        FakeLearningStatisticsDatasource(),
       );
       final speech = DevicePronunciationService(preferences);
       final messenger =
@@ -327,7 +329,8 @@ void main() {
           language: Course.english,
           number: 1,
           total: 1,
-          hearts: 5,
+          unitNumber: 1,
+          unitTitle: 'Preview',
           question: 'What is this?',
           word: 'apple',
           illustration: 'apple',
@@ -481,7 +484,13 @@ void main() {
     tester,
   ) async {
     final router = await pumpApp(tester, previewCourse: Course.english);
-    for (final path in ['/learning-path', '/flashcard', '/wordbook']) {
+    for (final path in [
+      '/learning-path',
+      '/flashcard',
+      '/wordbook',
+      '/placement',
+      '/placement-test',
+    ]) {
       router.pushPath(path);
       await tester.pumpAndSettle();
       expect(find.text('Đang cập nhật'), findsOneWidget, reason: path);
@@ -491,6 +500,21 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  for (final course in [Course.english, Course.chinese]) {
+    testWidgets('${course.code} cannot load Korean assessment content', (
+      tester,
+    ) async {
+      final router = await pumpApp(tester, previewCourse: course);
+      for (final path in ['/placement-test', '/lesson-player']) {
+        router.pushPath(path);
+        await tester.pumpAndSettle();
+        expect(find.text('Đang cập nhật'), findsOneWidget, reason: path);
+        expect(find.text('Thử lại'), findsNothing, reason: path);
+        expect(find.text('사과 có nghĩa là gì?'), findsNothing);
+      }
+    });
+  }
 
   testWidgets('unavailable Profile keeps account and course settings usable', (
     tester,
@@ -717,8 +741,44 @@ void main() {
       expect(router.currentPath, '/unit-result');
       expect(find.text('Hoàn thành Unit 1!'), findsOneWidget);
       expect(find.text('Điểm số\n50 / 100'), findsOneWidget);
+      final replay = find.text('Ôn lại');
+      await tester.scrollUntilVisible(replay.hitTestable(), 180);
+      await tester.tap(replay);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/lesson-player');
+      final reopened = tester.element(check).read<LessonPlayerCubit>();
+      expect(reopened, isNot(same(cubit)));
+      expect(reopened.state.gems, 70);
+      expect(reopened.state.hearts, 5);
     },
   );
+
+  test('saving one homonym keeps the other sense separate', () async {
+    final repository = FakeDeckLibraryRepository();
+    final cubit = DeckLibraryCubit(repository, Course.korean);
+    addTearDown(cubit.close);
+    final homonyms = cubit.catalog.where((word) => word.word == '배');
+    final pear = homonyms.singleWhere((word) => word.meaning == 'Quả lê');
+    final boat = homonyms.singleWhere((word) => word.meaning == 'Con thuyền');
+    expect(pear.id, isNot(boat.id));
+
+    cubit.toggleSaved(pear.id);
+    cubit.saveNote(pear.id, 'Trái cây');
+    cubit.toggleSelection(pear.id);
+    expect(cubit.createDeck('Trái cây', cubit.catalog), isTrue);
+
+    final reopened = DeckLibraryCubit(repository, Course.korean);
+    addTearDown(reopened.close);
+    expect(reopened.savedWords, contains(pear));
+    expect(reopened.savedWords, isNot(contains(boat)));
+    expect(reopened.notedWords, contains(pear));
+    expect(reopened.notedWords, isNot(contains(boat)));
+    expect(reopened.state.library.notes[pear.id], 'Trái cây');
+    expect(reopened.state.library.notes[boat.id], isNull);
+    final deck = reopened.state.library.decks.single;
+    expect(deck.wordIds, [pear.id]);
+    expect(reopened.wordsFor(deck), [pear]);
+  });
 
   testWidgets('wordbook can edit a note and study a user-created deck', (
     tester,
@@ -1011,6 +1071,7 @@ class _RetryWordbook implements WordbookRepository {
     }
     return const Right([
       WordbookEntry(
+        id: 'ko-test-1',
         language: Course.korean,
         word: '사과',
         romanization: 'sa-gwa',

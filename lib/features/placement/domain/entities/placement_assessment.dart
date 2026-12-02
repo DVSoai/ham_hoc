@@ -1,11 +1,14 @@
+import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/domain/entities/learning_level.dart';
 
 final class PlacementAssessment {
   const PlacementAssessment({
+    required this.course,
     required this.groups,
     required this.highestAvailable,
   });
 
+  final Course course;
   final List<PlacementGroup> groups;
   final LearningLevel highestAvailable;
 
@@ -37,7 +40,7 @@ final class PlacementAssessment {
         recommended = group.level;
       }
     }
-    return PlacementOutcome(recommended, List.unmodifiable(results));
+    return PlacementOutcome(course, recommended, List.unmodifiable(results));
   }
 }
 
@@ -65,7 +68,8 @@ final class PlacementGroupScore {
 }
 
 final class PlacementOutcome {
-  const PlacementOutcome(this.recommended, this.groups);
+  const PlacementOutcome(this.course, this.recommended, this.groups);
+  final Course course;
   final LearningLevel recommended;
   final List<PlacementGroupScore> groups;
 }

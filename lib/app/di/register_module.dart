@@ -1,3 +1,5 @@
+import '../../shared/data/datasources/fake_learning_statistics_datasource.dart';
+import '../../shared/domain/repositories/learning_resources_repository.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,10 +59,16 @@ import '../../shared/domain/usecases/manage_learning_preferences.dart';
 @module
 abstract class RegisterModule {
   @lazySingleton
-  LearningPreviewRepository<PlacementAssessment>
-  get placementAssessmentRepository => const SampleLearningPreviewRepository(
-    FakePlacementAssessmentDatasource(),
-  );
+  LearningResourcesRepository learningResources(
+    FakeLearningStatisticsDatasource statistics,
+  ) => statistics;
+
+  @lazySingleton
+  LearningPreviewRepository<PlacementAssessment> placementAssessmentRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakePlacementAssessmentDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<PlacementAssessment> placementAssessment(
@@ -119,10 +127,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<PlacementContent> get placementRepository =>
-      const SampleLearningPreviewRepository<PlacementContent>(
-        FakePlacementDatasource(),
-      );
+  LearningPreviewRepository<PlacementContent> placementRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakePlacementDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<PlacementContent> placementContent(
@@ -184,10 +193,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<LessonPlayerContent> get lessonPlayerRepository =>
-      const SampleLearningPreviewRepository<LessonPlayerContent>(
-        FakeLessonPlayerDatasource(),
-      );
+  LearningPreviewRepository<LessonPlayerContent> lessonPlayerRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeLessonPlayerDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<LessonPlayerContent> lessonPlayerContent(

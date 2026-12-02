@@ -1,3 +1,4 @@
+import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/data/datasources/sample_learning_preview_source.dart';
 import '../../../../shared/domain/entities/learning_level.dart';
 import '../../domain/entities/placement_assessment.dart';
@@ -8,6 +9,7 @@ class FakePlacementAssessmentDatasource
   const FakePlacementAssessmentDatasource()
     : super(
         const PlacementAssessment(
+          course: Course.korean,
           highestAvailable: LearningLevel.l1,
           groups: [
             PlacementGroup(LearningLevel.l0, [

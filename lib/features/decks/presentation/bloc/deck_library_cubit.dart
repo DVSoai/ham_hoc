@@ -13,10 +13,16 @@ class DeckLibraryCubit extends Cubit<DeckLibraryState> {
   final DeckLibraryRepository _repository;
   final Course _course;
 
-  void toggleSaved(String word) {
+  List<StudyWord> get catalog => _repository.catalog(_course);
+  List<StudyWord> get savedWords => _repository.savedWords(_course);
+  List<StudyWord> get notedWords => _repository.notedWords(_course);
+  List<StudyWord> wordsFor(StudyDeck deck) =>
+      _repository.resolveWords(_course, deck.wordIds);
+
+  void toggleSaved(String id) {
     final library = state.library;
     final saved = {...library.saved};
-    if (!saved.add(word)) saved.remove(word);
+    if (!saved.add(id)) saved.remove(id);
     _update(
       DeckLibrary(
         saved: Set.unmodifiable(saved),
@@ -26,14 +32,14 @@ class DeckLibraryCubit extends Cubit<DeckLibraryState> {
     );
   }
 
-  void saveNote(String word, String text) {
+  void saveNote(String id, String text) {
     final library = state.library;
     final notes = {...library.notes};
     final note = text.trim();
     if (note.isEmpty) {
-      notes.remove(word);
+      notes.remove(id);
     } else {
-      notes[word] = note;
+      notes[id] = note;
     }
     _update(
       DeckLibrary(
@@ -44,9 +50,9 @@ class DeckLibraryCubit extends Cubit<DeckLibraryState> {
     );
   }
 
-  void toggleSelection(String word) {
+  void toggleSelection(String id) {
     final selected = {...state.selected};
-    if (!selected.add(word)) selected.remove(word);
+    if (!selected.add(id)) selected.remove(id);
     emit(DeckLibraryState(state.library, selected: Set.unmodifiable(selected)));
   }
 
@@ -54,10 +60,11 @@ class DeckLibraryCubit extends Cubit<DeckLibraryState> {
 
   bool createDeck(String name, List<StudyWord> source) {
     final label = name.trim();
-    final words = source
-        .where((word) => state.selected.contains(word.word))
+    final wordIds = source
+        .map((word) => word.id)
+        .where(state.selected.contains)
         .toList();
-    if (label.isEmpty || words.isEmpty) return false;
+    if (label.isEmpty || wordIds.isEmpty) return false;
     final library = state.library;
     _update(
       DeckLibrary(
@@ -65,7 +72,7 @@ class DeckLibraryCubit extends Cubit<DeckLibraryState> {
         notes: library.notes,
         decks: List.unmodifiable([
           ...library.decks,
-          StudyDeck(name: label, words: List.unmodifiable(words)),
+          StudyDeck(name: label, wordIds: List.unmodifiable(wordIds)),
         ]),
       ),
     );

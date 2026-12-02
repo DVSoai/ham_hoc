@@ -82,16 +82,10 @@ class DeckLibraryRoute extends PageRouteInfo<DeckLibraryRouteArgs> {
     Key? key,
     required Course course,
     required List<StudyWord> words,
-    required List<StudyWord> collection,
     List<PageRouteInfo>? children,
   }) : super(
          DeckLibraryRoute.name,
-         args: DeckLibraryRouteArgs(
-           key: key,
-           course: course,
-           words: words,
-           collection: collection,
-         ),
+         args: DeckLibraryRouteArgs(key: key, course: course, words: words),
          initialChildren: children,
        );
 
@@ -105,7 +99,6 @@ class DeckLibraryRoute extends PageRouteInfo<DeckLibraryRouteArgs> {
         key: args.key,
         course: args.course,
         words: args.words,
-        collection: args.collection,
       );
     },
   );
@@ -116,7 +109,6 @@ class DeckLibraryRouteArgs {
     this.key,
     required this.course,
     required this.words,
-    required this.collection,
   });
 
   final Key? key;
@@ -125,11 +117,9 @@ class DeckLibraryRouteArgs {
 
   final List<StudyWord> words;
 
-  final List<StudyWord> collection;
-
   @override
   String toString() {
-    return 'DeckLibraryRouteArgs{key: $key, course: $course, words: $words, collection: $collection}';
+    return 'DeckLibraryRouteArgs{key: $key, course: $course, words: $words}';
   }
 
   @override
@@ -138,16 +128,14 @@ class DeckLibraryRouteArgs {
     if (other is! DeckLibraryRouteArgs) return false;
     return key == other.key &&
         course == other.course &&
-        const ListEquality<StudyWord>().equals(words, other.words) &&
-        const ListEquality<StudyWord>().equals(collection, other.collection);
+        const ListEquality<StudyWord>().equals(words, other.words);
   }
 
   @override
   int get hashCode =>
       key.hashCode ^
       course.hashCode ^
-      const ListEquality<StudyWord>().hash(words) ^
-      const ListEquality<StudyWord>().hash(collection);
+      const ListEquality<StudyWord>().hash(words);
 }
 
 /// generated route for

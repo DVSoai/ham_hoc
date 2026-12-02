@@ -1,3 +1,4 @@
+import '../../../../shared/presentation/course/course_style.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,7 +11,6 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../shared/domain/entities/course.dart';
 import '../../domain/entities/lesson_player_content.dart';
 
 @RoutePage()
@@ -29,13 +29,19 @@ class UnitPracticeResultPage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const CourseFlagChip(Course.korean),
-            const LearningHeading('Unit 1 • Làm quen', centered: true),
+            CourseFlagChip(result.course),
+            LearningHeading(
+              'Unit ${result.unitNumber} • ${result.unitTitle}',
+              centered: true,
+            ),
             const LearningArt('trophy', height: 181),
-            const LearningHeading('Hoàn thành Unit 1!', centered: true),
+            LearningHeading(
+              'Hoàn thành Unit ${result.unitNumber}!',
+              centered: true,
+            ),
             const SizedBox(height: 8),
-            const Text(
-              'Tuyệt vời! Bạn đã hoàn thành bài kiểm tra cuối Unit 1.',
+            Text(
+              'Tuyệt vời! Bạn đã hoàn thành bài kiểm tra cuối Unit ${result.unitNumber}.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -44,7 +50,7 @@ class UnitPracticeResultPage extends StatelessWidget {
               children: [
                 Expanded(
                   child: LearningCard(
-                    tint: AppColors.korean.withAlpha(26),
+                    tint: result.course.color.withAlpha(26),
                     child: Text(
                       'Điểm số\n${result.percent} / 100',
                       textAlign: TextAlign.center,

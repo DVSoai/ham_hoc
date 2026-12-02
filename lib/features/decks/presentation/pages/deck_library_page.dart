@@ -19,15 +19,9 @@ import '../bloc/deck_library_state.dart';
 
 @RoutePage()
 class DeckLibraryPage extends StatelessWidget {
-  const DeckLibraryPage({
-    super.key,
-    required this.course,
-    required this.words,
-    required this.collection,
-  });
+  const DeckLibraryPage({super.key, required this.course, required this.words});
   final Course course;
   final List<StudyWord> words;
-  final List<StudyWord> collection;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -42,12 +36,7 @@ class DeckLibraryPage extends StatelessWidget {
           body: BlocBuilder<DeckLibraryCubit, DeckLibraryState>(
             builder: (context, state) {
               final cubit = context.read<DeckLibraryCubit>();
-              final saved = collection
-                  .where((word) => state.library.saved.contains(word.word))
-                  .toList();
-              final noted = collection
-                  .where((word) => state.library.notes.containsKey(word.word))
-                  .toList();
+              final collection = cubit.catalog;
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -55,10 +44,10 @@ class DeckLibraryPage extends StatelessWidget {
                     child: Column(
                       children: [
                         _DeckTile('Danh sách hiện tại', words),
-                        _DeckTile('Từ đã lưu ☆', saved),
-                        _DeckTile('Từ có ghi chú', noted),
+                        _DeckTile('Từ đã lưu ☆', cubit.savedWords),
+                        _DeckTile('Từ có ghi chú', cubit.notedWords),
                         for (final deck in state.library.decks)
-                          _DeckTile(deck.name, deck.words),
+                          _DeckTile(deck.name, cubit.wordsFor(deck)),
                       ],
                     ),
                   ),
@@ -66,25 +55,25 @@ class DeckLibraryPage extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: collection.isEmpty
                         ? null
-                        : () => _createDeck(context, cubit),
+                        : () => _createDeck(context, cubit, collection),
                     icon: const Icon(LucideIcons.plus),
                     label: const Text('Tạo bộ thẻ'),
                   ),
                   const SizedBox(height: 12),
                   for (final word in collection)
                     ListTile(
-                      title: Text(word.word),
-                      subtitle: Text(
-                        state.library.notes[word.word] ?? word.meaning,
-                      ),
+                      title: Text('${word.word} · ${word.meaning}'),
+                      subtitle: state.library.notes.containsKey(word.id)
+                          ? Text(state.library.notes[word.id]!)
+                          : null,
                       leading: IconButton(
                         tooltip: 'Lưu ${word.word}',
                         icon: Icon(
-                          state.library.saved.contains(word.word)
+                          state.library.saved.contains(word.id)
                               ? LucideIcons.bookmarkCheck
                               : LucideIcons.bookmark,
                         ),
-                        onPressed: () => cubit.toggleSaved(word.word),
+                        onPressed: () => cubit.toggleSaved(word.id),
                       ),
                       trailing: IconButton(
                         tooltip: 'Ghi chú ${word.word}',
@@ -93,7 +82,7 @@ class DeckLibraryPage extends StatelessWidget {
                           context,
                           cubit,
                           word,
-                          state.library.notes[word.word],
+                          state.library.notes[word.id],
                         ),
                       ),
                     ),
@@ -135,10 +124,14 @@ class DeckLibraryPage extends StatelessWidget {
         ],
       ),
     );
-    if (context.mounted && saved == true) cubit.saveNote(word.word, note);
+    if (context.mounted && saved == true) cubit.saveNote(word.id, note);
   }
 
-  Future<void> _createDeck(BuildContext context, DeckLibraryCubit cubit) async {
+  Future<void> _createDeck(
+    BuildContext context,
+    DeckLibraryCubit cubit,
+    List<StudyWord> collection,
+  ) async {
     var name = '';
     cubit.clearSelection();
     await showDialog<void>(
@@ -157,11 +150,12 @@ class DeckLibraryPage extends StatelessWidget {
               ),
               for (final word in collection)
                 BlocSelector<DeckLibraryCubit, DeckLibraryState, bool>(
-                  selector: (state) => state.selected.contains(word.word),
+                  selector: (state) => state.selected.contains(word.id),
                   builder: (context, selected) => CheckboxListTile(
                     title: Text(word.word),
+                    subtitle: Text(word.meaning),
                     value: selected,
-                    onChanged: (_) => cubit.toggleSelection(word.word),
+                    onChanged: (_) => cubit.toggleSelection(word.id),
                   ),
                 ),
             ],

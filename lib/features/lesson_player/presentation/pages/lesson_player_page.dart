@@ -1,3 +1,5 @@
+import '../../../../app/di/injector.dart';
+import '../../../../shared/domain/repositories/learning_resources_repository.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +26,7 @@ class LessonPlayerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => LessonPlayerCubit(),
+    create: (_) => LessonPlayerCubit(sl<LearningResourcesRepository>()),
     child: LearningPreview<LessonPlayerContent>(
       child: BlocConsumer<LessonPlayerCubit, LessonPlayerState>(
         listenWhen: (before, after) => before.phase != after.phase,
@@ -92,13 +94,11 @@ class LessonPlayerPage extends StatelessWidget {
                             onClose: exit,
                           ),
                           OutOfHeartsPanel(
-                            gems: state.gems!,
+                            gems: state.gems,
                             cost: LessonPlayerCubit.refillCost,
                             buy: () {
-                              if (state.gems! < LessonPlayerCubit.refillCost) {
+                              if (!cubit.purchaseHearts(data)) {
                                 AppToast.warning('Bạn chưa có đủ gem.');
-                              } else {
-                                cubit.purchaseHearts(data);
                               }
                             },
                             review: () async {
@@ -126,13 +126,13 @@ class LessonPlayerPage extends StatelessWidget {
                       );
                       return [
                         CourseFlagChip(data.language),
-                        const LearningHeading(
-                          'Unit 1 • Làm quen',
+                        LearningHeading(
+                          'Unit ${data.unitNumber} • ${data.unitTitle}',
                           centered: true,
                         ),
                         LearningSessionBar(
                           value: position / total,
-                          hearts: state.hearts ?? data.hearts,
+                          hearts: state.hearts,
                           onClose: exit,
                         ),
                         Align(

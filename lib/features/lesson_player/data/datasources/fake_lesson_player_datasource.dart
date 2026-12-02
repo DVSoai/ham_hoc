@@ -1,5 +1,5 @@
 import '../../../../shared/domain/entities/course.dart';
-import '../../../../shared/domain/entities/study_word.dart';
+import '../../../../shared/data/datasources/fake_study_word_catalog.dart';
 import '../../../../shared/data/datasources/sample_learning_preview_source.dart';
 import '../../domain/entities/lesson_player_content.dart';
 import '../../../../shared/domain/entities/learning_answer.dart';
@@ -12,32 +12,13 @@ class FakeLessonPlayerDatasource
           language: Course.korean,
           number: 1,
           total: 10,
-          hearts: 5,
+          unitNumber: 1,
+          unitTitle: 'Làm quen',
           question: '사과 có nghĩa là gì?',
           word: '사과',
           illustration: 'apple',
           explanation: '사과 nghĩa là quả táo.',
-          gems: 120,
-          reviewWords: [
-            StudyWord(
-              word: '사과',
-              meaning: 'Quả táo',
-              reading: 'sa-gwa',
-              course: Course.korean,
-            ),
-            StudyWord(
-              word: '밥',
-              meaning: 'Cơm',
-              reading: 'bap',
-              course: Course.korean,
-            ),
-            StudyWord(
-              word: '좋아해요',
-              meaning: 'Thích',
-              reading: 'joahaeyo',
-              course: Course.korean,
-            ),
-          ],
+          reviewWords: [sampleApple, sampleRice, sampleLike],
           practiceQuestions: _practiceQuestions,
           answers: [
             LearningAnswer(
