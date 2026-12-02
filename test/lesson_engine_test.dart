@@ -62,11 +62,21 @@ void main() {
       14,
       'Xin chào, tôi là…',
     ),
+    (
+      LessonAddress(Course.korean, level: 'l1', lesson: 4),
+      11,
+      'Xin chào, tôi là…',
+    ),
+    (
+      LessonAddress(Course.korean, level: 'l1', unit: 3, lesson: 2),
+      10,
+      'Một ngày của tôi',
+    ),
   ];
 
   for (final (address, total, unit) in samples) {
     testWidgets(
-      '${address.level} lesson ${address.lesson} renders and awards perfect XP',
+      '${address.level} unit ${address.unit} lesson ${address.lesson} renders and awards perfect XP',
       (tester) async {
         final resources = FakeLearningStatisticsDatasource();
         final cubit = session(resources);
@@ -74,6 +84,23 @@ void main() {
         final lesson = cubit.state.lesson!;
         expect(lesson.unitTitle, unit);
         expect(lesson.exercises, hasLength(total));
+        if (address.level == 'l1' && address.unit == 3) {
+          expect(
+            lesson.exercises.where(
+              (exercise) => exercise.metadata.kind == ExerciseKind.conjugate,
+            ),
+            hasLength(3),
+          );
+        }
+        if (address.level == 'l1' && address.unit == 1 && address.lesson == 4) {
+          expect(
+            lesson.exercises.where(
+              (exercise) =>
+                  exercise.metadata.kind == ExerciseKind.particleChoice,
+            ),
+            hasLength(3),
+          );
+        }
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -98,6 +125,34 @@ void main() {
             isNull,
             reason: lesson.exercises[index].metadata.kind.name,
           );
+          final exercise = lesson.exercises[index];
+          if (exercise.metadata.kind == ExerciseKind.conjugate) {
+            final expected = switch (exercise.metadata.id) {
+              'e03' =>
+                'Chọn dạng đúng của 먹다 ở thì hiện tại, đuôi lịch sự -아요/어요',
+              'e05' =>
+                'Chọn dạng đúng của 가다 ở thì hiện tại, đuôi lịch sự -아요/어요',
+              'e07' =>
+                'Chọn dạng đúng của 좋아하다 ở thì hiện tại, đuôi lịch sự -아요/어요',
+              _ => throw StateError(
+                'Unexpected conjugation: ${exercise.metadata.id}',
+              ),
+            };
+            expect((exercise as ChoiceExercise).instruction, expected);
+            expect(find.text(expected), findsOneWidget);
+          }
+          if (exercise.metadata.kind == ExerciseKind.particleChoice) {
+            final expected = switch (exercise.metadata.id) {
+              'e04' => '이름 kết thúc bằng patchim ㅁ (름) → dùng 은.',
+              'e06' => '친구 kết thúc bằng nguyên âm ㅜ (구) → dùng 는.',
+              'e07' => '선생님 kết thúc bằng patchim ㅁ (님) → dùng 은.',
+              _ => throw StateError(
+                'Unexpected particle choice: ${exercise.metadata.id}',
+              ),
+            };
+            expect((exercise as ChoiceExercise).hint, expected);
+            expect(find.text(expected), findsOneWidget);
+          }
           cubit.submit(correctResponse(lesson.exercises[index]));
           if (cubit.state.status == LessonSessionStatus.feedback) {
             expect(cubit.state.verdict, AnswerVerdict.correct);
@@ -110,7 +165,9 @@ void main() {
         expect(resources.account.accountXp, 135);
         expect(resources.hearts, 5);
         expect(find.text('Kết quả'), findsOneWidget);
-        if (address.lesson == 7 || address.level == 'l1') {
+        if (lesson.exercises.any(
+          (exercise) => exercise.metadata.kind == ExerciseKind.speakRepeat,
+        )) {
           expect(
             result.attempts.where((attempt) => attempt.selfAssessed),
             isNotEmpty,
@@ -247,7 +304,7 @@ void main() {
                 'id': 'e02',
                 'type': 'conjugate',
                 'base_form': '좋아하다',
-                'context': {
+                'prompt': {
                   'vi': FakeExerciseRendererDatasource.conjugateInstruction,
                 },
                 'sentence': FakeExerciseRendererDatasource.conjugateSentence,
@@ -321,9 +378,7 @@ void main() {
           'id': 'e03',
           'type': 'conjugate',
           'base_form': '좋아하다',
-          'context': {
-            'vi': FakeExerciseRendererDatasource.conjugateInstruction,
-          },
+          'prompt': {'vi': FakeExerciseRendererDatasource.conjugateInstruction},
           'options': [
             for (final (index, option)
                 in FakeExerciseRendererDatasource.conjugations.indexed)

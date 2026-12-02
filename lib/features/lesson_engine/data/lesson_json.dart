@@ -231,10 +231,8 @@ final class ExerciseDecoder {
                 )
               : stem,
           instruction: kind == ExerciseKind.conjugate
-              ? [
-                  _text(json['context']),
-                  json['base_form'] as String,
-                ].where((value) => value.isNotEmpty).join(' · ')
+              ? localized(json['prompt']) ??
+                    (json['base_form'] as String? ?? '')
               : null,
           hint: localized(json['rule'] ?? json['hint']),
           dialogue: List.unmodifiable([

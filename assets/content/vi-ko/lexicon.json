@@ -293,6 +293,146 @@
           "translation": { "vi": "Bạn là ca sĩ à?" }
         }
       ]
+    },
+    {
+      "id": "ko-제-1",
+      "term": "제",
+      "reading": "je",
+      "meaning": { "vi": "của tôi (khiêm nhường, = 저 + 의)" },
+      "pos": "pronoun",
+      "level": "l1",
+      "audio": { "tts": { "text": "제", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "제 이름은 민수예요.",
+          "reading": "je ireumeun minsuyeyo",
+          "translation": { "vi": "Tên tôi là Min-su." }
+        }
+      ]
+    },
+    {
+      "id": "ko-이름-1",
+      "term": "이름",
+      "reading": "ireum",
+      "meaning": { "vi": "tên" },
+      "pos": "noun",
+      "level": "l1",
+      "topics": ["people"],
+      "audio": { "tts": { "text": "이름", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "이름이 뭐예요?",
+          "reading": "ireumi mwoyeyo?",
+          "translation": { "vi": "Bạn tên là gì?" }
+        }
+      ]
+    },
+    {
+      "id": "ko-친구-1",
+      "term": "친구",
+      "reading": "chingu",
+      "meaning": { "vi": "bạn, bạn bè" },
+      "pos": "noun",
+      "hanviet": "thân cựu",
+      "hanja": "親舊",
+      "level": "l1",
+      "topics": ["people"],
+      "audio": { "tts": { "text": "친구", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "제 친구는 가수예요.",
+          "reading": "je chinguneun gasuyeyo",
+          "translation": { "vi": "Bạn tôi là ca sĩ." }
+        }
+      ]
+    },
+    {
+      "id": "ko-밥-1",
+      "term": "밥",
+      "reading": "bap",
+      "meaning": { "vi": "cơm, bữa ăn" },
+      "pos": "noun",
+      "level": "l1",
+      "topics": ["food"],
+      "image": "rice",
+      "audio": { "tts": { "text": "밥", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "밥을 먹어요.",
+          "reading": "babeul meogeoyo",
+          "translation": { "vi": "Ăn cơm." }
+        }
+      ]
+    },
+    {
+      "id": "ko-한국어-1",
+      "term": "한국어",
+      "reading": "hangugeo",
+      "meaning": { "vi": "tiếng Hàn" },
+      "pos": "noun",
+      "hanviet": "Hàn Quốc ngữ",
+      "hanja": "韓國語",
+      "level": "l1",
+      "topics": ["language"],
+      "audio": { "tts": { "text": "한국어", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "한국어를 좋아해요.",
+          "reading": "hangugeoreul joahaeyo",
+          "translation": { "vi": "(Tôi) thích tiếng Hàn." }
+        }
+      ]
+    },
+    {
+      "id": "ko-먹다-1",
+      "term": "먹다",
+      "reading": "meokda",
+      "meaning": { "vi": "ăn" },
+      "pos": "verb",
+      "level": "l1",
+      "topics": ["daily"],
+      "audio": { "tts": { "text": "먹다", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "저는 밥을 먹어요.",
+          "reading": "jeoneun babeul meogeoyo",
+          "translation": { "vi": "Tôi ăn cơm." }
+        }
+      ]
+    },
+    {
+      "id": "ko-가다-1",
+      "term": "가다",
+      "reading": "gada",
+      "meaning": { "vi": "đi" },
+      "pos": "verb",
+      "level": "l1",
+      "topics": ["daily"],
+      "audio": { "tts": { "text": "가다", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "친구는 가요.",
+          "reading": "chinguneun gayo",
+          "translation": { "vi": "Bạn (tôi) đi." }
+        }
+      ]
+    },
+    {
+      "id": "ko-좋아하다-1",
+      "term": "좋아하다",
+      "reading": "joahada",
+      "meaning": { "vi": "thích" },
+      "pos": "verb",
+      "level": "l1",
+      "topics": ["daily"],
+      "audio": { "tts": { "text": "좋아하다", "locale": "ko-KR" } },
+      "examples": [
+        {
+          "text": "저는 한국어를 좋아해요.",
+          "reading": "jeoneun hangugeoreul joahaeyo",
+          "translation": { "vi": "Tôi thích tiếng Hàn." }
+        }
+      ]
     }
   ]
 }

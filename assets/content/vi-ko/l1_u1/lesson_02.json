@@ -21,7 +21,7 @@
         { "text": "이에요", "role": "ending" }
       ],
       "body": {
-        "vi": "Danh từ kết thúc bằng PHỤ ÂM (có patchim) + 이에요. Danh từ kết thúc bằng NGUYÊN ÂM + 예요. Hỏi thì giữ nguyên câu và lên giọng ở cuối. 예요 khi nói thường đọc gần như [에요]; 이에요 nối âm với patchim: 선생님이에요 đọc [선생니미에요]. 저는 = “tôi thì” (은/는 học ở Bài 4)."
+        "vi": "Danh từ kết thúc bằng PHỤ ÂM (có patchim) + 이에요. Danh từ kết thúc bằng NGUYÊN ÂM + 예요. Hỏi thì giữ nguyên câu và lên giọng ở cuối. 예요 đọc chuẩn là [예요], khi nói nhanh nhiều người đọc gần [에요]; 이에요 nối âm với patchim: 선생님이에요 đọc [선생니미에요]. 저는 = “tôi thì” (은/는 học ở Bài 4)."
       },
       "examples": [
         {
@@ -124,7 +124,7 @@
       "id": "e11",
       "type": "arrange_sentence",
       "prompt": { "vi": "Sắp xếp thành câu" },
-      "practices": ["ko-저-1", "ko-가수-1"],
+      "practices": ["ko-가수-1"],
       "stem": { "text": "Tôi là ca sĩ." },
       "tokens": ["저는", "가수예요."],
       "distractors": ["가수이에요.", "학생이에요."],
@@ -135,7 +135,7 @@
       "id": "e12",
       "type": "translate_choose",
       "prompt": { "vi": "Dịch sang tiếng Hàn" },
-      "practices": ["ko-저-1", "ko-선생님-1"],
+      "practices": ["ko-선생님-1"],
       "direction": "vi_to_target",
       "stem": { "text": "Tôi là giáo viên." },
       "tokens": ["저는", "선생님이에요."],
@@ -181,7 +181,7 @@
       "id": "e14",
       "type": "speak_repeat",
       "prompt": { "vi": "Nghe rồi nói lại" },
-      "practices": ["ko-저-1", "ko-학생-1"],
+      "practices": ["ko-학생-1"],
       "target": {
         "text": "저는 학생이에요.",
         "reading": "jeoneun haksaengieyo",

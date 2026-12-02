@@ -12,7 +12,7 @@
     { "id": "vi-ko.l1.u1.l01", "order": 1, "kind": "vocabulary", "title": { "vi": "Từ: chào hỏi" }, "status": "planned" },
     { "id": "vi-ko.l1.u1.l02", "order": 2, "kind": "grammar", "title": { "vi": "Ngữ pháp: N이에요/예요" }, "status": "sample", "file": "lesson_02.json" },
     { "id": "vi-ko.l1.u1.l03", "order": 3, "kind": "vocabulary", "title": { "vi": "Từ: quốc gia" }, "status": "planned" },
-    { "id": "vi-ko.l1.u1.l04", "order": 4, "kind": "grammar", "title": { "vi": "Ngữ pháp: 은/는" }, "status": "planned" },
+    { "id": "vi-ko.l1.u1.l04", "order": 4, "kind": "grammar", "title": { "vi": "Ngữ pháp: 은/는" }, "status": "sample", "file": "lesson_04.json" },
     { "id": "vi-ko.l1.u1.l05", "order": 5, "kind": "dialogue", "title": { "vi": "Hội thoại: Lần đầu gặp mặt" }, "status": "planned" },
     { "id": "vi-ko.l1.u1.l06", "order": 6, "kind": "practice", "title": { "vi": "Luyện tập" }, "status": "planned" },
     { "id": "vi-ko.l1.u1.l07", "order": 7, "kind": "vocabulary", "title": { "vi": "Từ: nghề nghiệp" }, "status": "planned" },
