@@ -14,6 +14,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ham_hoc/features/ipa/data/datasources/fake_ipa_datasource.dart';
 import 'package:ham_hoc/features/pinyin/data/datasources/fake_pinyin_datasource.dart';
 import 'package:ham_hoc/features/hangul/data/datasources/fake_hangul_datasource.dart';
+import 'package:ham_hoc/features/placement/data/datasources/fake_placement_assessment_datasource.dart';
+import 'package:ham_hoc/features/placement/domain/entities/placement_assessment.dart';
+import 'package:ham_hoc/shared/domain/entities/learning_level.dart';
+import 'package:ham_hoc/shared/presentation/bloc/learning_preview_cubit.dart';
+import 'package:ham_hoc/features/lesson_player/presentation/bloc/lesson_player_state.dart';
 import 'package:ham_hoc/app.dart';
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart';
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart';
@@ -357,7 +362,7 @@ void main() {
       '/daily-goal': 'Mục tiêu học tập của bạn là gì?',
       '/vocabulary': 'Từ mới 1/5',
       '/grammar': 'Cấu trúc SOV',
-      '/lesson-player': 'Câu 4 / 10',
+      '/lesson-player': 'Câu 1 / 10',
       '/lesson-result': '+20 XP',
       '/hangul': '14 Phụ âm cơ bản',
       '/pinyin': 'cây gai dầu',
@@ -402,6 +407,10 @@ void main() {
       } else if (entry.key != '/') {
         await router.maybePop();
         await tester.pumpAndSettle();
+        if (entry.key == '/lesson-player') {
+          await tester.tap(find.text('Thoát'));
+          await tester.pumpAndSettle();
+        }
       }
     }
   });
@@ -576,14 +585,178 @@ void main() {
 
     await tester.tap(check);
     await tester.pumpAndSettle();
-    expect(find.text('Hoàn thành bài học!'), findsOneWidget);
-    expect(cubit.isClosed, isTrue);
+    expect(find.text('Đáp án đúng là…'), findsOneWidget);
+    expect(find.text('사과 nghĩa là quả táo.'), findsOneWidget);
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu 2 / 10'), findsOneWidget);
+    expect(cubit.state.hearts, 4);
 
-    router.replace(LessonPlayerRoute());
+    await tester.ensureVisible(find.text('Cơm'));
+    await tester.tap(find.text('Cơm'));
+    await tester.pumpAndSettle();
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(find.text('Chính xác!'), findsOneWidget);
+    expect(find.text('+10 XP'), findsOneWidget);
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+
+    await router.maybePop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thoát'));
+    await tester.pumpAndSettle();
+    router.push(const LessonPlayerRoute());
     await tester.pumpAndSettle();
     final reopenedCubit = tester.element(check).read<LessonPlayerCubit>();
     expect(reopenedCubit, isNot(same(cubit)));
     expect(tester.widget<FilledButton>(check).onPressed, isNull);
+  });
+
+  test(
+    'placement thresholds require lower groups, round up and cap at L1',
+    () async {
+      final assessment = await const FakePlacementAssessmentDatasource()
+          .fetch();
+      final correct = assessment.questions
+          .map((question) => question.correctIndex)
+          .toList();
+      expect(assessment.groups.map((group) => group.questions.length), [
+        3,
+        3,
+        2,
+        2,
+      ]);
+      expect(assessment.score(correct).recommended, LearningLevel.l1);
+      final partial = [...correct]..[6] = -1;
+      expect(assessment.score(partial).groups[2].passed, isFalse);
+      final failedLower = [...correct]
+        ..[0] = -1
+        ..[1] = -1;
+      expect(assessment.score(failedLower).recommended, LearningLevel.l0);
+    },
+  );
+
+  testWidgets(
+    'placement submits ten questions and saves the recommended level',
+    (tester) async {
+      final router = await pumpApp(tester);
+      router.push(const PlacementRoute());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Làm bài kiểm tra'));
+      await tester.pumpAndSettle();
+      final data = tester
+          .element(find.text('Câu hỏi mẫu tiếng Hàn'))
+          .read<LearningPreviewCubit<PlacementAssessment>>()
+          .state
+          .data!;
+      for (final question in data.questions) {
+        await tester.tap(find.text(question.choices[question.correctIndex]));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Tiếp tục'));
+        await tester.pumpAndSettle();
+      }
+      expect(router.currentPath, '/placement-result');
+      expect(find.text('Trình độ của bạn: L1'), findsOneWidget);
+      final start = find.widgetWithText(FilledButton, 'Bắt đầu học');
+      await tester.scrollUntilVisible(start.hitTestable(), 180);
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/daily-goal');
+      await tester.tap(start);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+      expect(sl<SharedPreferences>().getString('learning.level.vi-ko'), 'l1');
+    },
+  );
+
+  testWidgets(
+    'lesson confirms exit, refills hearts with gems and reaches unit result',
+    (tester) async {
+      final router = await pumpApp(tester);
+      router.push(const LessonPlayerRoute());
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Thoát bài học?'), findsOneWidget);
+      await tester.tap(find.text('Tiếp tục học'));
+      await tester.pumpAndSettle();
+
+      final check = find.widgetWithText(FilledButton, 'Kiểm tra');
+      final context = tester.element(check);
+      final cubit = context.read<LessonPlayerCubit>();
+      final data = context
+          .read<LearningPreviewCubit<LessonPlayerContent>>()
+          .state
+          .data!;
+      for (var index = 0; index < 5; index++) {
+        final answer = LessonPlayerCubit.questionAt(data, index).correctIndex;
+        cubit.select(
+          (answer + 1) %
+              LessonPlayerCubit.questionAt(data, index).answers.length,
+        );
+        cubit.check(data);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tiếp tục'));
+        await tester.pumpAndSettle();
+      }
+      expect(cubit.state.phase, LessonPhase.outOfHearts);
+      expect(find.text('Hết tim rồi!'), findsOneWidget);
+      final buy = find.text('Mua thêm tim');
+      await tester.scrollUntilVisible(buy.hitTestable(), 180);
+      await tester.tap(buy);
+      await tester.pumpAndSettle();
+      expect(cubit.state.hearts, 5);
+      expect(cubit.state.gems, 70);
+      for (var index = 5; index < 10; index++) {
+        cubit.select(LessonPlayerCubit.questionAt(data, index).correctIndex);
+        cubit.check(data);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tiếp tục'));
+        await tester.pumpAndSettle();
+      }
+      expect(router.currentPath, '/unit-result');
+      expect(find.text('Hoàn thành Unit 1!'), findsOneWidget);
+      expect(find.text('Điểm số\n50 / 100'), findsOneWidget);
+    },
+  );
+
+  testWidgets('wordbook can edit a note and study a user-created deck', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Từ vựng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bộ thẻ và ghi chú'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/study-decks');
+    expect(find.text('Từ đã lưu ☆'), findsOneWidget);
+
+    final note = find.byTooltip('Ghi chú 밥');
+    await tester.scrollUntilVisible(note.hitTestable(), 180);
+    await tester.tap(note);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Ghi chú mới');
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ghi chú mới'), findsOneWidget);
+
+    final create = find.widgetWithText(OutlinedButton, 'Tạo bộ thẻ');
+    await tester.ensureVisible(create);
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Bộ thẻ thử');
+    await tester.tap(find.widgetWithText(CheckboxListTile, '밥'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Tạo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bộ thẻ thử'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/study-deck');
+    await tester.tap(find.text('Lật thẻ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cơm'), findsOneWidget);
+    await tester.tap(find.text('Đã nhớ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã hoàn thành bộ thẻ'), findsOneWidget);
   });
 
   testWidgets('the flashcard only shows the meaning after flipping', (

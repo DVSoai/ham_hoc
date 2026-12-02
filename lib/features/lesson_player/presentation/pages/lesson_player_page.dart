@@ -2,109 +2,217 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/router/app_router.dart';
+import '../../../../common/widgets/app_toast.dart';
+import '../../../../common/widgets/course_reference.dart';
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_answer_option.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
-import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../app/router/app_router.dart';
+import '../../../../shared/presentation/bloc/learning_preview_cubit.dart';
+import '../../domain/entities/lesson_player_content.dart';
 import '../bloc/lesson_player_cubit.dart';
 import '../bloc/lesson_player_state.dart';
-import '../../domain/entities/lesson_player_content.dart';
+import '../widgets/lesson_consequences.dart';
 
 @RoutePage()
 class LessonPlayerPage extends StatelessWidget {
-  const LessonPlayerPage({super.key, this.isPlacement = false});
-
-  final bool isPlacement;
+  const LessonPlayerPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => LessonPlayerCubit(),
-    child: BlocBuilder<LessonPlayerCubit, LessonPlayerState>(
-      builder: (context, state) {
-        final cubit = context.read<LessonPlayerCubit>();
-        return LearningPreview<LessonPlayerContent>(
-          child: AppBackground(
-            gradient: AppTheme.learningBackground,
-            backgroundPainter: const LearningWaves(),
-            child: BaseScaffold(
-              configs: BaseScaffoldConfigs(
-                appBar: const BaseAppBar(customTitle: LearningBrand()),
-                useSafeArea: true,
-                body: LearningContent<LessonPlayerContent>.preview(
-                  const [
-                    SkeletonBlock.progress,
-                    SkeletonBlock.caption,
-                    SkeletonBlock.heading,
-                    SkeletonBlock.card,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                    SkeletonBlock.row,
-                  ],
-                  (data) => [
-                    LearningSessionBar(
-                      value: data.number / data.total,
-                      hearts: data.hearts,
-                      onClose: () => context.router.maybePop(),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: LearningChip('Câu ${data.number} / ${data.total}'),
-                    ),
-                    LearningHeading(data.question, centered: true),
-                    Center(
-                      child: LearningCard(
-                        highlight: true,
-                        child: Column(
-                          children: [
-                            LearningArt(
-                              data.illustration,
-                              width: 174,
-                              height: 172,
-                            ),
-                            PronunciationButton(
-                              locale: data.language.locale,
-                              text: data.word,
-                            ),
-                          ],
+    child: LearningPreview<LessonPlayerContent>(
+      child: BlocConsumer<LessonPlayerCubit, LessonPlayerState>(
+        listenWhen: (before, after) => before.phase != after.phase,
+        listener: (context, state) async {
+          if (state.result case final result?) {
+            context.router.replace(UnitPracticeResultRoute(result: result));
+            return;
+          }
+          if (state.phase != LessonPhase.feedback) return;
+          final data = context
+              .read<LearningPreviewCubit<LessonPlayerContent>>()
+              .state
+              .data!;
+          final question = LessonPlayerCubit.questionAt(data, state.index);
+          await showLessonFeedback(
+            context,
+            correct: state.wasCorrect,
+            answer: question.answers[question.correctIndex].label,
+            explanation: question.explanation,
+          );
+          if (context.mounted) {
+            context.read<LessonPlayerCubit>().continueAfterFeedback(data);
+          }
+        },
+        builder: (context, state) {
+          final cubit = context.read<LessonPlayerCubit>();
+          Future<void> exit() async {
+            if (await confirmLeavingLesson(context) && context.mounted) {
+              if (context.router.canPop()) {
+                context.router.pop();
+              } else {
+                context.router.replaceAll([const LearningShellRoute()]);
+              }
+            }
+          }
+
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) exit();
+            },
+            child: AppBackground(
+              gradient: AppTheme.learningBackground,
+              backgroundPainter: const LearningWaves(),
+              child: BaseScaffold(
+                configs: BaseScaffoldConfigs(
+                  appBar: const CourseReferenceAppBar(),
+                  useSafeArea: true,
+                  body: LearningContent<LessonPlayerContent>.preview(
+                    const [
+                      SkeletonBlock.progress,
+                      SkeletonBlock.heading,
+                      SkeletonBlock.card,
+                      SkeletonBlock.row,
+                    ],
+                    (data) {
+                      final total = 1 + data.practiceQuestions.length;
+                      final position = (state.index + 1).clamp(1, total);
+                      if (state.phase == LessonPhase.outOfHearts) {
+                        return [
+                          CourseFlagChip(data.language),
+                          LearningSessionBar(
+                            value: state.index / total,
+                            hearts: 0,
+                            onClose: exit,
+                          ),
+                          OutOfHeartsPanel(
+                            gems: state.gems!,
+                            cost: LessonPlayerCubit.refillCost,
+                            buy: () {
+                              if (state.gems! < LessonPlayerCubit.refillCost) {
+                                AppToast.warning('Bạn chưa có đủ gem.');
+                              } else {
+                                cubit.purchaseHearts(data);
+                              }
+                            },
+                            review: () async {
+                              if (data.reviewWords.isEmpty) {
+                                AppToast.info('Chưa có từ để ôn tập.');
+                                return;
+                              }
+                              final finished = await context.router.push<bool>(
+                                DeckStudyRoute(
+                                  title: 'Ôn tập để hồi tim',
+                                  words: data.reviewWords,
+                                ),
+                              );
+                              if (context.mounted && finished == true) {
+                                cubit.refillAfterReview(data);
+                              }
+                            },
+                            exit: exit,
+                          ),
+                        ];
+                      }
+                      final question = LessonPlayerCubit.questionAt(
+                        data,
+                        state.index.clamp(0, total - 1),
+                      );
+                      return [
+                        CourseFlagChip(data.language),
+                        const LearningHeading(
+                          'Unit 1 • Làm quen',
+                          centered: true,
                         ),
-                      ),
-                    ),
-                    for (final (index, answer) in data.answers.indexed)
-                      LearningChoice(
-                        label: answer.label,
-                        icon: answer.icon,
-                        leading: LearningArt(answer.art, width: 40, height: 39),
-                        minHeight: 54,
-                        selected: state.selectedAnswer == index,
-                        onTap: () => cubit.select(index),
-                      ),
-                  ],
-                ),
-                bottomNavigationBar: LearningFooter<LessonPlayerContent>(
-                  child: LearningPrimaryButton(
-                    onPressed: state.selectedAnswer == null
-                        ? null
-                        : () {
-                            if (isPlacement) {
-                              context.router.replace(DailyGoalRoute());
-                            } else {
-                              context.router.replace(const LessonResultRoute());
-                            }
-                          },
-                    label: 'Kiểm tra',
-                    showArrow: false,
+                        LearningSessionBar(
+                          value: position / total,
+                          hearts: state.hearts ?? data.hearts,
+                          onClose: exit,
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: LearningChip('Câu $position / $total'),
+                        ),
+                        LearningHeading(question.prompt, centered: true),
+                        if (state.index == 0)
+                          Center(
+                            child: LearningCard(
+                              highlight: true,
+                              child: Column(
+                                children: [
+                                  LearningArt(
+                                    data.illustration,
+                                    width: 174,
+                                    height: 142,
+                                  ),
+                                  PronunciationButton(
+                                    locale: data.language.locale,
+                                    text: data.word,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        for (final (index, answer) in question.answers.indexed)
+                          LearningChoice(
+                            label: answer.label,
+                            icon: answer.icon,
+                            leading: state.index == 0
+                                ? LearningArt(answer.art, width: 40, height: 39)
+                                : null,
+                            minHeight: 50,
+                            selected: state.selectedAnswer == index,
+                            feedbackColor: state.phase == LessonPhase.feedback
+                                ? (state.wasCorrect
+                                      ? AppColors.success
+                                      : AppColors.error)
+                                : null,
+                            onTap: state.phase == LessonPhase.answering
+                                ? () => cubit.select(index)
+                                : null,
+                          ),
+                      ];
+                    },
                   ),
+                  bottomNavigationBar: state.phase == LessonPhase.answering
+                      ? LearningFooter<LessonPlayerContent>(
+                          child: LearningPrimaryButton(
+                            onPressed: state.selectedAnswer == null
+                                ? null
+                                : () {
+                                    final data = context
+                                        .read<
+                                          LearningPreviewCubit<
+                                            LessonPlayerContent
+                                          >
+                                        >()
+                                        .state
+                                        .data;
+                                    if (data != null) cubit.check(data);
+                                  },
+                            label: 'Kiểm tra',
+                            showArrow: false,
+                          ),
+                        )
+                      : state.phase == LessonPhase.feedback
+                      ? const LearningPrimaryButton(
+                          label: 'Kiểm tra',
+                          showArrow: false,
+                          onPressed: null,
+                        )
+                      : null,
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }

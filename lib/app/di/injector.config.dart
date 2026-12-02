@@ -15,6 +15,10 @@ import 'package:ham_hoc/app/di/register_module.dart' as _i715;
 import 'package:ham_hoc/app/router/app_router.dart' as _i785;
 import 'package:ham_hoc/features/daily_goal/domain/entities/daily_goal_content.dart'
     as _i946;
+import 'package:ham_hoc/features/decks/data/datasources/fake_deck_library_repository.dart'
+    as _i172;
+import 'package:ham_hoc/features/decks/domain/repositories/deck_library_repository.dart'
+    as _i811;
 import 'package:ham_hoc/features/flashcard/domain/entities/flashcard_content.dart'
     as _i78;
 import 'package:ham_hoc/features/grammar/domain/entities/grammar_content.dart'
@@ -34,6 +38,8 @@ import 'package:ham_hoc/features/onboarding/domain/entities/onboarding_content.d
     as _i1023;
 import 'package:ham_hoc/features/pinyin/domain/entities/pinyin_content.dart'
     as _i512;
+import 'package:ham_hoc/features/placement/domain/entities/placement_assessment.dart'
+    as _i840;
 import 'package:ham_hoc/features/placement/domain/entities/placement_content.dart'
     as _i321;
 import 'package:ham_hoc/features/profile/domain/entities/profile_content.dart'
@@ -59,7 +65,7 @@ import 'package:ham_hoc/shared/data/datasources/fake_learning_statistics_datasou
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart'
     as _i1037;
 import 'package:ham_hoc/shared/data/repositories/preview_learning_preferences_repository.dart'
-    as _i840;
+    as _i841;
 import 'package:ham_hoc/shared/domain/repositories/learning_preferences_repository.dart'
     as _i191;
 import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart'
@@ -84,6 +90,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.sharedPreferences,
       preResolve: true,
     );
+    gh.lazySingleton<
+      _i571.LearningPreviewRepository<_i840.PlacementAssessment>
+    >(() => registerModule.placementAssessmentRepository);
     gh.lazySingleton<_i571.LearningPreviewRepository<_i357.IpaContent>>(
       () => registerModule.ipaRepository,
     );
@@ -158,6 +167,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1037.LocalLearningPreferences>(
       () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i811.DeckLibraryRepository>(
+      () => _i172.FakeDeckLibraryRepository(),
+    );
     gh.lazySingleton<_i219.LoadLearningPreview<_i321.PlacementContent>>(
       () => registerModule.placementContent(
         gh<_i571.LearningPreviewRepository<_i321.PlacementContent>>(),
@@ -193,6 +205,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i571.LearningPreviewRepository<_i976.GrammarContent>>(),
       ),
     );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i840.PlacementAssessment>>(
+      () => registerModule.placementAssessment(
+        gh<_i571.LearningPreviewRepository<_i840.PlacementAssessment>>(),
+      ),
+    );
     gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(
       () => registerModule.hangulContent(
         gh<_i571.LearningPreviewRepository<_i610.HangulContent>>(),
@@ -204,7 +221,7 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i191.LearningPreferencesRepository>(
-      () => _i840.PreviewLearningPreferencesRepository(
+      () => _i841.PreviewLearningPreferencesRepository(
         gh<_i1037.LocalLearningPreferences>(),
         gh<_i390.FakeLearningStatisticsDatasource>(),
       ),

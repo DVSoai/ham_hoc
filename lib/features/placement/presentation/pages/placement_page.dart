@@ -11,6 +11,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../app/router/app_router.dart';
 import '../../domain/entities/placement_content.dart';
+import '../../../../shared/domain/entities/learning_level.dart';
+import 'placement_session_page.dart';
 
 @RoutePage()
 class PlacementPage extends StatelessWidget {
@@ -64,7 +66,7 @@ class PlacementPage extends StatelessWidget {
                   label: 'Làm bài kiểm tra',
                   subtitle: '${data.questions} câu hỏi • ~${data.minutes} phút',
                   onTap: () =>
-                      context.router.push(LessonPlayerRoute(isPlacement: true)),
+                      context.router.push(const PlacementSessionRoute()),
                 ),
               ),
               LearningCard(
@@ -73,7 +75,7 @@ class PlacementPage extends StatelessWidget {
                   leading: const LearningArt('sprout', width: 48, height: 48),
                   label: 'Tôi chưa biết gì',
                   subtitle: 'Bắt đầu từ ${data.startingLevel}',
-                  onTap: () => context.router.push(DailyGoalRoute()),
+                  onTap: () => continueFromPlacement(context, LearningLevel.l0),
                 ),
               ),
             ],

@@ -76,6 +76,140 @@ class DailyGoalRouteArgs {
 }
 
 /// generated route for
+/// [DeckLibraryPage]
+class DeckLibraryRoute extends PageRouteInfo<DeckLibraryRouteArgs> {
+  DeckLibraryRoute({
+    Key? key,
+    required Course course,
+    required List<StudyWord> words,
+    required List<StudyWord> collection,
+    List<PageRouteInfo>? children,
+  }) : super(
+         DeckLibraryRoute.name,
+         args: DeckLibraryRouteArgs(
+           key: key,
+           course: course,
+           words: words,
+           collection: collection,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'DeckLibraryRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DeckLibraryRouteArgs>();
+      return DeckLibraryPage(
+        key: args.key,
+        course: args.course,
+        words: args.words,
+        collection: args.collection,
+      );
+    },
+  );
+}
+
+class DeckLibraryRouteArgs {
+  const DeckLibraryRouteArgs({
+    this.key,
+    required this.course,
+    required this.words,
+    required this.collection,
+  });
+
+  final Key? key;
+
+  final Course course;
+
+  final List<StudyWord> words;
+
+  final List<StudyWord> collection;
+
+  @override
+  String toString() {
+    return 'DeckLibraryRouteArgs{key: $key, course: $course, words: $words, collection: $collection}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DeckLibraryRouteArgs) return false;
+    return key == other.key &&
+        course == other.course &&
+        const ListEquality<StudyWord>().equals(words, other.words) &&
+        const ListEquality<StudyWord>().equals(collection, other.collection);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      course.hashCode ^
+      const ListEquality<StudyWord>().hash(words) ^
+      const ListEquality<StudyWord>().hash(collection);
+}
+
+/// generated route for
+/// [DeckStudyPage]
+class DeckStudyRoute extends PageRouteInfo<DeckStudyRouteArgs> {
+  DeckStudyRoute({
+    Key? key,
+    required String title,
+    required List<StudyWord> words,
+    List<PageRouteInfo>? children,
+  }) : super(
+         DeckStudyRoute.name,
+         args: DeckStudyRouteArgs(key: key, title: title, words: words),
+         initialChildren: children,
+       );
+
+  static const String name = 'DeckStudyRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DeckStudyRouteArgs>();
+      return DeckStudyPage(key: args.key, title: args.title, words: args.words);
+    },
+  );
+}
+
+class DeckStudyRouteArgs {
+  const DeckStudyRouteArgs({
+    this.key,
+    required this.title,
+    required this.words,
+  });
+
+  final Key? key;
+
+  final String title;
+
+  final List<StudyWord> words;
+
+  @override
+  String toString() {
+    return 'DeckStudyRouteArgs{key: $key, title: $title, words: $words}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DeckStudyRouteArgs) return false;
+    return key == other.key &&
+        title == other.title &&
+        const ListEquality<StudyWord>().equals(words, other.words);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      title.hashCode ^
+      const ListEquality<StudyWord>().hash(words);
+}
+
+/// generated route for
 /// [FlashcardPage]
 class FlashcardRoute extends PageRouteInfo<void> {
   const FlashcardRoute({List<PageRouteInfo>? children})
@@ -173,51 +307,18 @@ class LearningShellRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [LessonPlayerPage]
-class LessonPlayerRoute extends PageRouteInfo<LessonPlayerRouteArgs> {
-  LessonPlayerRoute({
-    Key? key,
-    bool isPlacement = false,
-    List<PageRouteInfo>? children,
-  }) : super(
-         LessonPlayerRoute.name,
-         args: LessonPlayerRouteArgs(key: key, isPlacement: isPlacement),
-         initialChildren: children,
-       );
+class LessonPlayerRoute extends PageRouteInfo<void> {
+  const LessonPlayerRoute({List<PageRouteInfo>? children})
+    : super(LessonPlayerRoute.name, initialChildren: children);
 
   static const String name = 'LessonPlayerRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<LessonPlayerRouteArgs>(
-        orElse: () => const LessonPlayerRouteArgs(),
-      );
-      return LessonPlayerPage(key: args.key, isPlacement: args.isPlacement);
+      return const LessonPlayerPage();
     },
   );
-}
-
-class LessonPlayerRouteArgs {
-  const LessonPlayerRouteArgs({this.key, this.isPlacement = false});
-
-  final Key? key;
-
-  final bool isPlacement;
-
-  @override
-  String toString() {
-    return 'LessonPlayerRouteArgs{key: $key, isPlacement: $isPlacement}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! LessonPlayerRouteArgs) return false;
-    return key == other.key && isPlacement == other.isPlacement;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ isPlacement.hashCode;
 }
 
 /// generated route for
@@ -269,6 +370,53 @@ class PinyinRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [PlacementOutcomePage]
+class PlacementOutcomeRoute extends PageRouteInfo<PlacementOutcomeRouteArgs> {
+  PlacementOutcomeRoute({
+    Key? key,
+    required PlacementOutcome result,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PlacementOutcomeRoute.name,
+         args: PlacementOutcomeRouteArgs(key: key, result: result),
+         initialChildren: children,
+       );
+
+  static const String name = 'PlacementOutcomeRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PlacementOutcomeRouteArgs>();
+      return PlacementOutcomePage(key: args.key, result: args.result);
+    },
+  );
+}
+
+class PlacementOutcomeRouteArgs {
+  const PlacementOutcomeRouteArgs({this.key, required this.result});
+
+  final Key? key;
+
+  final PlacementOutcome result;
+
+  @override
+  String toString() {
+    return 'PlacementOutcomeRouteArgs{key: $key, result: $result}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PlacementOutcomeRouteArgs) return false;
+    return key == other.key && result == other.result;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ result.hashCode;
+}
+
+/// generated route for
 /// [PlacementPage]
 class PlacementRoute extends PageRouteInfo<void> {
   const PlacementRoute({List<PageRouteInfo>? children})
@@ -280,6 +428,22 @@ class PlacementRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const PlacementPage();
+    },
+  );
+}
+
+/// generated route for
+/// [PlacementSessionPage]
+class PlacementSessionRoute extends PageRouteInfo<void> {
+  const PlacementSessionRoute({List<PageRouteInfo>? children})
+    : super(PlacementSessionRoute.name, initialChildren: children);
+
+  static const String name = 'PlacementSessionRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PlacementSessionPage();
     },
   );
 }
@@ -362,6 +526,54 @@ class StoryRoute extends PageRouteInfo<void> {
       return const StoryPage();
     },
   );
+}
+
+/// generated route for
+/// [UnitPracticeResultPage]
+class UnitPracticeResultRoute
+    extends PageRouteInfo<UnitPracticeResultRouteArgs> {
+  UnitPracticeResultRoute({
+    Key? key,
+    required UnitPracticeResult result,
+    List<PageRouteInfo>? children,
+  }) : super(
+         UnitPracticeResultRoute.name,
+         args: UnitPracticeResultRouteArgs(key: key, result: result),
+         initialChildren: children,
+       );
+
+  static const String name = 'UnitPracticeResultRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<UnitPracticeResultRouteArgs>();
+      return UnitPracticeResultPage(key: args.key, result: args.result);
+    },
+  );
+}
+
+class UnitPracticeResultRouteArgs {
+  const UnitPracticeResultRouteArgs({this.key, required this.result});
+
+  final Key? key;
+
+  final UnitPracticeResult result;
+
+  @override
+  String toString() {
+    return 'UnitPracticeResultRouteArgs{key: $key, result: $result}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! UnitPracticeResultRouteArgs) return false;
+    return key == other.key && result == other.result;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ result.hashCode;
 }
 
 /// generated route for

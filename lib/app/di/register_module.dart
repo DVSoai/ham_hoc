@@ -1,6 +1,8 @@
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/placement/domain/entities/placement_assessment.dart';
+import '../../features/placement/data/datasources/fake_placement_assessment_datasource.dart';
 import '../../features/splash/data/datasources/fake_splash_datasource.dart';
 import '../../features/splash/domain/entities/splash_content.dart';
 import '../../features/learning_path/data/datasources/fake_learning_path_datasource.dart';
@@ -54,6 +56,17 @@ import '../../shared/domain/usecases/manage_learning_preferences.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  LearningPreviewRepository<PlacementAssessment>
+  get placementAssessmentRepository => const SampleLearningPreviewRepository(
+    FakePlacementAssessmentDatasource(),
+  );
+
+  @lazySingleton
+  LoadLearningPreview<PlacementAssessment> placementAssessment(
+    LearningPreviewRepository<PlacementAssessment> repository,
+  ) => LoadLearningPreview(repository);
+
   @lazySingleton
   LearningPreviewRepository<IpaContent> get ipaRepository =>
       const SampleLearningPreviewRepository(FakeIpaDatasource());

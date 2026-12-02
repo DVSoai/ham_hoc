@@ -1,3 +1,4 @@
+import '../../domain/entities/learning_level.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/course.dart';
@@ -11,6 +12,9 @@ class ActiveCourseCubit extends Cubit<ActiveCourseState> {
 
   final ManageLearningPreferences _preferences;
   Course? _pendingCourse;
+  LearningLevel? _pendingLevel;
+
+  void chooseStartingLevel(LearningLevel level) => _pendingLevel = level;
   int _readVersion = 0;
   bool _loading = false;
 
@@ -38,8 +42,11 @@ class ActiveCourseCubit extends Cubit<ActiveCourseState> {
     await _preferences.enroll(
       _pendingCourse ?? preferences.courseSelection.activeCourse.course,
       goal,
+      _pendingLevel ??
+          preferences.courseSelection.activeCourse.enrollment.startingLevel,
     );
     _pendingCourse = null;
+    _pendingLevel = null;
     await _refresh();
   }
 

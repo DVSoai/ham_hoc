@@ -1,6 +1,15 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show Key;
 
+import '../../features/decks/presentation/pages/deck_library_page.dart';
+import '../../features/decks/presentation/pages/deck_study_page.dart';
+import '../../features/lesson_player/domain/entities/lesson_player_content.dart';
+import '../../features/lesson_player/presentation/pages/unit_practice_result_page.dart';
+import '../../features/placement/domain/entities/placement_assessment.dart';
+import '../../features/placement/presentation/pages/placement_outcome_page.dart';
+import '../../features/placement/presentation/pages/placement_session_page.dart';
+import '../../shared/domain/entities/study_word.dart';
 import '../../features/daily_goal/presentation/pages/daily_goal_page.dart';
 import '../../features/flashcard/presentation/pages/flashcard_page.dart';
 import '../../features/grammar/presentation/pages/grammar_page.dart';
@@ -54,6 +63,11 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/settings', page: SettingsRoute.page),
     AutoRoute(path: '/onboarding', page: OnboardingRoute.page),
     AutoRoute(path: '/placement', page: PlacementRoute.page),
+    AutoRoute(path: '/placement-test', page: PlacementSessionRoute.page),
+    AutoRoute(path: '/placement-result', page: PlacementOutcomeRoute.page),
+    AutoRoute(path: '/unit-result', page: UnitPracticeResultRoute.page),
+    AutoRoute(path: '/study-decks', page: DeckLibraryRoute.page),
+    AutoRoute(path: '/study-deck', page: DeckStudyRoute.page),
     AutoRoute(path: '/daily-goal', page: DailyGoalRoute.page),
     AutoRoute(
       path: '/',
