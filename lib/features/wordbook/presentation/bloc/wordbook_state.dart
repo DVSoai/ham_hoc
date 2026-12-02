@@ -9,6 +9,7 @@ final class WordbookState implements IListState<WordbookEntry> {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.loadMoreFailed = false,
+    this.unavailable = false,
     this.error,
     this.unitOne = true,
     this.query = '',
@@ -21,6 +22,7 @@ final class WordbookState implements IListState<WordbookEntry> {
   final bool isLoading;
   final bool isLoadingMore;
   final bool loadMoreFailed;
+  final bool unavailable;
   final String? error;
   final bool unitOne;
   final String query;
@@ -34,6 +36,7 @@ final class WordbookState implements IListState<WordbookEntry> {
     bool? isLoading,
     bool? isLoadingMore,
     bool? loadMoreFailed,
+    bool? unavailable,
     bool clearError = false,
     String? error,
     bool? unitOne,
@@ -45,6 +48,7 @@ final class WordbookState implements IListState<WordbookEntry> {
     error: clearError ? null : error ?? this.error,
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+    unavailable: unavailable ?? this.unavailable,
     unitOne: unitOne ?? this.unitOne,
     query: query ?? this.query,
   );

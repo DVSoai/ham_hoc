@@ -237,7 +237,7 @@ class CourseReferenceAppBar extends StatelessWidget
         child: Chip(
           avatar: const Icon(LucideIcons.flame, color: AppColors.streak),
           label: Text(
-            '${context.select((ActiveCourseCubit cubit) => cubit.state.streakDays)}',
+            '${context.select((ActiveCourseCubit cubit) => cubit.preferences.statistics.streakDays)}',
           ),
         ),
       ),

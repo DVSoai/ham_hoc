@@ -18,8 +18,13 @@ class ReviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasFlashcards = context.select(
-      (ActiveCourseCubit cubit) =>
-          cubit.state.activeCourse.course.config.hasFlashcards,
+      (ActiveCourseCubit cubit) => cubit
+          .preferences
+          .courseSelection
+          .activeCourse
+          .course
+          .config
+          .hasFlashcards,
     );
     return AppBackground(
       gradient: AppTheme.learningBackground,

@@ -71,6 +71,7 @@ class _WordbookBody extends StatelessWidget {
           if (state.error case final message?) AppToast.error(message);
         },
         builder: (context, state) {
+          if (state.unavailable) return const ContentUnavailable();
           final cubit = context.read<WordbookCubit>();
           final entries = state.visibleItems;
           return Column(

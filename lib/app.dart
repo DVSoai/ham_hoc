@@ -3,6 +3,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
+import 'common/widgets/content_loading.dart';
+import 'shared/presentation/course/active_course_state.dart';
 import 'app/di/injector.dart';
 import 'core/base/screen/app_route_observer.dart';
 import 'app/router/app_router.dart';
@@ -16,8 +18,36 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => ActiveCourseCubit(sl<ManageLearningPreferences>()),
-    child: const _LearningApp(),
+    create: (_) => ActiveCourseCubit(sl<ManageLearningPreferences>())..load(),
+    child: BlocBuilder<ActiveCourseCubit, ActiveCourseState>(
+      buildWhen: (previous, current) =>
+          previous.preferences == null || current.preferences == null,
+      builder: (context, state) {
+        if (state.preferences != null) return const _LearningApp();
+        return MaterialApp(
+          title: AppConstants.appName,
+          theme: AppTheme.light,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
+          builder: (_, _) => Scaffold(
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: state.failed
+                    ? ContentLoadError(
+                        message: 'Không tải được cài đặt học tập.',
+                        onRetry: context.read<ActiveCourseCubit>().load,
+                      )
+                    : const ContentSkeleton(
+                        blocks: [SkeletonBlock.heading, SkeletonBlock.card],
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
   );
 }
 
@@ -42,7 +72,11 @@ class _LearningApp extends StatelessWidget {
           );
         }
         if (link.path == '/' &&
-            !context.read<ActiveCourseCubit>().state.hasCompletedOnboarding) {
+            !context
+                .read<ActiveCourseCubit>()
+                .preferences
+                .courseSelection
+                .hasCompletedOnboarding) {
           return DeepLink(const [SplashRoute()]);
         }
         return link;

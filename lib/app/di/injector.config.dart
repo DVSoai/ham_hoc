@@ -54,8 +54,12 @@ import 'package:ham_hoc/features/writing/domain/entities/writing_content.dart'
     as _i457;
 import 'package:ham_hoc/shared/data/datasources/device_pronunciation_service.dart'
     as _i188;
+import 'package:ham_hoc/shared/data/datasources/fake_learning_statistics_datasource.dart'
+    as _i390;
 import 'package:ham_hoc/shared/data/datasources/local_learning_preferences.dart'
     as _i1037;
+import 'package:ham_hoc/shared/data/repositories/preview_learning_preferences_repository.dart'
+    as _i840;
 import 'package:ham_hoc/shared/domain/repositories/learning_preferences_repository.dart'
     as _i191;
 import 'package:ham_hoc/shared/domain/repositories/learning_preview_repository.dart'
@@ -123,8 +127,8 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.settingsRepository,
     );
     gh.lazySingleton<_i785.AppRouter>(() => registerModule.appRouter);
-    gh.lazySingleton<_i191.LearningPreferencesRepository>(
-      () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
+    gh.lazySingleton<_i390.FakeLearningStatisticsDatasource>(
+      () => const _i390.FakeLearningStatisticsDatasource(),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i457.WritingContent>>(
       () => registerModule.writingContent(
@@ -150,6 +154,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.pinyinContent(
         gh<_i571.LearningPreviewRepository<_i512.PinyinContent>>(),
       ),
+    );
+    gh.lazySingleton<_i1037.LocalLearningPreferences>(
+      () => _i1037.LocalLearningPreferences(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i219.LoadLearningPreview<_i321.PlacementContent>>(
       () => registerModule.placementContent(
@@ -181,6 +188,27 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i571.LearningPreviewRepository<_i1023.OnboardingContent>>(),
       ),
     );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i976.GrammarContent>>(
+      () => registerModule.grammarContent(
+        gh<_i571.LearningPreviewRepository<_i976.GrammarContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(
+      () => registerModule.hangulContent(
+        gh<_i571.LearningPreviewRepository<_i610.HangulContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i219.LoadLearningPreview<_i357.IpaContent>>(
+      () => registerModule.ipaContent(
+        gh<_i571.LearningPreviewRepository<_i357.IpaContent>>(),
+      ),
+    );
+    gh.lazySingleton<_i191.LearningPreferencesRepository>(
+      () => _i840.PreviewLearningPreferencesRepository(
+        gh<_i1037.LocalLearningPreferences>(),
+        gh<_i390.FakeLearningStatisticsDatasource>(),
+      ),
+    );
     gh.lazySingleton<_i0.WordbookRepository>(
       () => registerModule.wordbookRepository(
         gh<_i191.LearningPreferencesRepository>(),
@@ -206,21 +234,6 @@ extension GetItInjectableX on _i174.GetIt {
     >(
       () => registerModule.learningPathRepository(
         gh<_i191.LearningPreferencesRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i219.LoadLearningPreview<_i976.GrammarContent>>(
-      () => registerModule.grammarContent(
-        gh<_i571.LearningPreviewRepository<_i976.GrammarContent>>(),
-      ),
-    );
-    gh.lazySingleton<_i219.LoadLearningPreview<_i610.HangulContent>>(
-      () => registerModule.hangulContent(
-        gh<_i571.LearningPreviewRepository<_i610.HangulContent>>(),
-      ),
-    );
-    gh.lazySingleton<_i219.LoadLearningPreview<_i357.IpaContent>>(
-      () => registerModule.ipaContent(
-        gh<_i571.LearningPreviewRepository<_i357.IpaContent>>(),
       ),
     );
     gh.lazySingleton<_i901.ManageLearningPreferences>(

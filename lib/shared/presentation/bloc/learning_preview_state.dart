@@ -15,6 +15,7 @@ final class LearningPreviewState<T> extends Equatable {
 
   bool get isLoading => status == SectionStatus.loading;
   bool get isSuccess => status == SectionStatus.success;
+  bool get isUnavailable => status == SectionStatus.unavailable;
   bool get isFailure => status == SectionStatus.failure;
 
   LearningPreviewState<T> copyWith({

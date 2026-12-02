@@ -37,6 +37,7 @@ class LearningPreviewBody<T> extends StatelessWidget {
           if (state.data case final data? when state.isSuccess) {
             return builder(data);
           }
+          if (state.isUnavailable) return const ContentUnavailable();
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: state.isFailure

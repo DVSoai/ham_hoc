@@ -15,8 +15,12 @@ final class CourseLearningPreviewRepository<T>
 
   @override
   Future<Either<Failure, T>> fetch() async {
-    final source = _sources[_preferences.read().activeCourse.course];
-    if (source == null) return const Left(UnexpectedFailure());
+    final source =
+        _sources[(await _preferences.read())
+            .courseSelection
+            .activeCourse
+            .course];
+    if (source == null) return const Left(ContentUnavailableFailure());
     return Right(await source.fetch());
   }
 }

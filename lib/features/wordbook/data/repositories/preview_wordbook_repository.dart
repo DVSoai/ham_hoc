@@ -18,8 +18,12 @@ class PreviewWordbookRepository implements WordbookRepository {
     required int page,
     required int pageSize,
   }) async {
-    final source = _sources[_preferences.read().activeCourse.course];
-    if (source == null) return const Left(UnexpectedFailure());
+    final source =
+        _sources[(await _preferences.read())
+            .courseSelection
+            .activeCourse
+            .course];
+    if (source == null) return const Left(ContentUnavailableFailure());
     return Right(await source.fetchPage(page: page, pageSize: pageSize));
   }
 }

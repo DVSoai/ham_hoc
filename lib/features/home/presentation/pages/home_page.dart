@@ -15,6 +15,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/domain/repositories/learning_preferences_repository.dart';
 import '../../../../shared/presentation/course/course_style.dart';
 import '../../../../shared/presentation/course/active_course_cubit.dart';
+import '../../../../shared/presentation/course/active_course_state.dart';
 import '../../../../shared/presentation/course/active_course_scope.dart';
 import '../../domain/entities/home_content.dart';
 
@@ -24,13 +25,24 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ActiveCourseScope(
-    child: BlocBuilder<ActiveCourseCubit, LearningPreferences>(
-      builder: (context, preferences) => _buildHome(context, preferences),
+    child: BlocBuilder<ActiveCourseCubit, ActiveCourseState>(
+      buildWhen: (previous, current) {
+        final before = previous.preferences!;
+        final after = current.preferences!;
+        final previousCourse = before.courseSelection.activeCourse;
+        final currentCourse = after.courseSelection.activeCourse;
+        return previousCourse.course != currentCourse.course ||
+            previousCourse.enrollment.completedLessons !=
+                currentCourse.enrollment.completedLessons ||
+            before.settings.goalXp != after.settings.goalXp ||
+            before.statistics.streakDays != after.statistics.streakDays;
+      },
+      builder: (context, state) => _buildHome(context, state.preferences!),
     ),
   );
 
   Widget _buildHome(BuildContext context, LearningPreferences preferences) {
-    final course = preferences.activeCourse.course;
+    final course = preferences.courseSelection.activeCourse.course;
     return LearningPreview<HomeContent>(
       child: AppBackground(
         gradient: AppTheme.learningBackground,
@@ -63,7 +75,7 @@ class HomePage extends StatelessWidget {
                           children: [
                             _Stat(
                               'Chuỗi học',
-                              '${preferences.streakDays} ngày',
+                              '${preferences.statistics.streakDays} ngày',
                               'streak',
                             ),
                             _Stat('Hôm nay', '${data.todayXp} XP', 'star'),
@@ -78,14 +90,14 @@ class HomePage extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             const Expanded(child: Text('Mục tiêu hôm nay')),
-                            Text('${data.todayXp} / ${preferences.goalXp} XP'),
+                            Text(
+                              '${data.todayXp} / ${preferences.settings.goalXp} XP',
+                            ),
                           ],
                         ),
                         LearningProgress(
-                          value: (data.todayXp / preferences.goalXp).clamp(
-                            0.0,
-                            1.0,
-                          ),
+                          value: (data.todayXp / preferences.settings.goalXp)
+                              .clamp(0.0, 1.0),
                           label: 'Tiến độ mục tiêu hôm nay',
                         ),
                       ],
@@ -123,6 +135,7 @@ class HomePage extends StatelessWidget {
                                       LearningProgress(
                                         value:
                                             (preferences
+                                                        .courseSelection
                                                         .activeCourse
                                                         .enrollment
                                                         .completedLessons /
@@ -317,7 +330,12 @@ void _openDestination(
   LearningPathDestination destination,
 ) {
   if (destination == LearningPathDestination.alphabet) {
-    final course = context.read<ActiveCourseCubit>().state.activeCourse.course;
+    final course = context
+        .read<ActiveCourseCubit>()
+        .preferences
+        .courseSelection
+        .activeCourse
+        .course;
     context.router.push(AppRouter.alphabetFor(course));
     return;
   }

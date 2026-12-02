@@ -222,9 +222,9 @@ class PronunciationButton extends StatelessWidget {
 
   Future<void> _play(BuildContext context) async {
     final preferences = context.read<ActiveCourseCubit>();
-    if (!preferences.state.sound) return;
+    if (!preferences.preferences.settings.sound) return;
     if (await sl<PronunciationService>().speak(text, locale)) return;
-    if (!context.mounted || !preferences.state.sound) return;
+    if (!context.mounted || !preferences.preferences.settings.sound) return;
     AppToast.warning('Thiết bị chưa có giọng đọc cho ngôn ngữ này.');
   }
 
