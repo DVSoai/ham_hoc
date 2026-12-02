@@ -175,8 +175,16 @@ void main() {
 
   test('NFC, punctuation, Hangul spacing and restrained English typos', () {
     expect(
-      gradeTextAnswer('가 요！', ['가요.'], language: 'ko'),
+      gradeTextAnswer('  가 요！ ', ['가 요.'], language: 'ko'),
       AnswerVerdict.correct,
+    );
+    expect(
+      gradeTextAnswer('가요!', ['가 요.'], language: 'ko'),
+      AnswerVerdict.wrong,
+    );
+    expect(
+      gradeTextAnswer('가  요!', ['가 요.'], language: 'ko'),
+      AnswerVerdict.wrong,
     );
     expect(
       gradeTextAnswer('你好？！', ['你好'], language: 'zh'),
@@ -360,4 +368,105 @@ void main() {
       expect(find.byType(TextFormField), findsOneWidget);
     },
   );
+  test('checkpoint awards 15 XP when perfect and 10 XP after a mistake', () {
+    const question =
+        ChoiceExercise(ExerciseMetadata('q', ExerciseKind.chooseMeaning), [
+          ExerciseOption('a', ExerciseDisplay('Đúng')),
+          ExerciseOption('b', ExerciseDisplay('Sai')),
+        ], 'a');
+    const lesson = Lesson(
+      LessonAddress(Course.korean, level: 'l0'),
+      'Unit',
+      'Kiểm tra unit',
+      'checkpoint',
+      [question],
+    );
+    final cubit = session()..start(lesson);
+    cubit.submit('a');
+    cubit.continueAfterFeedback();
+    expect(cubit.state.completion?.xp, 15);
+
+    cubit.start(lesson);
+    cubit.submit('b');
+    cubit.continueAfterFeedback();
+    cubit.submit('a');
+    cubit.continueAfterFeedback();
+    expect(cubit.state.completion?.xp, 10);
+  });
+
+  test(
+    'review earns XP for distinct cards submitted across exercises and retries',
+    () {
+      const intro = TeachingExercise(
+        ExerciseMetadata('intro', ExerciseKind.wordIntro),
+        ExerciseDisplay('Từ giới thiệu'),
+      );
+      const first = ChoiceExercise(
+        ExerciseMetadata(
+          'first',
+          ExerciseKind.chooseMeaning,
+          practices: ['card-1'],
+        ),
+        [ExerciseOption('a', ExerciseDisplay('Đúng'))],
+        'a',
+      );
+      const second = ChoiceExercise(
+        ExerciseMetadata(
+          'second',
+          ExerciseKind.chooseMeaning,
+          practices: ['card-1', 'card-2'],
+        ),
+        [ExerciseOption('a', ExerciseDisplay('Đúng'))],
+        'a',
+      );
+      final cubit = session()
+        ..start(
+          const Lesson(
+            LessonAddress(Course.korean, level: 'l0'),
+            'Unit',
+            'Ôn tập',
+            'review',
+            [intro, first, second],
+          ),
+        );
+      cubit.submit();
+      cubit.submit('wrong');
+      cubit.continueAfterFeedback();
+      cubit.submit('a');
+      cubit.continueAfterFeedback();
+      cubit.submit('a');
+      cubit.continueAfterFeedback();
+
+      expect(cubit.state.completion?.xp, 2);
+    },
+  );
+
+  testWidgets('word intro marks remembered separately from continuing', (
+    tester,
+  ) async {
+    final cubit = session()..start(buildStudyLesson([sampleApple], 'Bộ thẻ'));
+    final intro = cubit.state.lesson!.exercises.first;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocBuilder<LessonSessionCubit, LessonSessionState>(
+            bloc: cubit,
+            builder: (context, state) => state.exerciseIndex == 0
+                ? ExerciseRendererRegistry.render(intro, state, cubit)
+                : const Text('Câu kế tiếp'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Đã nhớ'), findsOneWidget);
+    expect(find.text('Tiếp theo'), findsOneWidget);
+    await tester.tap(find.text('Đã nhớ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã đánh dấu nhớ'), findsOneWidget);
+    expect(cubit.state.exerciseIndex, 0);
+    await tester.tap(find.text('Tiếp theo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu kế tiếp'), findsOneWidget);
+    expect(cubit.state.response, isNull);
+  });
 }

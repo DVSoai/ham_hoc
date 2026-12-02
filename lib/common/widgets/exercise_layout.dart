@@ -10,38 +10,48 @@ class ExerciseLayout extends StatelessWidget {
     required this.children,
     required this.onCheck,
     this.checkLabel = 'Kiểm tra',
+    this.secondaryAction,
+    this.showCheckArrow = false,
   });
 
   final String title;
   final List<Widget> children;
   final VoidCallback? onCheck;
   final String checkLabel;
+  final LearningSecondaryButton? secondaryAction;
+  final bool showCheckArrow;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Align(alignment: Alignment.centerLeft, child: LearningChip(title)),
-            for (final child in children)
-              Padding(padding: const EdgeInsets.only(top: 12), child: child),
-          ],
-        ),
-      ),
-      SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-        child: SizedBox(
-          width: double.infinity,
-          child: LearningPrimaryButton(
-            label: checkLabel,
-            showArrow: false,
-            onPressed: onCheck,
+  Widget build(BuildContext context) {
+    final primary = LearningPrimaryButton(
+      label: checkLabel,
+      showArrow: showCheckArrow,
+      onPressed: onCheck,
+    );
+    final secondary = secondaryAction;
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: LearningChip(title),
+              ),
+              for (final child in children)
+                Padding(padding: const EdgeInsets.only(top: 12), child: child),
+            ],
           ),
         ),
-      ),
-    ],
-  );
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: secondary == null
+              ? SizedBox(width: double.infinity, child: primary)
+              : LearningButtonRow(secondary: secondary, primary: primary),
+        ),
+      ],
+    );
+  }
 }

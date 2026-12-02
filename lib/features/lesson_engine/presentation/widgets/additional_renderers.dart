@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../common/widgets/exercise_layout.dart';
+import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -75,15 +76,24 @@ class WordIntroRenderer extends StatelessWidget {
     required this.exercise,
     required this.onPlay,
     required this.onContinue,
+    required this.onRemember,
+    required this.remembered,
   });
   final TeachingExercise exercise;
   final PlayExerciseAudio onPlay;
   final VoidCallback onContinue;
+  final VoidCallback onRemember;
+  final bool remembered;
 
   @override
   Widget build(BuildContext context) => ExerciseLayout(
     title: exercise.metadata.prompt ?? 'Từ mới',
     checkLabel: 'Tiếp theo',
+    showCheckArrow: true,
+    secondaryAction: LearningSecondaryButton(
+      label: remembered ? 'Đã đánh dấu nhớ' : 'Đã nhớ',
+      onPressed: remembered ? null : onRemember,
+    ),
     onCheck: onContinue,
     children: [
       ExerciseDisplayCard(exercise.display, onPlay: onPlay, large: true),

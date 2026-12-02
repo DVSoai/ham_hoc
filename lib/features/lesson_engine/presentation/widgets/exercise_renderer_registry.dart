@@ -29,6 +29,8 @@ abstract final class ExerciseRendererRegistry {
             exercise: exercise,
             onPlay: play,
             onContinue: cubit.submit,
+            onRemember: () => cubit.select(true),
+            remembered: state.response == true,
           ),
           ExerciseKind.symbolIntro => SymbolIntroRenderer(
             key: key,

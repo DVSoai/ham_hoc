@@ -185,16 +185,13 @@ final class LessonSessionCubit extends Cubit<LessonSessionState> {
     _audioRequest++;
     final lesson = _lesson!;
     if (_pending.isEmpty) {
-      final xp = switch (lesson.kind) {
-        'checkpoint' => 20,
-        'review' =>
-          lesson.exercises
-              .where(
-                (exercise) => exercise.metadata.kind == ExerciseKind.wordIntro,
-              )
-              .length,
-        _ => _madeMistake ? 10 : 15,
-      };
+      final xp = lesson.kind == 'review'
+          ? _attempts
+                .where((attempt) => attempt.correct != null)
+                .map((attempt) => attempt.targetId)
+                .toSet()
+                .length
+          : (_madeMistake ? 10 : 15);
       final completion = LessonCompletion(
         lesson,
         xp,
