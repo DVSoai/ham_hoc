@@ -564,6 +564,34 @@ void main() {
     expect(find.text(message), findsNothing);
   });
 
+  testWidgets(
+    'a mounted tab is visible on the first switch frame without a fade',
+    (tester) async {
+      await pumpApp(tester);
+      final bar = find.byType(NavigationBar);
+      final tabs = tester.element(bar).tabsRouter;
+      // Let the lazy tab construct its nested navigator before checking a switch.
+      tabs.setActiveIndex(1);
+      await tester.pumpAndSettle();
+      tabs.setActiveIndex(0);
+      await tester.pumpAndSettle();
+      tabs.setActiveIndex(1);
+      await tester.pump();
+
+      final title = find.text('Chọn chế độ ôn tập');
+      expect(title, findsOneWidget);
+      expect(
+        find.ancestor(
+          of: title,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is FadeTransition && widget.opacity.value < 1,
+          ),
+        ),
+        findsNothing,
+      );
+    },
+  );
+
   testWidgets('four tabs retain independent routers and state on Back', (
     tester,
   ) async {
