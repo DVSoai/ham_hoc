@@ -133,6 +133,9 @@ void main() {
             ? Samples.translateWords
             : Samples.arrangeWords;
         final words = items(labels);
+        final distractors = items(
+          translating ? ['한국어가'] : Samples.arrangeDistractors,
+        );
         List<String>? result;
         await show(
           tester,
@@ -140,6 +143,7 @@ void main() {
               ? TranslateChooseRenderer(
                   prompt: Samples.translatePrompt,
                   words: words,
+                  distractors: distractors,
                   art: Samples.translateArt,
                   random: Random(5),
                   onCheck: (ids) => result = ids,
@@ -147,17 +151,24 @@ void main() {
               : ArrangeSentenceRenderer(
                   prompt: Samples.arrangePrompt,
                   words: words,
+                  distractors: distractors,
                   art: Samples.arrangeArt,
                   random: Random(5),
                   onCheck: (ids) => result = ids,
                 ),
         );
         final tiles = tester.widgetList<ActionChip>(find.byType(ActionChip));
-        expect(
-          tiles.map((tile) => (tile.label as Text).data),
-          isNot(orderedEquals(labels)),
-        );
+        final shuffledLabels = tiles.map((tile) => (tile.label as Text).data);
+        final allLabels = [...labels, ...distractors.map((item) => item.label)];
+        expect(shuffledLabels, unorderedEquals(allLabels));
+        expect(shuffledLabels, isNot(orderedEquals(allLabels)));
         expect(tester.widget<FilledButton>(check).onPressed, isNull);
+        await tester.tap(find.byKey(ValueKey(distractors.single.id)));
+        await tester.pump();
+        await tester.tap(check);
+        expect(result, [distractors.single.id]);
+        await tester.tap(find.byTooltip('Bỏ ${distractors.single.label}'));
+        await tester.pump();
         for (final word in words) {
           await tester.tap(find.byKey(ValueKey(word.id)));
           await tester.pump();
@@ -215,26 +226,42 @@ void main() {
           onCheck: () {},
         ),
       );
+      expect(
+        find.textContaining('thì hiện tại, dạng lịch sự -아요/어요'),
+        findsOneWidget,
+      );
       expect(find.text(Samples.conjugateHint), findsOneWidget);
+      for (final option in ['좋아해요', '좋아하요', '좋아했어요', '좋아할 거예요']) {
+        expect(find.text(option), findsOneWidget);
+      }
       expect(find.textContaining(Samples.conjugations.first), findsOneWidget);
     },
   );
 
   testWidgets(
-    'syllable target is blank until all jamo are dragged into place',
+    'syllable target reveals the composition only after a correct check',
     (tester) async {
       List<String>? result;
+      final reveal = ValueNotifier(false);
+      addTearDown(reveal.dispose);
       await show(
         tester,
-        SyllableBuildRenderer(
-          instruction: Samples.jamoInstruction,
-          jamo: items(Samples.jamo),
-          targetOrder: Samples.jamo,
-          composedSyllable: Samples.syllable,
-          example: Samples.jamoExample,
-          layoutExamples: Samples.jamoLayoutExamples,
-          art: Samples.jamoArt,
-          onCheck: (ids) => result = ids,
+        ValueListenableBuilder<bool>(
+          valueListenable: reveal,
+          builder: (context, showComposed, _) => SyllableBuildRenderer(
+            instruction: Samples.jamoInstruction,
+            jamo: items(Samples.jamo),
+            targetOrder: Samples.jamo,
+            composedSyllable: Samples.syllable,
+            example: Samples.jamoExample,
+            layoutExamples: Samples.jamoLayoutExamples,
+            art: Samples.jamoArt,
+            showComposed: showComposed,
+            onCheck: (ids) {
+              result = ids;
+              reveal.value = ids.join() == Samples.jamo.join();
+            },
+          ),
         ),
       );
       final composed = find.descendant(
@@ -242,6 +269,7 @@ void main() {
         matching: find.text(Samples.syllable),
       );
       expect(composed, findsNothing);
+      expect(find.text(Samples.syllable), findsOneWidget);
       expect(tester.widget<FilledButton>(check).onPressed, isNull);
       for (final (index, jamo) in Samples.jamo.indexed) {
         final start = tester.getCenter(find.byKey(ValueKey('jamo-$jamo')));
@@ -253,10 +281,19 @@ void main() {
         await tester.pump();
         await gesture.up();
         await tester.pumpAndSettle();
-        expect(composed, index == 2 ? findsOneWidget : findsNothing);
+        expect(composed, findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('jamo-slot-$index')),
+            matching: find.text(jamo),
+          ),
+          findsOneWidget,
+        );
       }
       await tester.tap(check);
       expect(result, Samples.jamo);
+      await tester.pumpAndSettle();
+      expect(composed, findsOneWidget);
     },
   );
 

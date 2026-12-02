@@ -20,6 +20,7 @@ class SyllableBuildRenderer extends StatelessWidget {
     required this.onCheck,
     required this.example,
     required this.layoutExamples,
+    this.showComposed = false,
     this.layout = JamoLayout.leftRight,
     this.art,
   }) : assert(targetOrder.length == 2 || targetOrder.length == 3);
@@ -28,6 +29,9 @@ class SyllableBuildRenderer extends StatelessWidget {
   final List<ExerciseItem> jamo;
   final List<String> targetOrder;
   final String composedSyllable;
+
+  /// Set by the caller after checking a correct answer.
+  final bool showComposed;
   final ValueChanged<List<String>> onCheck;
   final String example;
   final List<String> layoutExamples;
@@ -41,11 +45,6 @@ class SyllableBuildRenderer extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<TokenSelectionCubit>();
         final items = {for (final item in jamo) item.id: item.label};
-        final matches =
-            state.complete &&
-            targetOrder.asMap().entries.every(
-              (entry) => entry.value == state.slots[entry.key],
-            );
         Widget slot(int index) {
           final id = state.slots[index];
           return DragTarget<String>(
@@ -111,14 +110,11 @@ class SyllableBuildRenderer extends StatelessWidget {
                 dimension: 132,
                 child: LearningCard(
                   padding: const EdgeInsets.all(5),
-                  child: matches
-                      ? InkWell(
-                          onTap: () => cubit.remove(targetOrder.length - 1),
-                          child: Center(
-                            child: Text(
-                              composedSyllable,
-                              style: Theme.of(context).textTheme.displayMedium,
-                            ),
+                  child: showComposed && state.complete
+                      ? Center(
+                          child: Text(
+                            composedSyllable,
+                            style: Theme.of(context).textTheme.displayMedium,
                           ),
                         )
                       : Column(

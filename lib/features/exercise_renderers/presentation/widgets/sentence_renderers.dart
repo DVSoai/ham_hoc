@@ -16,6 +16,7 @@ class ArrangeSentenceRenderer extends StatelessWidget {
     super.key,
     required this.prompt,
     required this.words,
+    this.distractors = const [],
     required this.onCheck,
     this.art,
     this.random,
@@ -23,6 +24,7 @@ class ArrangeSentenceRenderer extends StatelessWidget {
 
   final String prompt;
   final List<ExerciseItem> words;
+  final List<ExerciseItem> distractors;
   final String? art;
   final ValueChanged<List<String>> onCheck;
   final Random? random;
@@ -31,7 +33,7 @@ class ArrangeSentenceRenderer extends StatelessWidget {
   Widget build(BuildContext context) => _SentenceBuilder(
     title: 'Sắp xếp câu',
     prompt: prompt,
-    words: words,
+    words: [...words, ...distractors],
     art: art,
     onCheck: onCheck,
     random: random,
@@ -43,6 +45,7 @@ class TranslateChooseRenderer extends StatelessWidget {
     super.key,
     required this.prompt,
     required this.words,
+    this.distractors = const [],
     required this.onCheck,
     this.art,
     this.random,
@@ -50,6 +53,7 @@ class TranslateChooseRenderer extends StatelessWidget {
 
   final String prompt;
   final List<ExerciseItem> words;
+  final List<ExerciseItem> distractors;
   final String? art;
   final ValueChanged<List<String>> onCheck;
   final Random? random;
@@ -58,7 +62,7 @@ class TranslateChooseRenderer extends StatelessWidget {
   Widget build(BuildContext context) => _SentenceBuilder(
     title: 'Dịch câu',
     prompt: prompt,
-    words: words,
+    words: [...words, ...distractors],
     art: art,
     onCheck: onCheck,
     random: random,
@@ -95,9 +99,7 @@ class _SentenceBuilder extends StatelessWidget {
           final selected = state.selected;
           return ExerciseLayout(
             title: title,
-            onCheck: state.complete && selected.length == shuffled.length
-                ? () => onCheck(selected)
-                : null,
+            onCheck: state.complete ? () => onCheck(selected) : null,
             children: [
               LearningCard(
                 tint: AppColors.indigoSoft,

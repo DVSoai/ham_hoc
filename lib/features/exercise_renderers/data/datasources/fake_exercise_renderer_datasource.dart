@@ -11,7 +11,8 @@ abstract final class FakeExerciseRendererDatasource {
   ];
 
   static const arrangePrompt = 'Tôi là học sinh.';
-  static const arrangeWords = ['저는', '학생', '이에요'];
+  static const arrangeWords = ['저는', '학생이에요.'];
+  static const arrangeDistractors = ['학생예요.'];
   static const arrangeArt = 'exercise_student';
 
   static const translatePrompt = 'Tôi thích tiếng Hàn.';
@@ -25,9 +26,9 @@ abstract final class FakeExerciseRendererDatasource {
   static const particleArt = 'exercise_student';
 
   static const conjugateInstruction =
-      'Chọn dạng đúng của động từ “좋아하다” (thích) ở thì hiện tại để hoàn thành câu.';
+      'Chọn dạng đúng của động từ “좋아하다” (thích) ở thì hiện tại, dạng lịch sự -아요/어요, để hoàn thành câu.';
   static const conjugateSentence = '저는 한국어를 ______.';
-  static const conjugations = ['좋아해요', '좋아해', '좋아했다', '좋아할 거예요'];
+  static const conjugations = ['좋아해요', '좋아하요', '좋아했어요', '좋아할 거예요'];
   static const conjugateHint =
       'Gợi ý: Thì hiện tại, dạng lịch sự kết thúc bằng -아요/-어요 (tùy nguyên âm).';
   static const conjugateArt = 'exercise_conjugation_learner';
