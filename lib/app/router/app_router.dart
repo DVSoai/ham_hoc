@@ -4,8 +4,11 @@ import 'package:flutter/foundation.dart' show Key;
 import '../../features/daily_goal/presentation/pages/daily_goal_page.dart';
 import '../../features/flashcard/presentation/pages/flashcard_page.dart';
 import '../../features/grammar/presentation/pages/grammar_page.dart';
-import '../../features/hangul/presentation/pages/hangul_page.dart';
+import '../../features/hangul/presentation/pages/alphabet_hub_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/ipa/presentation/pages/ipa_page.dart';
+import '../../features/review/presentation/pages/review_page.dart';
+import '../../shared/domain/entities/course.dart';
 import '../../features/lesson_player/presentation/pages/lesson_player_page.dart';
 import '../../features/lesson_result/presentation/pages/lesson_result_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -27,9 +30,22 @@ part 'app_router.gr.dart';
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
   static const homeTab = EmptyShellRoute('HomeTab');
-  static const alphabetTab = EmptyShellRoute('AlphabetTab');
+  static const reviewTab = EmptyShellRoute('ReviewTab');
   static const wordbookTab = EmptyShellRoute('WordbookTab');
   static const profileTab = EmptyShellRoute('ProfileTab');
+
+  static PageRouteInfo alphabetFor(Course course) => switch (course) {
+    Course.korean => const AlphabetHubRoute(),
+    Course.chinese => const PinyinRoute(),
+    Course.english => const IpaRoute(),
+  };
+
+  static PageRouteInfo? alphabetAtPath(String path) => switch (path) {
+    '/hangul' => const AlphabetHubRoute(),
+    '/pinyin' => const PinyinRoute(),
+    '/ipa' => const IpaRoute(),
+    _ => null,
+  };
 
   @override
   List<AutoRoute> get routes => [
@@ -47,12 +63,17 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           path: '',
           page: homeTab.page,
-          children: [AutoRoute(path: '', page: HomeRoute.page)],
+          children: [
+            AutoRoute(path: '', page: HomeRoute.page, initial: true),
+            AutoRoute(path: 'hangul', page: AlphabetHubRoute.page),
+            AutoRoute(path: 'pinyin', page: PinyinRoute.page),
+            AutoRoute(path: 'ipa', page: IpaRoute.page),
+          ],
         ),
         AutoRoute(
-          path: 'hangul',
-          page: alphabetTab.page,
-          children: [AutoRoute(path: '', page: HangulRoute.page)],
+          path: 'review',
+          page: reviewTab.page,
+          children: [AutoRoute(path: '', page: ReviewRoute.page)],
         ),
         AutoRoute(
           path: 'wordbook',
@@ -70,7 +91,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/grammar', page: GrammarRoute.page),
     AutoRoute(path: '/lesson-player', page: LessonPlayerRoute.page),
     AutoRoute(path: '/lesson-result', page: LessonResultRoute.page),
-    AutoRoute(path: '/pinyin', page: PinyinRoute.page),
     AutoRoute(path: '/writing', page: WritingRoute.page),
     AutoRoute(path: '/story', page: StoryRoute.page),
     AutoRoute(path: '/flashcard', page: FlashcardRoute.page),

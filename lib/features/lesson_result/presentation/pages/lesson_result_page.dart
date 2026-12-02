@@ -8,7 +8,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/router/app_router.dart';
+import '../../../../app/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/lesson_result_content.dart';
 

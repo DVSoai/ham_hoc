@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/di/injector.dart';
+import '../../app/di/injector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/services/pronunciation_service.dart';
-import '../../shared/data/datasources/local_learning_preferences.dart';
+import '../../shared/presentation/course/active_course_cubit.dart';
 import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import 'app_toast.dart';
 import 'content_loading.dart';
@@ -211,33 +211,47 @@ class PronunciationButton extends StatelessWidget {
     required this.locale,
     this.size = 42,
     this.tooltip = 'Nghe phát âm',
+    this.label,
   });
 
   final String text;
   final String locale;
   final String tooltip;
+  final String? label;
   final double size;
 
   Future<void> _play(BuildContext context) async {
-    final preferences = sl<LocalLearningPreferences>();
-    if (!preferences.sound) return;
+    final preferences = context.read<ActiveCourseCubit>();
+    if (!preferences.state.sound) return;
     if (await sl<PronunciationService>().speak(text, locale)) return;
-    if (!context.mounted || !preferences.sound) return;
+    if (!context.mounted || !preferences.state.sound) return;
     AppToast.warning('Thiết bị chưa có giọng đọc cho ngôn ngữ này.');
   }
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: AppColors.indigoSoft,
-      fixedSize: Size.square(size),
-      minimumSize: Size.square(size),
-      padding: EdgeInsets.zero,
-    ),
-    onPressed: () => _play(context),
-    icon: const Icon(LucideIcons.volume2, color: AppColors.indigo),
-  );
+  Widget build(BuildContext context) {
+    if (label case final text?) {
+      return Tooltip(
+        message: tooltip,
+        child: OutlinedButton.icon(
+          onPressed: () => _play(context),
+          icon: const Icon(LucideIcons.play, size: 15),
+          label: Text(text),
+        ),
+      );
+    }
+    return IconButton(
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.indigoSoft,
+        fixedSize: Size.square(size),
+        minimumSize: Size.square(size),
+        padding: EdgeInsets.zero,
+      ),
+      onPressed: () => _play(context),
+      icon: const Icon(LucideIcons.volume2, color: AppColors.indigo),
+    );
+  }
 }
 
 class LearningBrand extends StatelessWidget {

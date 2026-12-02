@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 class WordbookEntry {
   const WordbookEntry({
@@ -10,7 +10,7 @@ class WordbookEntry {
     this.illustration,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final String word;
   final String romanization;
   final String meaning;

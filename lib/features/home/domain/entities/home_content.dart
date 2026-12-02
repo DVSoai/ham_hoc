@@ -1,35 +1,31 @@
 final class HomeContent {
   const HomeContent({
-    required this.language,
     required this.greeting,
     required this.level,
     required this.unit,
     required this.unitName,
-    required this.unitCompleted,
-    required this.unitTotal,
-    required this.streakDays,
-    required this.hearts,
-    required this.xp,
+    required this.currentLesson,
+    required this.lessons,
     required this.gems,
     required this.todayXp,
-    required this.goalXp,
-    required this.path,
+    required this.reviewDue,
+    required this.topics,
+    this.reviewDestination,
+    this.shortcuts = const [],
   });
 
-  final String language;
   final String greeting;
   final String level;
   final int unit;
   final String unitName;
-  final int unitCompleted;
-  final int unitTotal;
-  final int streakDays;
-  final int hearts;
-  final int xp;
+  final int currentLesson;
+  final List<LearningPathEntry> lessons;
   final int gems;
   final int todayXp;
-  final int goalXp;
-  final List<LearningPathEntry> path;
+  final int reviewDue;
+  final List<String> topics;
+  final LearningPathDestination? reviewDestination;
+  final List<HomeShortcut> shortcuts;
 }
 
 final class LearningPathEntry {
@@ -37,11 +33,22 @@ final class LearningPathEntry {
     required this.title,
     required this.status,
     this.destination,
+    this.romanization,
+    this.description,
   });
 
   final String title;
   final LessonStatus status;
   final LearningPathDestination? destination;
+  final String? romanization;
+  final String? description;
+}
+
+final class HomeShortcut {
+  const HomeShortcut(this.label, this.destination);
+
+  final String label;
+  final LearningPathDestination destination;
 }
 
 enum LessonStatus { completed, current, available, locked }
@@ -53,4 +60,5 @@ enum LearningPathDestination {
   practice,
   story,
   review,
+  learningPath,
 }

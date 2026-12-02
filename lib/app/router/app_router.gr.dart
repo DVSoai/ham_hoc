@@ -11,6 +11,22 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [AlphabetHubPage]
+class AlphabetHubRoute extends PageRouteInfo<void> {
+  const AlphabetHubRoute({List<PageRouteInfo>? children})
+    : super(AlphabetHubRoute.name, initialChildren: children);
+
+  static const String name = 'AlphabetHubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AlphabetHubPage();
+    },
+  );
+}
+
+/// generated route for
 /// [DailyGoalPage]
 class DailyGoalRoute extends PageRouteInfo<DailyGoalRouteArgs> {
   DailyGoalRoute({
@@ -92,22 +108,6 @@ class GrammarRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [HangulPage]
-class HangulRoute extends PageRouteInfo<void> {
-  const HangulRoute({List<PageRouteInfo>? children})
-    : super(HangulRoute.name, initialChildren: children);
-
-  static const String name = 'HangulRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const HangulPage();
-    },
-  );
-}
-
-/// generated route for
 /// [HomePage]
 class HomeRoute extends PageRouteInfo<void> {
   const HomeRoute({List<PageRouteInfo>? children})
@@ -119,6 +119,22 @@ class HomeRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const HomePage();
+    },
+  );
+}
+
+/// generated route for
+/// [IpaPage]
+class IpaRoute extends PageRouteInfo<void> {
+  const IpaRoute({List<PageRouteInfo>? children})
+    : super(IpaRoute.name, initialChildren: children);
+
+  static const String name = 'IpaRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IpaPage();
     },
   );
 }
@@ -280,6 +296,22 @@ class ProfileRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const ProfilePage();
+    },
+  );
+}
+
+/// generated route for
+/// [ReviewPage]
+class ReviewRoute extends PageRouteInfo<void> {
+  const ReviewRoute({List<PageRouteInfo>? children})
+    : super(ReviewRoute.name, initialChildren: children);
+
+  static const String name = 'ReviewRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReviewPage();
     },
   );
 }

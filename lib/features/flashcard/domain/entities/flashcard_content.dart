@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 final class FlashcardContent {
   const FlashcardContent({
@@ -11,7 +11,7 @@ final class FlashcardContent {
     required this.total,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final String word;
   final String illustration;
   final String romanization;

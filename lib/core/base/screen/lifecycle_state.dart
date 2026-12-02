@@ -1,7 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../router/app_route_observer.dart';
+import 'app_route_observer.dart';
 
 /// State có sẵn vòng đời app (pause/resume) và vòng đời route
 /// (didPushNext/didPopNext qua [appRouteObserver]).

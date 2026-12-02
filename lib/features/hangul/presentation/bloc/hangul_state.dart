@@ -1,13 +1,13 @@
 import 'package:equatable/equatable.dart';
 
-import '../models/hangul_tab.dart';
+import '../../../../shared/domain/entities/course.dart';
 
 final class HangulState extends Equatable {
-  const HangulState({this.activeTab = HangulTab.consonants});
+  const HangulState({this.activeTab = AlphabetSection.consonants});
 
-  final HangulTab activeTab;
+  final AlphabetSection activeTab;
 
-  HangulState copyWith({HangulTab? activeTab}) =>
+  HangulState copyWith({AlphabetSection? activeTab}) =>
       HangulState(activeTab: activeTab ?? this.activeTab);
 
   @override

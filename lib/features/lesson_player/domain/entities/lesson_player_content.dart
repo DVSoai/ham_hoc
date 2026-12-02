@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/domain/entities/learning_answer.dart';
 
 final class LessonPlayerContent {
@@ -13,7 +13,7 @@ final class LessonPlayerContent {
     required this.answers,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final int number;
   final int total;
   final int hearts;

@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../shared/presentation/course/active_course_scope.dart';
+
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
@@ -18,6 +20,14 @@ import '../../domain/entities/flashcard_content.dart';
 @RoutePage()
 class FlashcardPage extends StatelessWidget {
   const FlashcardPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const ActiveCourseScope(child: _CoursePage());
+}
+
+class _CoursePage extends StatelessWidget {
+  const _CoursePage();
 
   @override
   Widget build(BuildContext context) => BlocProvider(

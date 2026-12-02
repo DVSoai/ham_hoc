@@ -1,4 +1,4 @@
-import '../../../../shared/domain/entities/course_language.dart';
+import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/domain/entities/learning_answer.dart';
 
 final class StoryContent {
@@ -24,7 +24,7 @@ final class DialogueLine {
     required this.translation,
   });
 
-  final CourseLanguage language;
+  final Course language;
   final String speaker;
   final String original;
   final String romanization;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/di/injector.dart';
+import '../../app/di/injector.dart';
 import '../../shared/domain/usecases/load_learning_preview.dart';
 import '../../shared/presentation/bloc/learning_preview_cubit.dart';
 import '../../shared/presentation/bloc/learning_preview_state.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../shared/data/datasources/local_learning_preferences.dart';
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 
 import '../models/learning_intent.dart';
 import 'daily_goal_state.dart';
@@ -9,14 +9,14 @@ class DailyGoalCubit extends Cubit<DailyGoalState> {
   DailyGoalCubit(this._preferences)
     : super(
         DailyGoalState(
-          xp: _preferences.goalXp,
-          reminder: _preferences.reminders,
-          hour: _preferences.reminderMinutes ~/ 60,
-          minute: _preferences.reminderMinutes % 60,
+          xp: _preferences.state.goalXp,
+          reminder: _preferences.state.reminders,
+          hour: _preferences.state.reminderMinutes ~/ 60,
+          minute: _preferences.state.reminderMinutes % 60,
         ),
       );
 
-  final LocalLearningPreferences _preferences;
+  final ActiveCourseCubit _preferences;
 
   Future<void> save({required bool xpSettings}) async {
     if (xpSettings) {
@@ -26,7 +26,7 @@ class DailyGoalCubit extends Cubit<DailyGoalState> {
         state.reminder,
       );
     } else {
-      await _preferences.completeOnboarding();
+      await _preferences.completeOnboarding(state.intent.name);
     }
   }
 

@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../shared/data/datasources/supabase_initializer.dart';
-import '../di/injector.dart';
-import '../localization/app_locales.dart';
+import '../shared/data/datasources/supabase_initializer.dart';
+import 'di/injector.dart';
+import '../core/localization/app_locales.dart';
 
 Future<void> bootstrap(Widget Function() appBuilder) async {
   WidgetsFlutterBinding.ensureInitialized();

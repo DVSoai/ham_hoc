@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../shared/presentation/course/active_course_scope.dart';
+
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/content_loading.dart';
 import '../../../../common/widgets/i_list_view.dart';
@@ -12,8 +14,8 @@ import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/di/injector.dart';
-import '../../../../core/router/app_router.dart';
+import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_router.dart';
 import '../../domain/usecases/get_wordbook_page.dart';
 import '../bloc/wordbook_cubit.dart';
 import '../bloc/wordbook_state.dart';
@@ -21,6 +23,14 @@ import '../bloc/wordbook_state.dart';
 @RoutePage()
 class WordbookPage extends StatelessWidget {
   const WordbookPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const ActiveCourseScope(child: _CoursePage());
+}
+
+class _CoursePage extends StatelessWidget {
+  const _CoursePage();
 
   @override
   Widget build(BuildContext context) => BlocProvider(

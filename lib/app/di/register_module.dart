@@ -23,6 +23,8 @@ import '../../features/hangul/data/datasources/fake_hangul_datasource.dart';
 import '../../features/hangul/domain/entities/hangul_content.dart';
 import '../../features/pinyin/data/datasources/fake_pinyin_datasource.dart';
 import '../../features/pinyin/domain/entities/pinyin_content.dart';
+import '../../features/ipa/data/datasources/fake_ipa_datasource.dart';
+import '../../features/ipa/domain/entities/ipa_content.dart';
 import '../../features/lesson_player/data/datasources/fake_lesson_player_datasource.dart';
 import '../../features/lesson_player/domain/entities/lesson_player_content.dart';
 import '../../features/story/data/datasources/fake_story_datasource.dart';
@@ -32,6 +34,8 @@ import '../../features/lesson_result/domain/entities/lesson_result_content.dart'
 import '../../features/profile/data/datasources/fake_profile_datasource.dart';
 import '../../features/profile/domain/entities/profile_content.dart';
 import '../../features/home/data/datasources/fake_home_datasource.dart';
+import '../../features/home/data/datasources/fake_chinese_home_datasource.dart';
+import '../../features/home/data/datasources/fake_english_home_datasource.dart';
 import '../../features/home/domain/entities/home_content.dart';
 import '../../features/writing/data/datasources/fake_writing_datasource.dart';
 import '../../features/writing/domain/entities/writing_content.dart';
@@ -40,19 +44,40 @@ import '../../features/wordbook/domain/repositories/wordbook_repository.dart';
 import '../../features/wordbook/data/repositories/preview_wordbook_repository.dart';
 import '../../features/wordbook/domain/usecases/get_wordbook_page.dart';
 import '../../shared/data/repositories/sample_learning_preview_repository.dart';
+import '../../shared/data/repositories/course_learning_preview_repository.dart';
+import '../../shared/domain/entities/course.dart';
 import '../../shared/domain/repositories/learning_preview_repository.dart';
 import '../../shared/domain/usecases/load_learning_preview.dart';
 import '../router/app_router.dart';
+import '../../shared/domain/repositories/learning_preferences_repository.dart';
+import '../../shared/domain/usecases/manage_learning_preferences.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  LearningPreviewRepository<IpaContent> get ipaRepository =>
+      const SampleLearningPreviewRepository(FakeIpaDatasource());
+
+  @lazySingleton
+  LoadLearningPreview<IpaContent> ipaContent(
+    LearningPreviewRepository<IpaContent> repository,
+  ) => LoadLearningPreview(repository);
+
+  @lazySingleton
+  ManageLearningPreferences learningPreferences(
+    LearningPreferencesRepository repository,
+  ) => ManageLearningPreferences(repository);
+
   @preResolve
   Future<SharedPreferences> get sharedPreferences =>
       SharedPreferences.getInstance();
 
   @lazySingleton
-  WordbookRepository get wordbookRepository =>
-      const PreviewWordbookRepository(FakeWordbookDatasource());
+  WordbookRepository wordbookRepository(
+    LearningPreferencesRepository preferences,
+  ) => PreviewWordbookRepository(preferences, const {
+    Course.korean: FakeWordbookDatasource(),
+  });
 
   @lazySingleton
   GetWordbookPage wordbookPage(WordbookRepository repository) =>
@@ -103,10 +128,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<FlashcardContent> get flashcardRepository =>
-      const SampleLearningPreviewRepository<FlashcardContent>(
-        FakeFlashcardDatasource(),
-      );
+  LearningPreviewRepository<FlashcardContent> flashcardRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeFlashcardDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<FlashcardContent> flashcardContent(
@@ -126,9 +152,7 @@ abstract class RegisterModule {
 
   @lazySingleton
   LearningPreviewRepository<HangulContent> get hangulRepository =>
-      const SampleLearningPreviewRepository<HangulContent>(
-        FakeHangulDatasource(),
-      );
+      const SampleLearningPreviewRepository(FakeHangulDatasource());
 
   @lazySingleton
   LoadLearningPreview<HangulContent> hangulContent(
@@ -180,10 +204,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<ProfileContent> get profileRepository =>
-      const SampleLearningPreviewRepository<ProfileContent>(
-        FakeProfileDatasource(),
-      );
+  LearningPreviewRepository<ProfileContent> profileRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeProfileDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<ProfileContent> profileContent(
@@ -191,8 +216,13 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<HomeContent> get homeRepository =>
-      const SampleLearningPreviewRepository<HomeContent>(FakeHomeDatasource());
+  LearningPreviewRepository<HomeContent> homeRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeHomeDatasource(),
+    Course.chinese: FakeChineseHomeDatasource(),
+    Course.english: FakeEnglishHomeDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<HomeContent> homeContent(
@@ -222,10 +252,11 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<LearningPathContent> get learningPathRepository =>
-      const SampleLearningPreviewRepository<LearningPathContent>(
-        FakeLearningPathDatasource(),
-      );
+  LearningPreviewRepository<LearningPathContent> learningPathRepository(
+    LearningPreferencesRepository preferences,
+  ) => CourseLearningPreviewRepository(preferences, const {
+    Course.korean: FakeLearningPathDatasource(),
+  });
 
   @lazySingleton
   LoadLearningPreview<LearningPathContent> learningPathContent(

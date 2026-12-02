@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/di/injector.dart';
-import '../../../../shared/data/datasources/local_learning_preferences.dart';
+import '../../../../shared/presentation/course/active_course_cubit.dart';
 
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/learning_actions.dart';
@@ -13,7 +12,7 @@ import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_app_bar.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/router/app_router.dart';
+import '../../../../app/router/app_router.dart';
 import '../bloc/daily_goal_cubit.dart';
 import '../bloc/daily_goal_state.dart';
 import '../models/daily_goal_option.dart';
@@ -28,7 +27,7 @@ class DailyGoalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => DailyGoalCubit(sl<LocalLearningPreferences>()),
+    create: (context) => DailyGoalCubit(context.read<ActiveCourseCubit>()),
     child: BlocBuilder<DailyGoalCubit, DailyGoalState>(
       builder: (context, state) {
         final cubit = context.read<DailyGoalCubit>();
