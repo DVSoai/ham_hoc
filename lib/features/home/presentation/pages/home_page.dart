@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../common/widgets/app_toast.dart';
 import '../../../../common/widgets/course_reference.dart';
+import '../../../../common/widgets/learning_actions.dart';
 import '../../../../common/widgets/learning_widgets.dart';
 import '../../../../core/base/screen/app_background.dart';
 import '../../../../core/base/screen/base_scaffold.dart';
@@ -242,6 +243,12 @@ class HomePage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  LearningActionTile(
+                    label: 'Bảng chữ',
+                    icon: LucideIcons.languages,
+                    onTap: () =>
+                        context.router.push(AppRouter.alphabetFor(course)),
+                  ),
                   if (data.shortcuts.isNotEmpty)
                     LearningCard(
                       child: Column(
@@ -310,7 +317,8 @@ void _openDestination(
   LearningPathDestination destination,
 ) {
   if (destination == LearningPathDestination.alphabet) {
-    context.tabsRouter.setActiveIndex(1);
+    final course = context.read<ActiveCourseCubit>().state.activeCourse.course;
+    context.router.push(AppRouter.alphabetFor(course));
     return;
   }
   context.router.root.push(switch (destination) {

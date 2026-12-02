@@ -31,11 +31,22 @@ class _LearningApp extends StatelessWidget {
     theme: AppTheme.light,
     routerConfig: sl<AppRouter>().config(
       navigatorObservers: () => [appRouteObserver],
-      deepLinkBuilder: (link) =>
-          link.path == '/' &&
-              !context.read<ActiveCourseCubit>().state.hasCompletedOnboarding
-          ? DeepLink(const [SplashRoute()])
-          : link,
+      deepLinkBuilder: (link) {
+        if (AppRouter.alphabetAtPath(link.path) case final reference?) {
+          return DeepLink.single(
+            LearningShellRoute(
+              children: [
+                AppRouter.homeTab(children: [const HomeRoute(), reference]),
+              ],
+            ),
+          );
+        }
+        if (link.path == '/' &&
+            !context.read<ActiveCourseCubit>().state.hasCompletedOnboarding) {
+          return DeepLink(const [SplashRoute()]);
+        }
+        return link;
+      },
     ),
     localizationsDelegates: context.localizationDelegates,
     supportedLocales: context.supportedLocales,

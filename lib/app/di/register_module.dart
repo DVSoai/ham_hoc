@@ -151,11 +151,8 @@ abstract class RegisterModule {
   ) => LoadLearningPreview(repository);
 
   @lazySingleton
-  LearningPreviewRepository<HangulContent> hangulRepository(
-    LearningPreferencesRepository preferences,
-  ) => CourseLearningPreviewRepository(preferences, const {
-    Course.korean: FakeHangulDatasource(),
-  });
+  LearningPreviewRepository<HangulContent> get hangulRepository =>
+      const SampleLearningPreviewRepository(FakeHangulDatasource());
 
   @lazySingleton
   LoadLearningPreview<HangulContent> hangulContent(

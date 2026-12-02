@@ -21,7 +21,6 @@ class FakeHomeDatasource extends SampleLearningPreviewSource<HomeContent> {
             HomeShortcut('Lộ trình học', LearningPathDestination.learningPath),
             HomeShortcut('Luyện tập', LearningPathDestination.practice),
             HomeShortcut('Hội thoại', LearningPathDestination.story),
-            HomeShortcut('Bảng Hangul', LearningPathDestination.alphabet),
           ],
 
           lessons: [

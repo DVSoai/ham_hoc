@@ -10,6 +10,7 @@ import '../../../../shared/domain/entities/course.dart';
 import '../../../../shared/presentation/course/course_style.dart';
 import '../../domain/entities/ipa_content.dart';
 
+@RoutePage()
 class IpaPage extends StatelessWidget {
   const IpaPage({super.key});
 
@@ -36,7 +37,7 @@ class IpaPage extends StatelessWidget {
                 ReferenceHeader(
                   course,
                   'Bảng IPA',
-                  onBack: () => context.tabsRouter.setActiveIndex(0),
+                  onBack: () => context.router.maybePop(),
                 ),
                 for (final group in data.groups)
                   SoundGroup(

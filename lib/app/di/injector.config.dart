@@ -98,6 +98,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.LearningPreviewRepository<_i976.GrammarContent>>(
       () => registerModule.grammarRepository,
     );
+    gh.lazySingleton<_i571.LearningPreviewRepository<_i610.HangulContent>>(
+      () => registerModule.hangulRepository,
+    );
     gh.lazySingleton<_i571.LearningPreviewRepository<_i512.PinyinContent>>(
       () => registerModule.pinyinRepository,
     );
@@ -185,11 +188,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i571.LearningPreviewRepository<_i78.FlashcardContent>>(
       () => registerModule.flashcardRepository(
-        gh<_i191.LearningPreferencesRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i571.LearningPreviewRepository<_i610.HangulContent>>(
-      () => registerModule.hangulRepository(
         gh<_i191.LearningPreferencesRepository>(),
       ),
     );

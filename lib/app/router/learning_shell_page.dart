@@ -13,9 +13,10 @@ class LearningShellPage extends StatelessWidget {
   Widget build(BuildContext context) => AutoTabsRouter(
     // Flutter NavigatorObservers can be attached to only one Navigator.
     inheritNavigatorObservers: false,
+    homeIndex: 0,
     routes: [
       AppRouter.homeTab(),
-      AppRouter.alphabetTab(),
+      AppRouter.reviewTab(),
       AppRouter.wordbookTab(),
       AppRouter.profileTab(),
     ],
@@ -28,17 +29,14 @@ class LearningShellPage extends StatelessWidget {
             selectedIndex: tabs.activeIndex,
             onDestinationSelected: tabs.setActiveIndex,
             destinations: const [
+              NavigationDestination(icon: Icon(LucideIcons.home), label: 'Học'),
               NavigationDestination(
-                icon: Icon(LucideIcons.home),
-                label: 'Trang chủ',
+                icon: Icon(LucideIcons.repeat2),
+                label: 'Ôn tập',
               ),
               NavigationDestination(
                 icon: Icon(LucideIcons.bookOpen),
-                label: 'Học',
-              ),
-              NavigationDestination(
-                icon: Icon(LucideIcons.book),
-                label: 'Sổ từ',
+                label: 'Từ vựng',
               ),
               NavigationDestination(
                 icon: Icon(LucideIcons.user),

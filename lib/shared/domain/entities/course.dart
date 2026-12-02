@@ -7,10 +7,12 @@ final class CourseConfig {
     required this.accent,
     required this.hasTones,
     required this.alphabetSections,
+    this.hasFlashcards = false,
   });
 
   final int accent;
   final bool hasTones;
+  final bool hasFlashcards;
   final List<AlphabetSection> alphabetSections;
 }
 
@@ -33,6 +35,7 @@ enum Course {
     CourseStatus.published,
     CourseConfig(
       accent: 0xFFD85B87,
+      hasFlashcards: true,
       hasTones: false,
       alphabetSections: [
         AlphabetSection.consonants,

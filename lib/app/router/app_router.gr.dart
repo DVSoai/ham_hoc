@@ -124,6 +124,22 @@ class HomeRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [IpaPage]
+class IpaRoute extends PageRouteInfo<void> {
+  const IpaRoute({List<PageRouteInfo>? children})
+    : super(IpaRoute.name, initialChildren: children);
+
+  static const String name = 'IpaRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IpaPage();
+    },
+  );
+}
+
+/// generated route for
 /// [LearningPathPage]
 class LearningPathRoute extends PageRouteInfo<void> {
   const LearningPathRoute({List<PageRouteInfo>? children})
@@ -238,51 +254,18 @@ class OnboardingRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [PinyinPage]
-class PinyinRoute extends PageRouteInfo<PinyinRouteArgs> {
-  PinyinRoute({
-    Key? key,
-    bool inAlphabetHub = false,
-    List<PageRouteInfo>? children,
-  }) : super(
-         PinyinRoute.name,
-         args: PinyinRouteArgs(key: key, inAlphabetHub: inAlphabetHub),
-         initialChildren: children,
-       );
+class PinyinRoute extends PageRouteInfo<void> {
+  const PinyinRoute({List<PageRouteInfo>? children})
+    : super(PinyinRoute.name, initialChildren: children);
 
   static const String name = 'PinyinRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<PinyinRouteArgs>(
-        orElse: () => const PinyinRouteArgs(),
-      );
-      return PinyinPage(key: args.key, inAlphabetHub: args.inAlphabetHub);
+      return const PinyinPage();
     },
   );
-}
-
-class PinyinRouteArgs {
-  const PinyinRouteArgs({this.key, this.inAlphabetHub = false});
-
-  final Key? key;
-
-  final bool inAlphabetHub;
-
-  @override
-  String toString() {
-    return 'PinyinRouteArgs{key: $key, inAlphabetHub: $inAlphabetHub}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! PinyinRouteArgs) return false;
-    return key == other.key && inAlphabetHub == other.inAlphabetHub;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ inAlphabetHub.hashCode;
 }
 
 /// generated route for
@@ -313,6 +296,22 @@ class ProfileRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const ProfilePage();
+    },
+  );
+}
+
+/// generated route for
+/// [ReviewPage]
+class ReviewRoute extends PageRouteInfo<void> {
+  const ReviewRoute({List<PageRouteInfo>? children})
+    : super(ReviewRoute.name, initialChildren: children);
+
+  static const String name = 'ReviewRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReviewPage();
     },
   );
 }

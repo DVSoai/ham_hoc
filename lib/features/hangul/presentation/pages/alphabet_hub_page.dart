@@ -10,11 +10,7 @@ import '../../../../core/base/screen/base_scaffold.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/domain/entities/course.dart';
-import '../../../../shared/domain/repositories/learning_preferences_repository.dart';
-import '../../../../shared/presentation/course/active_course_cubit.dart';
 import '../../../../shared/presentation/course/course_style.dart';
-import '../../../ipa/presentation/pages/ipa_page.dart';
-import '../../../pinyin/presentation/pages/pinyin_page.dart';
 import '../../domain/entities/hangul_content.dart';
 import '../bloc/hangul_cubit.dart';
 import '../bloc/hangul_state.dart';
@@ -22,22 +18,6 @@ import '../bloc/hangul_state.dart';
 @RoutePage()
 class AlphabetHubPage extends StatelessWidget {
   const AlphabetHubPage({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<ActiveCourseCubit, LearningPreferences>(
-        buildWhen: (previous, current) =>
-            previous.activeCourse.course != current.activeCourse.course,
-        builder: (context, state) => switch (state.activeCourse.course) {
-          Course.english => const IpaPage(),
-          Course.chinese => const PinyinPage(inAlphabetHub: true),
-          Course.korean => const _HangulReference(),
-        },
-      );
-}
-
-class _HangulReference extends StatelessWidget {
-  const _HangulReference();
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +44,7 @@ class _HangulReference extends StatelessWidget {
                         ReferenceHeader(
                           course,
                           'Bảng Hangul (${course.label})',
-                          onBack: () => context.tabsRouter.setActiveIndex(0),
+                          onBack: () => context.router.maybePop(),
                         ),
                         Wrap(
                           spacing: 8,

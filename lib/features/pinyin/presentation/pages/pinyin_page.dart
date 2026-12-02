@@ -13,8 +13,7 @@ import '../../domain/entities/pinyin_content.dart';
 
 @RoutePage()
 class PinyinPage extends StatelessWidget {
-  const PinyinPage({super.key, this.inAlphabetHub = false});
-  final bool inAlphabetHub;
+  const PinyinPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +38,7 @@ class PinyinPage extends StatelessWidget {
                 ReferenceHeader(
                   course,
                   'Bảng Pinyin',
-                  onBack: inAlphabetHub
-                      ? () => context.tabsRouter.setActiveIndex(0)
-                      : () => context.router.maybePop(),
+                  onBack: () => context.router.maybePop(),
                 ),
                 SoundGroup(
                   title: '4 thanh điệu',
