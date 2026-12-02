@@ -25,9 +25,11 @@ class LearningPreviewBody<T> extends StatelessWidget {
     super.key,
     required this.blocks,
     required this.builder,
+    this.unavailable,
   });
 
   final List<SkeletonBlock> blocks;
+  final Widget? unavailable;
   final Widget Function(T data) builder;
 
   @override
@@ -37,7 +39,9 @@ class LearningPreviewBody<T> extends StatelessWidget {
           if (state.data case final data? when state.isSuccess) {
             return builder(data);
           }
-          if (state.isUnavailable) return const ContentUnavailable();
+          if (state.isUnavailable) {
+            return unavailable ?? const ContentUnavailable();
+          }
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: state.isFailure
