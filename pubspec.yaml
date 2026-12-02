@@ -34,6 +34,8 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   flutter_secure_storage: ^11.2.0
   package_info_plus: ^10.2.2
+  unorm_dart: ^0.3.4
+  audioplayers: ^6.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -49,6 +51,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/translations/
+    - assets/content/vi-ko/
+    - assets/content/vi-ko/l0_u1/
+    - assets/content/vi-ko/l1_u1/
+    - assets/content/vi-ko/l1_u3/
     - assets/images/
     - assets/images/design/
     - assets/images/flags/

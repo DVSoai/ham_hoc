@@ -10,6 +10,21 @@ class FakeLearningStatisticsDatasource implements LearningResourcesRepository {
   static const _maxHearts = 5;
   int _hearts = _maxHearts;
   int _gems = 120;
+  int _xp = 120;
+  int _streak = 3;
+  DateTime? _lastLessonDay;
+
+  @override
+  void awardLessonXp(int xp) {
+    _xp += xp;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final lastDay = _lastLessonDay;
+    if (lastDay != null && today != lastDay) {
+      _streak = today.difference(lastDay).inDays == 1 ? _streak + 1 : 1;
+    }
+    _lastLessonDay = today;
+  }
 
   @override
   int get hearts => _hearts;
@@ -32,7 +47,7 @@ class FakeLearningStatisticsDatasource implements LearningResourcesRepository {
   }
 
   LearningStatistics get account =>
-      const LearningStatistics(accountXp: 120, streakDays: 3);
+      LearningStatistics(accountXp: _xp, streakDays: _streak);
 
   Enrollment enrollmentFor(Course course) =>
       _sampleEnrollments[course] ??

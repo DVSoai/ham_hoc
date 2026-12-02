@@ -10,6 +10,8 @@ Future<void> showLessonFeedback(
   required bool correct,
   required String answer,
   required String explanation,
+  bool awardPerAnswer = true,
+  bool nearCorrect = false,
 }) => showModalBottomSheet<void>(
   context: context,
   isDismissible: false,
@@ -29,13 +31,15 @@ Future<void> showLessonFeedback(
             size: 66,
           ),
           LearningHeading(
-            correct ? 'Chính xác!' : 'Đáp án đúng là…',
+            nearCorrect
+                ? 'Gần đúng — chú ý chính tả'
+                : (correct ? 'Chính xác!' : 'Đáp án đúng là…'),
             centered: true,
             color: correct ? AppColors.success : AppColors.error,
           ),
-          if (correct)
-            const Center(child: LearningChip('+10 XP'))
-          else ...[
+          if (correct && awardPerAnswer)
+            const Center(child: LearningChip('+10 XP')),
+          if (!correct) ...[
             LearningCard(
               tint: AppColors.success.withAlpha(28),
               child: Text(

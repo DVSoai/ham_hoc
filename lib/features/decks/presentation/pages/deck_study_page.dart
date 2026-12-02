@@ -1,3 +1,4 @@
+import '../../../../app/router/app_router.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +47,12 @@ class DeckStudyPage extends StatelessWidget {
                     LearningPrimaryButton(
                       label: 'Hoàn thành',
                       onPressed: () => context.router.pop(true),
+                    ),
+                    LearningSecondaryButton(
+                      label: 'Luyện tập với bộ thẻ',
+                      onPressed: () => context.router.push(
+                        LessonSessionRoute(words: words, deckTitle: title),
+                      ),
                     ),
                   ] else if (word == null)
                     const LearningHeading('Danh sách chưa có từ.')

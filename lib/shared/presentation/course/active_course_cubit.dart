@@ -65,6 +65,8 @@ class ActiveCourseCubit extends Cubit<ActiveCourseState> {
     await _refresh();
   }
 
+  Future<void> refreshStatistics() => _refresh();
+
   Future<void> _refresh() async {
     final version = ++_readVersion;
     final next = await _preferences.read();

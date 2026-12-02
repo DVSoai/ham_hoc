@@ -9,6 +9,7 @@ import 'exercise_items.dart';
 class ChooseWordRenderer extends StatelessWidget {
   const ChooseWordRenderer({
     super.key,
+    this.title,
     required this.meaning,
     required this.options,
     required this.selectedId,
@@ -24,9 +25,11 @@ class ChooseWordRenderer extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onCheck;
 
+  final String? title;
+
   @override
   Widget build(BuildContext context) => _ChoiceExercise(
-    title: 'Chọn từ theo nghĩa',
+    title: title ?? 'Chọn từ theo nghĩa',
     prompts: [
       LearningCard(
         child: Column(
@@ -49,6 +52,7 @@ class ChooseWordRenderer extends StatelessWidget {
 class ListenChooseRenderer extends StatelessWidget {
   const ListenChooseRenderer({
     super.key,
+    this.title,
     required this.options,
     required this.selectedId,
     required this.onSelect,
@@ -61,12 +65,14 @@ class ListenChooseRenderer extends StatelessWidget {
   final String? selectedId;
   final ValueChanged<String> onSelect;
   final VoidCallback onListen;
-  final VoidCallback onListenSlowly;
+  final VoidCallback? onListenSlowly;
   final VoidCallback onCheck;
+
+  final String? title;
 
   @override
   Widget build(BuildContext context) => _ChoiceExercise(
-    title: 'Nghe và chọn',
+    title: title ?? 'Nghe và chọn',
     prompts: [
       Wrap(
         alignment: WrapAlignment.spaceEvenly,
@@ -84,11 +90,12 @@ class ListenChooseRenderer extends StatelessWidget {
             ),
             onPressed: onListen,
           ),
-          OutlinedButton.icon(
-            onPressed: onListenSlowly,
-            icon: const Icon(LucideIcons.turtle),
-            label: const Text('Nghe chậm'),
-          ),
+          if (onListenSlowly != null)
+            OutlinedButton.icon(
+              onPressed: onListenSlowly,
+              icon: const Icon(LucideIcons.turtle),
+              label: const Text('Nghe chậm'),
+            ),
         ],
       ),
     ],
@@ -103,7 +110,9 @@ class ListenChooseRenderer extends StatelessWidget {
 class FillBlankRenderer extends StatelessWidget {
   const FillBlankRenderer({
     super.key,
+    this.title,
     required this.sentence,
+    this.translation,
     required this.options,
     required this.selectedId,
     required this.onSelect,
@@ -111,15 +120,21 @@ class FillBlankRenderer extends StatelessWidget {
   });
 
   final String sentence;
+  final String? translation;
   final List<ExerciseItem> options;
   final String? selectedId;
   final ValueChanged<String> onSelect;
   final VoidCallback onCheck;
 
+  final String? title;
+
   @override
   Widget build(BuildContext context) => _ChoiceExercise(
-    title: 'Điền chỗ trống',
-    prompts: [_SentencePrompt(sentence)],
+    title: title ?? 'Điền chỗ trống',
+    prompts: [
+      _SentencePrompt(sentence),
+      if (translation case final text?) Text(text),
+    ],
     options: options,
     selectedId: selectedId,
     onSelect: onSelect,
@@ -186,13 +201,13 @@ class ConjugateRenderer extends StatelessWidget {
     title: 'Chia động từ (hiện tại)',
     prompts: [
       _SentencePrompt(instruction, art: art, compact: true),
-      _SentencePrompt(sentence),
+      if (sentence.isNotEmpty) _SentencePrompt(sentence),
     ],
     options: options,
     selectedId: selectedId,
     onSelect: onSelect,
     onCheck: onCheck,
-    hint: hint,
+    hint: hint.isEmpty ? null : hint,
   );
 }
 
