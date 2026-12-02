@@ -6,8 +6,6 @@ class FakeProfileDatasource
   const FakeProfileDatasource()
     : super(
         const ProfileContent(
-          name: 'Bạn học',
-
           streakBadge: 'Chăm chỉ 3 ngày',
           unitBadge: 'Hoàn thành Unit 1',
         ),

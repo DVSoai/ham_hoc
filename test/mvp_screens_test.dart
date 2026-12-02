@@ -472,12 +472,7 @@ void main() {
     tester,
   ) async {
     final router = await pumpApp(tester, previewCourse: Course.english);
-    for (final path in [
-      '/learning-path',
-      '/flashcard',
-      '/wordbook',
-      '/profile',
-    ]) {
+    for (final path in ['/learning-path', '/flashcard', '/wordbook']) {
       router.pushPath(path);
       await tester.pumpAndSettle();
       expect(find.text('Đang cập nhật'), findsOneWidget, reason: path);
@@ -486,6 +481,26 @@ void main() {
       await router.maybePop();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('unavailable Profile keeps account and course settings usable', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester, previewCourse: Course.english);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Hồ sơ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bạn học'), findsOneWidget);
+    expect(find.text('120 XP'), findsOneWidget);
+    expect(find.text('Đang cập nhật'), findsOneWidget);
+    expect(find.text('Thử lại'), findsNothing);
+    expect(find.text('Huy hiệu đã đạt'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Ngôn ngữ').hitTestable(), 200);
+    expect(find.text('Mục tiêu ngày'), findsOneWidget);
+    expect(find.text('Nhắc nhở'), findsOneWidget);
+    await tester.tap(find.text('Ngôn ngữ').hitTestable());
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/onboarding');
   });
 
   testWidgets(
