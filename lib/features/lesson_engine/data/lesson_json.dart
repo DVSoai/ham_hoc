@@ -85,6 +85,13 @@ final class ExerciseDecoder {
       prompt: localized(json['prompt']),
       explanation: localized(json['explanation']),
       practices: strings(json['practices']),
+      answerAudio: switch (kind) {
+        ExerciseKind.fillBlank ||
+        ExerciseKind.arrangeSentence ||
+        ExerciseKind.translateChoose ||
+        ExerciseKind.syllableBuild => audio(json['answer_audio']),
+        _ => null,
+      },
     );
     final stem = kind == ExerciseKind.unsupported || json['stem'] == null
         ? null
@@ -108,6 +115,7 @@ final class ExerciseDecoder {
             sense['hanja'],
             sense['hanviet'],
           ].whereType<String>().join(' · '),
+          note: localized(sense['note']),
           examples: json['show_example'] == false
               ? const []
               : _displays(sense['examples']),
@@ -126,6 +134,7 @@ final class ExerciseDecoder {
             audio: audio(symbol['audio']),
           ),
           body: localized(symbol['sound_hint']),
+          note: localized(symbol['note']),
           examples: _displays(json['examples']),
           strokeCount: symbol['stroke_count'] as int?,
         );
@@ -136,7 +145,13 @@ final class ExerciseDecoder {
           meta,
           ExerciseDisplay(_text(json['title'])),
           body: localized(json['body']),
-          pattern: _displays(json['pattern']),
+          pattern: List.unmodifiable([
+            for (final part in array(json['pattern']).map(object))
+              GrammarPatternPart(
+                part['text'] as String,
+                part['role'] as String?,
+              ),
+          ]),
           examples: _displays(json['examples']),
         );
       case ExerciseKind.matchPairs:

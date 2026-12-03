@@ -69,12 +69,14 @@ final class ExerciseMetadata {
     this.prompt,
     this.explanation,
     this.practices = const [],
+    this.answerAudio,
   });
   final String id;
   final ExerciseKind kind;
   final String? prompt;
   final String? explanation;
   final List<String> practices;
+  final ExerciseAudio? answerAudio;
 }
 
 sealed class Exercise {
@@ -97,19 +99,27 @@ final class UnsupportedExercise extends Exercise {
       AnswerVerdict.correct;
 }
 
+final class GrammarPatternPart {
+  const GrammarPatternPart(this.text, this.role);
+  final String text;
+  final String? role;
+}
+
 final class TeachingExercise extends Exercise {
   const TeachingExercise(
     super.metadata,
     this.display, {
     this.body,
+    this.note,
     this.examples = const [],
     this.pattern = const [],
     this.strokeCount,
   });
   final ExerciseDisplay display;
   final String? body;
+  final String? note;
   final List<ExerciseDisplay> examples;
-  final List<ExerciseDisplay> pattern;
+  final List<GrammarPatternPart> pattern;
   final int? strokeCount;
   @override
   bool get graded => false;

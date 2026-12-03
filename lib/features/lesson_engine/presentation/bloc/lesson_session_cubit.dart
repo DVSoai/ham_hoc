@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/domain/repositories/learning_resources_repository.dart';
@@ -105,6 +107,10 @@ final class LessonSessionCubit extends Cubit<LessonSessionState> {
     }
     _audioRequest++;
     _emit(LessonSessionStatus.feedback, verdict: verdict, response: response);
+    final audio = exercise.metadata.answerAudio;
+    if (verdict == AnswerVerdict.correct && audio != null) {
+      unawaited(_play(audio, status: LessonSessionStatus.feedback));
+    }
   }
 
   void continueAfterFeedback() {
@@ -139,9 +145,15 @@ final class LessonSessionCubit extends Cubit<LessonSessionState> {
     }
   }
 
-  Future<void> play(ExerciseAudio audio, {bool slow = false}) async {
-    if (state.audio == LessonAudioStatus.playing ||
-        state.status != LessonSessionStatus.running) {
+  Future<void> play(ExerciseAudio audio, {bool slow = false}) =>
+      _play(audio, slow: slow, status: LessonSessionStatus.running);
+
+  Future<void> _play(
+    ExerciseAudio audio, {
+    bool slow = false,
+    required LessonSessionStatus status,
+  }) async {
+    if (state.audio == LessonAudioStatus.playing || state.status != status) {
       return;
     }
     final request = ++_audioRequest;
@@ -152,9 +164,7 @@ final class LessonSessionCubit extends Cubit<LessonSessionState> {
     } catch (_) {
       // Represent failed platform playback in session state so it can be retried.
     }
-    if (isClosed ||
-        request != _audioRequest ||
-        state.status != LessonSessionStatus.running) {
+    if (isClosed || request != _audioRequest || state.status != status) {
       return;
     }
     emit(
@@ -185,13 +195,16 @@ final class LessonSessionCubit extends Cubit<LessonSessionState> {
     _audioRequest++;
     final lesson = _lesson!;
     if (_pending.isEmpty) {
-      final xp = lesson.kind == 'review'
-          ? _attempts
-                .where((attempt) => attempt.correct != null)
-                .map((attempt) => attempt.targetId)
-                .toSet()
-                .length
-          : (_madeMistake ? 10 : 15);
+      final xp = switch (lesson.kind) {
+        'checkpoint' => 20,
+        'review' =>
+          _attempts
+              .where((attempt) => attempt.correct != null)
+              .map((attempt) => attempt.targetId)
+              .toSet()
+              .length,
+        _ => _madeMistake ? 10 : 15,
+      };
       final completion = LessonCompletion(
         lesson,
         xp,
