@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ham_hoc/common/widgets/learning_widgets.dart' show LearningChip;
+import 'package:ham_hoc/core/theme/app_colors.dart';
 import 'package:ham_hoc/features/exercise_renderers/data/datasources/fake_exercise_renderer_datasource.dart';
 import 'package:ham_hoc/features/lesson_engine/data/asset_lesson_repository.dart';
 import 'package:ham_hoc/features/lesson_engine/data/fake_lesson_progress_repository.dart';
@@ -18,18 +20,26 @@ import 'package:ham_hoc/shared/data/datasources/fake_study_word_catalog.dart';
 import 'package:ham_hoc/shared/domain/entities/course.dart';
 
 final class _Audio implements LessonAudioService {
+  final played = <ExerciseAudio>[];
+
   @override
-  Future<bool> play(ExerciseAudio audio, {bool slow = false}) async => true;
+  Future<bool> play(ExerciseAudio audio, {bool slow = false}) async {
+    played.add(audio);
+    return true;
+  }
 }
 
 final repository = AssetLessonRepository(rootBundle);
 
-LessonSessionCubit session([FakeLearningStatisticsDatasource? data]) {
+LessonSessionCubit session([
+  FakeLearningStatisticsDatasource? data,
+  LessonAudioService? audio,
+]) {
   final resources = data ?? FakeLearningStatisticsDatasource();
   final cubit = LessonSessionCubit(
     repository,
     resources,
-    _Audio(),
+    audio ?? _Audio(),
     FakeLessonProgressRepository(resources),
   );
   addTearDown(cubit.close);
@@ -230,19 +240,20 @@ void main() {
     },
   );
 
-  test('NFC, punctuation, Hangul spacing and restrained English typos', () {
+  test('Korean answers accept missing and extra internal whitespace', () {
+    for (final input in ['저는학생이에요！', '저는  학생이에요', '저는\t학생이에요?']) {
+      expect(
+        gradeTextAnswer(input, ['저는 학생이에요.'], language: 'ko'),
+        AnswerVerdict.correct,
+      );
+    }
     expect(
-      gradeTextAnswer('  가 요！ ', ['가 요.'], language: 'ko'),
-      AnswerVerdict.correct,
-    );
-    expect(
-      gradeTextAnswer('가요!', ['가 요.'], language: 'ko'),
+      gradeTextAnswer('저는 선생님이에요.', ['저는 학생이에요.'], language: 'ko'),
       AnswerVerdict.wrong,
     );
-    expect(
-      gradeTextAnswer('가  요!', ['가 요.'], language: 'ko'),
-      AnswerVerdict.wrong,
-    );
+  });
+
+  test('Chinese punctuation and restrained English typos', () {
     expect(
       gradeTextAnswer('你好？！', ['你好'], language: 'zh'),
       AnswerVerdict.correct,
@@ -423,7 +434,7 @@ void main() {
       expect(find.byType(TextFormField), findsOneWidget);
     },
   );
-  test('checkpoint awards 15 XP when perfect and 10 XP after a mistake', () {
+  test('checkpoint awards 20 XP even after a mistake', () {
     const question =
         ChoiceExercise(ExerciseMetadata('q', ExerciseKind.chooseMeaning), [
           ExerciseOption('a', ExerciseDisplay('Đúng')),
@@ -439,14 +450,14 @@ void main() {
     final cubit = session()..start(lesson);
     cubit.submit('a');
     cubit.continueAfterFeedback();
-    expect(cubit.state.completion?.xp, 15);
+    expect(cubit.state.completion?.xp, 20);
 
     cubit.start(lesson);
     cubit.submit('b');
     cubit.continueAfterFeedback();
     cubit.submit('a');
     cubit.continueAfterFeedback();
-    expect(cubit.state.completion?.xp, 10);
+    expect(cubit.state.completion?.xp, 20);
   });
 
   test(
@@ -523,5 +534,134 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Câu kế tiếp'), findsOneWidget);
     expect(cubit.state.response, isNull);
+  });
+  testWidgets(
+    'word and symbol introductions show their optional lexicon notes',
+    (tester) async {
+      final decoder = ExerciseDecoder({
+        'symbols': [
+          {
+            'id': 'symbol',
+            'symbol': 'ㅓ',
+            'sound_hint': {'vi': 'Gần “ơ”.'},
+            'note': {'vi': 'Dễ nhầm với ô.'},
+          },
+        ],
+        'senses': [
+          {
+            'id': 'word',
+            'term': '이',
+            'meaning': {'vi': 'răng'},
+            'note': {'vi': 'Cùng mặt chữ với 이 (hai).'},
+          },
+        ],
+      });
+      final cubit = session();
+      final symbol = decoder.decode({
+        'id': 'e01',
+        'type': 'symbol_intro',
+        'symbol': 'symbol',
+      });
+      final word = decoder.decode({
+        'id': 'e02',
+        'type': 'word_intro',
+        'sense': 'word',
+      });
+      Future<void> show(Exercise exercise) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ExerciseRendererRegistry.render(exercise, cubit.state, cubit),
+          ),
+        ),
+      );
+      await show(symbol);
+      expect(find.text('Gần “ơ”.'), findsOneWidget);
+      expect(find.text('Dễ nhầm với ô.'), findsOneWidget);
+      await show(word);
+      expect(find.text('răng'), findsOneWidget);
+      expect(find.text('Cùng mặt chữ với 이 (hai).'), findsOneWidget);
+    },
+  );
+
+  test(
+    'answer audio plays only on correct fill, arrange, translate and syllable submissions',
+    () async {
+      final audio = _Audio();
+      final cubit = session(null, audio);
+      final cases = [
+        (
+          const LessonAddress(Course.korean, level: 'l1', lesson: 2),
+          ExerciseKind.fillBlank,
+          '저는 학생이에요.',
+        ),
+        (
+          const LessonAddress(Course.korean, level: 'l1', lesson: 2),
+          ExerciseKind.arrangeSentence,
+          '저는 가수예요.',
+        ),
+        (
+          const LessonAddress(Course.korean, level: 'l1', lesson: 2),
+          ExerciseKind.translateChoose,
+          '저는 선생님이에요.',
+        ),
+        (
+          const LessonAddress(Course.korean, level: 'l0', lesson: 2),
+          ExerciseKind.syllableBuild,
+          '이',
+        ),
+      ];
+      for (final (address, kind, expectedText) in cases) {
+        final source = (await repository.load(address))!;
+        final exercise = source.exercises.firstWhere(
+          (entry) => entry.metadata.kind == kind,
+        );
+        cubit.start(
+          Lesson(address, source.unitTitle, source.title, source.kind, [
+            exercise,
+          ]),
+        );
+        audio.played.clear();
+        cubit.submit('wrong');
+        expect(audio.played, isEmpty);
+        cubit.continueAfterFeedback();
+        cubit.submit(correctResponse(exercise));
+        expect(audio.played.single.text, expectedText);
+        expect(audio.played.single.locale, 'ko-KR');
+        cubit.continueAfterFeedback();
+        await Future<void>.value();
+        expect(cubit.state.status, LessonSessionStatus.completed);
+      }
+    },
+  );
+
+  testWidgets('grammar pattern distinguishes subject, object and verb colors', (
+    tester,
+  ) async {
+    final cubit = session();
+    final exercise = ExerciseDecoder({}).decode({
+      'id': 'e01',
+      'type': 'grammar_note',
+      'title': 'Trật tự câu',
+      'pattern': [
+        {'text': '저는', 'role': 'subject'},
+        {'text': '책을', 'role': 'object'},
+        {'text': '읽어요', 'role': 'verb'},
+        {'text': '기타', 'role': 'other'},
+      ],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ExerciseRendererRegistry.render(exercise, cubit.state, cubit),
+        ),
+      ),
+    );
+    Color chipColor(String label) => tester
+        .widget<LearningChip>(find.widgetWithText(LearningChip, label))
+        .backgroundColor;
+    expect(chipColor('저는'), AppColors.english.withAlpha(30));
+    expect(chipColor('책을'), AppColors.korean.withAlpha(30));
+    expect(chipColor('읽어요'), AppColors.indigo.withAlpha(40));
+    expect(chipColor('기타'), AppColors.indigoSoft);
   });
 }

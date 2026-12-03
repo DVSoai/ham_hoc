@@ -295,14 +295,19 @@ class LearningBrand extends StatelessWidget {
 }
 
 class LearningChip extends StatelessWidget {
-  const LearningChip(this.label, {super.key});
+  const LearningChip(
+    this.label, {
+    super.key,
+    this.backgroundColor = AppColors.indigoSoft,
+  });
 
   final String label;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.indigoSoft,
+      color: backgroundColor,
       borderRadius: BorderRadius.circular(AppTheme.largeRadius),
     ),
     child: Padding(

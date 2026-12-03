@@ -91,11 +91,18 @@ class _SessionView extends StatelessWidget {
     BuildContext context,
   ) => BlocConsumer<LessonSessionCubit, LessonSessionState>(
     listenWhen: (before, after) =>
-        before.status != after.status || before.audio != after.audio,
+        before.status != after.status ||
+        (before.audio != after.audio &&
+            after.audio == LessonAudioStatus.failed),
     listener: (context, state) async {
       final cubit = context.read<LessonSessionCubit>();
       if (state.audio == LessonAudioStatus.failed) {
-        AppToast.warning('Không phát được âm thanh. Hãy bấm loa để thử lại.');
+        AppToast.warning(
+          state.status == LessonSessionStatus.feedback
+              ? 'Không phát được âm thanh đáp án.'
+              : 'Không phát được âm thanh. Hãy bấm loa để thử lại.',
+        );
+        return;
       }
       if (state.status == LessonSessionStatus.completed) {
         try {

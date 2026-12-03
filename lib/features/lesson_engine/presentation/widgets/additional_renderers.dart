@@ -99,6 +99,7 @@ class WordIntroRenderer extends StatelessWidget {
       ExerciseDisplayCard(exercise.display, onPlay: onPlay, large: true),
       if (exercise.body?.isNotEmpty ?? false)
         Text(exercise.body!, textAlign: TextAlign.center),
+      if (exercise.note case final note?) LearningCard(child: Text(note)),
       if (exercise.examples.isNotEmpty) const LearningHeading('Câu ví dụ'),
       for (final example in exercise.examples)
         ExerciseDisplayCard(example, onPlay: onPlay),
@@ -124,7 +125,8 @@ class SymbolIntroRenderer extends StatelessWidget {
     onCheck: onContinue,
     children: [
       ExerciseDisplayCard(exercise.display, onPlay: onPlay, large: true),
-      if (exercise.body case final note?) LearningCard(child: Text(note)),
+      if (exercise.body case final hint?) LearningCard(child: Text(hint)),
+      if (exercise.note case final note?) LearningCard(child: Text(note)),
       for (final example in exercise.examples)
         ExerciseDisplayCard(example, onPlay: onPlay),
     ],
@@ -174,7 +176,16 @@ class GrammarNoteRenderer extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final part in exercise.pattern) LearningChip(part.text),
+                  for (final part in exercise.pattern)
+                    LearningChip(
+                      part.text,
+                      backgroundColor: switch (part.role) {
+                        'subject' => AppColors.english.withAlpha(30),
+                        'object' || 'noun' => AppColors.korean.withAlpha(30),
+                        'verb' || 'ending' => AppColors.indigo.withAlpha(40),
+                        _ => AppColors.indigoSoft,
+                      },
+                    ),
                 ],
               ),
             ],

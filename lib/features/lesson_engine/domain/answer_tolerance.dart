@@ -9,9 +9,7 @@ String normalizeAnswer(String value, String language) {
       .toLowerCase()
       .replaceFirst(RegExp(r'[.?!。？！]+$'), '')
       .trim();
-  return language == 'ko'
-      ? normalized
-      : normalized.replaceAll(RegExp(r'\s+'), ' ');
+  return normalized.replaceAll(RegExp(r'\s+'), language == 'ko' ? '' : ' ');
 }
 
 AnswerVerdict gradeTextAnswer(
