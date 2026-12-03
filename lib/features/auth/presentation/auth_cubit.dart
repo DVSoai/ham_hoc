@@ -22,6 +22,7 @@ final class AuthCubit extends Cubit<AuthState> {
   Future<void> Function()? _retry;
   AuthCredentials? _pending;
   Timer? _timer;
+  String? _verifiedResetCode;
 
   GuestProgress get progress => _auth.progress;
 
@@ -50,7 +51,8 @@ final class AuthCubit extends Cubit<AuthState> {
     if (state.status == AuthStatus.loading) return;
     final previous = switch (state.step) {
       AuthStep.otp => _beforeOtp,
-      AuthStep.reset => AuthStep.forgot,
+      AuthStep.reset => AuthStep.resetOtp,
+      AuthStep.resetOtp => AuthStep.forgot,
       AuthStep.forgot => _beforeForgot,
       AuthStep.signup => _entry,
       AuthStep.login
@@ -64,7 +66,8 @@ final class AuthCubit extends Cubit<AuthState> {
       if (previous == AuthStep.link || previous == AuthStep.signup) {
         _intent = AuthIntent.preserveProgress;
       }
-      _navigate(previous);
+      _verifiedResetCode = null;
+      _navigate(previous, keepCountdown: previous == AuthStep.resetOtp);
     }
   }
 
@@ -137,7 +140,9 @@ final class AuthCubit extends Cubit<AuthState> {
       await _auth.forgot(address);
       if (isClosed) return;
       emit(state.copyWith(email: address));
-      _navigate(AuthStep.reset);
+      _verifiedResetCode = null;
+      _navigate(AuthStep.resetOtp);
+      _startCountdown();
     });
   }
 
@@ -147,23 +152,45 @@ final class AuthCubit extends Cubit<AuthState> {
   }, conflict: true);
 
   Future<void> resend() async {
-    if (state.resendSeconds > 0) return;
+    final step = state.step;
+    if (state.resendSeconds > 0 ||
+        (step != AuthStep.otp && step != AuthStep.resetOtp)) {
+      return;
+    }
     await _run(() async {
-      await _auth.resend(state.email);
+      if (step == AuthStep.resetOtp) {
+        _verifiedResetCode = null;
+        await _auth.forgot(state.email);
+      } else {
+        await _auth.resend(state.email);
+      }
       if (isClosed) return;
       emit(state.copyWith(status: AuthStatus.ready));
       _startCountdown();
     });
   }
 
-  Future<void> reset(String code, String password, String confirmation) {
-    if (code.length != 6 || password.length < 8 || password != confirmation) {
+  Future<void> verifyResetCode(String code) async {
+    if (state.step != AuthStep.resetOtp || code.length != 6) return;
+    await _run(() async {
+      await _auth.verifyResetCode(state.email, code);
+      if (isClosed) return;
+      _verifiedResetCode = code;
+      _navigate(AuthStep.reset, keepCountdown: true);
+    });
+  }
+
+  Future<void> reset(String password, String confirmation) {
+    final code = _verifiedResetCode;
+    if (state.step != AuthStep.reset || code == null) return Future.value();
+    if (password.length < 8 || password != confirmation) {
       _invalid();
       return Future.value();
     }
     return _run(() async {
       await _auth.reset(state.email, code, password);
       if (isClosed) return;
+      _verifiedResetCode = null;
       _intent = AuthIntent.existingAccount;
       _navigate(AuthStep.login);
     });
@@ -214,14 +241,14 @@ final class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void _navigate(AuthStep step) {
-    _timer?.cancel();
+  void _navigate(AuthStep step, {bool keepCountdown = false}) {
+    if (!keepCountdown) _timer?.cancel();
     _retry = null;
     emit(
       state.copyWith(
         step: step,
         status: AuthStatus.ready,
-        resendSeconds: 0,
+        resendSeconds: keepCountdown ? state.resendSeconds : 0,
         visible: {},
       ),
     );

@@ -73,7 +73,7 @@ class _AuthViewState extends State<_AuthView> {
         previous.status != current.status || previous.step != current.step,
     listener: (context, state) async {
       if (_lastStep != state.step &&
-          (state.step == AuthStep.otp || state.step == AuthStep.reset)) {
+          (state.step == AuthStep.otp || state.step == AuthStep.resetOtp)) {
         _code.clear();
       }
       _lastStep = state.step;
@@ -144,14 +144,16 @@ class _AuthViewState extends State<_AuthView> {
                       textAlign: TextAlign.center,
                       style: _title(context),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      step == AuthStep.otp
-                          ? 'Mã đã gửi tới ${state.email}, hết hạn sau 10 phút.'
-                          : step.caption,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
+                    if (step != AuthStep.reset) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        step == AuthStep.otp
+                            ? 'Mã đã gửi tới ${state.email}, hết hạn sau 10 phút.'
+                            : step.caption,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     if (state.status == AuthStatus.loading)
                       const ContentSkeleton(
@@ -241,10 +243,16 @@ class _AuthViewState extends State<_AuthView> {
           ),
         ];
       case AuthStep.otp:
+      case AuthStep.resetOtp:
         return [
           otp,
           ?error,
-          _codeAction('Xác nhận', () => cubit.verify(_code.text)),
+          _codeAction(
+            'Xác nhận',
+            () => step == AuthStep.resetOtp
+                ? cubit.verifyResetCode(_code.text)
+                : cubit.verify(_code.text),
+          ),
           Center(
             child: TextButton(
               onPressed: state.resendSeconds == 0 ? cubit.resend : null,
@@ -258,8 +266,6 @@ class _AuthViewState extends State<_AuthView> {
         ];
       case AuthStep.reset:
         return [
-          const Text('Mã xác nhận (6 số)'),
-          otp,
           password(AuthPasswordField.newPassword, _newPassword, 'Mật khẩu mới'),
           password(
             AuthPasswordField.confirmation,
@@ -267,10 +273,9 @@ class _AuthViewState extends State<_AuthView> {
             'Nhập lại mật khẩu mới',
           ),
           ?error,
-          _codeAction(
+          _primary(
             'Đổi mật khẩu',
-            () =>
-                cubit.reset(_code.text, _newPassword.text, _confirmation.text),
+            () => cubit.reset(_newPassword.text, _confirmation.text),
           ),
         ];
       case AuthStep.login:
@@ -358,6 +363,7 @@ extension on AuthStep {
     AuthStep.link || AuthStep.signup => 'auth_link',
     AuthStep.forgot => 'auth_forgot',
     AuthStep.reset => 'auth_reset',
+    AuthStep.resetOtp => 'auth_reset_otp',
     AuthStep.otp => 'auth_otp',
     AuthStep.prompt => 'auth_prompt',
   };
@@ -368,7 +374,7 @@ extension on AuthStep {
     AuthStep.signup => 'Tạo tài khoản',
     AuthStep.forgot => 'Quên mật khẩu',
     AuthStep.reset => 'Đặt lại mật khẩu',
-    AuthStep.otp => 'Nhập mã xác nhận',
+    AuthStep.otp || AuthStep.resetOtp => 'Nhập mã xác nhận',
     AuthStep.prompt => 'Tạo tài khoản để lưu tiến độ',
   };
 
@@ -377,11 +383,10 @@ extension on AuthStep {
     AuthStep.link || AuthStep.signup =>
       'Liên kết email hoặc Google để giữ tiến độ và học trên nhiều máy.',
     AuthStep.forgot => 'Nhập email của bạn để nhận mã đặt lại mật khẩu.',
-    AuthStep.reset =>
-      'Nhập mã xác nhận và tạo mật khẩu mới cho tài khoản của bạn.',
+    AuthStep.resetOtp => 'Mã đã gửi tới email của bạn, hết hạn sau 10 phút.',
     AuthStep.prompt =>
       'Tiến độ được lưu vào tài khoản và vẫn giữ nguyên khi đổi máy.',
-    AuthStep.otp => '',
+    AuthStep.otp || AuthStep.reset => '',
   };
 }
 

@@ -114,12 +114,22 @@ final class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> resetPassword(String email, String code, String password) async {
+  Future<void> verifyResetCode(String email, String code) async {
     await _wait();
+    _validateResetCode(email, code);
+  }
+
+  void _validateResetCode(String email, String code) {
     _checkCode(code);
     if (_data.pendingReset != email || !_data.accounts.containsKey(email)) {
       throw const AuthException(AuthFailure.invalidCode);
     }
+  }
+
+  @override
+  Future<void> resetPassword(String email, String code, String password) async {
+    await _wait();
+    _validateResetCode(email, code);
     _data.accounts[email] = password;
     _data.pendingReset = null;
     _data.codeExpires = null;

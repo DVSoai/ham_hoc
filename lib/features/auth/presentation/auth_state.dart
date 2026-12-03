@@ -1,6 +1,6 @@
 import '../domain/auth_repository.dart';
 
-enum AuthStep { login, link, signup, otp, forgot, reset, prompt }
+enum AuthStep { login, link, signup, otp, forgot, resetOtp, reset, prompt }
 
 enum AuthStatus { ready, loading, failed, conflict, completed, dismissed }
 

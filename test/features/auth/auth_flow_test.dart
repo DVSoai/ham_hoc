@@ -116,15 +116,61 @@ void main() {
     addTearDown(cubit.close);
     cubit.forgotPassword();
     await cubit.requestReset(FakeAuthDatasource.sampleEmail);
+    expect(cubit.state.step, AuthStep.resetOtp);
+    expect(cubit.state.resendSeconds, 45);
+    await cubit.reset('newPassword123', 'newPassword123');
+    await cubit.verifyResetCode('000000');
+    expect(cubit.state.failure, AuthFailure.invalidCode);
+    expect(cubit.state.step, AuthStep.resetOtp);
+    await cubit.verifyResetCode(FakeAuthDatasource.sampleCode);
     expect(cubit.state.step, AuthStep.reset);
-    await cubit.reset(
-      FakeAuthDatasource.sampleCode,
-      'newPassword123',
-      'newPassword123',
-    );
+    cubit.back();
+    expect(cubit.state.step, AuthStep.resetOtp);
+    await cubit.verifyResetCode(FakeAuthDatasource.sampleCode);
+    await cubit.reset('newPassword123', 'different123');
+    expect(cubit.state.failure, AuthFailure.invalidInput);
+    await cubit.reset('newPassword123', 'newPassword123');
     expect(cubit.state.step, AuthStep.login);
     await cubit.submitEmail(FakeAuthDatasource.sampleEmail, 'newPassword123');
     expect(cubit.state.status, AuthStatus.completed);
+  });
+
+  testWidgets('reset OTP has resend and opens a separate password-only form', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 932);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    sl.registerSingleton(ManageAuth(repository()));
+    addTearDown(() => sl.unregister<ManageAuth>());
+    await tester.pumpWidget(
+      const MaterialApp(home: AuthFlowPage(initial: AuthStep.forgot)),
+    );
+    await tester.enterText(
+      find.byType(TextField),
+      FakeAuthDatasource.sampleEmail,
+    );
+    await tester.tap(find.text('Gửi mã'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập mã xác nhận'), findsOneWidget);
+    expect(find.text('Mật khẩu mới'), findsNothing);
+    expect(find.textContaining('Gửi lại sau 45 giây'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 45));
+    await tester.tap(find.text('Chưa nhận được mã? Gửi lại'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gửi lại sau 45 giây'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextField),
+      FakeAuthDatasource.sampleCode,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Xác nhận'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đặt lại mật khẩu'), findsOneWidget);
+    expect(find.text('Nhập mã xác nhận'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.byTooltip('Hiện mật khẩu'), findsNWidgets(2));
   });
 
   test(
