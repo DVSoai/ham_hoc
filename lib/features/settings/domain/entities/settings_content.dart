@@ -1,5 +1,8 @@
 enum SettingsItemId {
   account,
+  changePhone,
+  signOut,
+  deleteData,
   notifications,
   sound,
   offline,
