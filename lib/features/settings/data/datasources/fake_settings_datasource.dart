@@ -38,6 +38,21 @@ class FakeSettingsDatasource
               subtitle: 'Câu hỏi thường gặp, liên hệ',
             ),
             SettingsItem(
+              id: SettingsItemId.changePhone,
+              label: 'Đổi điện thoại?',
+              subtitle: 'Giữ tiến độ khi chuyển sang máy mới',
+            ),
+            SettingsItem(
+              id: SettingsItemId.signOut,
+              label: 'Đăng xuất',
+              subtitle: 'Thoát khỏi phiên hiện tại',
+            ),
+            SettingsItem(
+              id: SettingsItemId.deleteData,
+              label: 'Xóa dữ liệu',
+              subtitle: 'Xóa dữ liệu tài khoản mẫu',
+            ),
+            SettingsItem(
               id: SettingsItemId.about,
               label: 'Về ứng dụng',
               subtitle: 'Phiên bản 1.0.0',

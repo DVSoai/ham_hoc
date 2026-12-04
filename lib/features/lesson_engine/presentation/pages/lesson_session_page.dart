@@ -1,4 +1,8 @@
 import 'package:auto_route/auto_route.dart';
+import '../../../auth/domain/manage_auth.dart';
+import '../../../auth/presentation/auth_flow_page.dart';
+import '../../../auth/presentation/auth_state.dart';
+import '../../../auth/presentation/first_lesson_prompt_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -65,7 +69,7 @@ class LessonSessionPage extends StatelessWidget {
       }
     }
 
-    return BlocProvider(
+    final session = BlocProvider(
       create: (_) {
         final cubit = LessonSessionCubit(
           sl<LessonRepository>(),
@@ -77,6 +81,11 @@ class LessonSessionPage extends StatelessWidget {
         return cubit;
       },
       child: _SessionView(address: address, load: load),
+    );
+    if (!sl.isRegistered<ManageAuth>()) return session;
+    return BlocProvider(
+      create: (_) => FirstLessonPromptCubit(sl<ManageAuth>()),
+      child: session,
     );
   }
 }
@@ -105,6 +114,16 @@ class _SessionView extends StatelessWidget {
         return;
       }
       if (state.status == LessonSessionStatus.completed) {
+        final completion = state.completion!;
+        final prompt = context.read<FirstLessonPromptCubit?>();
+        if (_countsForAuth(completion) && prompt != null) {
+          try {
+            await prompt.record(_authLessonId(completion), completion.xp);
+          } catch (_) {
+            AppToast.warning('Chưa lưu được tiến độ tài khoản mẫu.');
+          }
+        }
+        if (!context.mounted) return;
         try {
           await context.read<ActiveCourseCubit>().refreshStatistics();
         } catch (_) {
@@ -328,10 +347,44 @@ class _SessionView extends StatelessWidget {
         return _LessonResult(
           completion: state.completion!,
           onReplay: () => load(cubit),
-          onContinue: exit,
+          onContinue: () async {
+            final completion = state.completion!;
+            final prompt = context.read<FirstLessonPromptCubit?>();
+            if (prompt?.state == FirstLessonPromptState.loading) return;
+            if (_countsForAuth(completion) && prompt != null) {
+              try {
+                final reward = await prompt.claim(
+                  _authLessonId(completion),
+                  completion.xp,
+                );
+                if (reward != null && context.mounted) {
+                  await AuthFlowPage.open(
+                    context,
+                    AuthStep.prompt,
+                    reward: reward,
+                  );
+                }
+              } catch (_) {
+                AppToast.warning('Chưa mở được lời nhắc tài khoản mẫu.');
+              }
+            }
+            if (context.mounted &&
+                (ModalRoute.of(context)?.isCurrent ?? true)) {
+              exit();
+            }
+          },
         );
     }
   }
+}
+
+bool _countsForAuth(LessonCompletion completion) =>
+    completion.lesson.kind != 'review' &&
+    completion.lesson.kind != 'checkpoint';
+
+String _authLessonId(LessonCompletion completion) {
+  final address = completion.lesson.address;
+  return '${address.course.code}/${address.level}/${address.unit}/${address.lesson}';
 }
 
 class _LessonResult extends StatelessWidget {

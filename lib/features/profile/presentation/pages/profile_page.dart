@@ -21,29 +21,34 @@ import '../../../../shared/presentation/bloc/learning_preview_cubit.dart';
 import '../../../../shared/presentation/bloc/learning_preview_state.dart';
 
 class _ProfileStat extends StatelessWidget {
-  const _ProfileStat(this.label, this.icon, this.color, {this.subtitle});
+  const _ProfileStat(this.value, this.art, this.label);
 
+  final String value;
+  final String art;
   final String label;
-  final IconData icon;
-  final Color color;
-  final String? subtitle;
 
   @override
-  Widget build(BuildContext context) => Flexible(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: 4,
       children: [
-        LearningArt(_profileArt(icon), width: 38, height: 38),
-        const SizedBox(height: 4),
+        LearningArt(art, width: 38, height: 38),
         Text(
-          label,
+          value,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: color,
+          style: const TextStyle(
+            color: AppColors.indigoDark,
             fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
         ),
-        if (subtitle case final text?) Text(text, textAlign: TextAlign.center),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
       ],
     ),
   );
@@ -137,9 +142,6 @@ class _ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statistics = context.select(
-      (ActiveCourseCubit cubit) => cubit.preferences.statistics,
-    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
@@ -169,24 +171,7 @@ class _ProfileBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        LearningCard(
-          child: Row(
-            children: [
-              _ProfileStat(
-                '${statistics.accountXp} XP',
-                LucideIcons.zap,
-                AppColors.xp,
-              ),
-              _ProfileStat(
-                '${statistics.streakDays} ngày',
-                LucideIcons.flame,
-                AppColors.streak,
-                subtitle: 'Streak học',
-              ),
-              const _CourseWords(),
-            ],
-          ),
-        ),
+        const _ProfileStats(),
         const SizedBox(height: 12),
         const _CourseStatistics(),
         const SizedBox(height: 12),
@@ -198,15 +183,17 @@ class _ProfileBody extends StatelessWidget {
   }
 }
 
-class _CourseWords extends StatelessWidget {
-  const _CourseWords();
+class _ProfileStats extends StatelessWidget {
+  const _ProfileStats();
 
   @override
   Widget build(BuildContext context) {
+    final statistics = context.select(
+      (ActiveCourseCubit cubit) => cubit.preferences.statistics,
+    );
     final available = context.select(
       (LearningPreviewCubit<ProfileContent> cubit) => cubit.state.isSuccess,
     );
-    if (!available) return const SizedBox.shrink();
     final learnedWords = context.select(
       (ActiveCourseCubit cubit) => cubit
           .preferences
@@ -215,7 +202,35 @@ class _CourseWords extends StatelessWidget {
           .enrollment
           .learnedWords,
     );
-    return _ProfileStat('$learnedWords từ', LucideIcons.book, AppColors.indigo);
+    return LearningCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _ProfileStat(
+              '${statistics.accountXp} XP',
+              'star',
+              'Tổng XP',
+            ),
+          ),
+          Expanded(
+            child: _ProfileStat(
+              '${statistics.streakDays} ngày',
+              'streak',
+              'Streak học',
+            ),
+          ),
+          if (available)
+            Expanded(
+              child: _ProfileStat(
+                '$learnedWords từ',
+                'book_open',
+                'Số từ đã học',
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -247,18 +262,10 @@ class _CourseStatistics extends StatelessWidget {
                 spacing: 12,
                 children: [
                   Expanded(
-                    child: _Badge(
-                      icon: LucideIcons.flame,
-                      color: AppColors.streak,
-                      title: data.streakBadge,
-                    ),
+                    child: _Badge(art: 'badge_streak', title: data.streakBadge),
                   ),
                   Expanded(
-                    child: _Badge(
-                      icon: LucideIcons.award,
-                      color: AppColors.indigo,
-                      title: data.unitBadge,
-                    ),
+                    child: _Badge(art: 'badge_unit', title: data.unitBadge),
                   ),
                 ],
               ),
@@ -274,28 +281,33 @@ class _CourseStatistics extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({required this.icon, required this.color, required this.title});
-  final IconData icon;
-  final Color color;
+  const _Badge({required this.art, required this.title});
+  final String art;
   final String title;
 
   @override
   Widget build(BuildContext context) => LearningCard(
+    tint: AppColors.indigoSoft,
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
-        LearningArt(
-          icon == LucideIcons.flame ? 'badge_streak' : 'badge_unit',
-          height: 70,
+        SizedBox(
+          height: 96,
+          child: LearningArt(
+            art,
+            placeholder: const TickerMode(
+              enabled: false,
+              child: ContentSkeleton(blocks: [SkeletonBlock.row]),
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(title, textAlign: TextAlign.center),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ],
     ),
   );
 }
-
-String _profileArt(IconData icon) => icon == LucideIcons.zap
-    ? 'star'
-    : icon == LucideIcons.flame
-    ? 'streak'
-    : 'book_open';
