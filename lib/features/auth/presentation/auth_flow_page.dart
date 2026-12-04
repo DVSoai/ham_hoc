@@ -134,9 +134,21 @@ class _AuthViewState extends State<_AuthView> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 15, 20, 24),
                   children: [
-                    LearningArt(
-                      step.illustration,
+                    SizedBox(
                       height: step == AuthStep.prompt ? 205 : 176,
+                      width: double.infinity,
+                      child: LearningArt(
+                        step.illustration,
+                        key: ValueKey(step.illustration),
+                        placeholder: const Center(
+                          child: TickerMode(
+                            enabled: false,
+                            child: ContentSkeleton(
+                              blocks: [SkeletonBlock.card],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 13),
                     Text(

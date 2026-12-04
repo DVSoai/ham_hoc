@@ -11,6 +11,7 @@ class LearningArt extends StatelessWidget {
     this.height,
     this.fit = BoxFit.contain,
     this.alignment = Alignment.center,
+    this.placeholder,
   });
 
   final String name;
@@ -18,6 +19,7 @@ class LearningArt extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final Alignment alignment;
+  final Widget? placeholder;
 
   @override
   Widget build(BuildContext context) => Image.asset(
@@ -27,6 +29,10 @@ class LearningArt extends StatelessWidget {
     fit: fit,
     alignment: alignment,
     excludeFromSemantics: true,
+    frameBuilder: placeholder == null
+        ? null
+        : (_, child, frame, synchronous) =>
+              synchronous || frame != null ? child : placeholder!,
     errorBuilder: (context, error, stack) =>
         _missingAsset(context, name, error, stack),
   );

@@ -555,6 +555,58 @@ void main() {
     });
   }
 
+  testWidgets(
+    'Profile centers three equal columns and renders both badge assets at 430 px',
+    (tester) async {
+      await pumpApp(tester);
+      await tester.binding.setSurfaceSize(const Size(430, 932));
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Hồ sơ'));
+      await tester.pumpAndSettle();
+
+      final values = ['120 XP', '3 ngày', '12 từ'];
+      final labels = ['Tổng XP', 'Streak học', 'Số từ đã học'];
+      final centers = <double>[];
+      for (var index = 0; index < values.length; index++) {
+        final value = tester.getRect(find.text(values[index]));
+        final label = tester.getRect(find.text(labels[index]));
+        expect(label.center.dx, closeTo(value.center.dx, 0.5));
+        expect(label.top, greaterThan(value.top));
+        centers.add(value.center.dx);
+      }
+      final width = centers[1] - centers[0];
+      expect(centers[2] - centers[1], closeTo(width, 0.5));
+      for (var index = 0; index < values.length; index++) {
+        for (final text in [values[index], labels[index]]) {
+          final bounds = tester.getRect(find.text(text));
+          expect(bounds.left, greaterThanOrEqualTo(centers[index] - width / 2));
+          expect(bounds.right, lessThanOrEqualTo(centers[index] + width / 2));
+        }
+      }
+      for (final asset in ['badge_streak', 'badge_unit']) {
+        final path = 'assets/images/design/$asset.webp';
+        final badge = find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName == path,
+        );
+        expect(badge, findsOneWidget);
+        expect(tester.getSize(badge).height, 96);
+        await tester.runAsync(() async {
+          final data = await rootBundle.load(path);
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
+          final frame = await codec.getNextFrame();
+          expect(frame.image.width, greaterThan(100));
+          frame.image.dispose();
+          codec.dispose();
+        });
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('unavailable Profile keeps account and course settings usable', (
     tester,
   ) async {

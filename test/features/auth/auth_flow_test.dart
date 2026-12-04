@@ -135,6 +135,49 @@ void main() {
     expect(cubit.state.status, AuthStatus.completed);
   });
 
+  testWidgets('auth screens paint the matching bundled illustration', (
+    tester,
+  ) async {
+    sl.registerSingleton(ManageAuth(repository()));
+    addTearDown(() => sl.unregister<ManageAuth>());
+    await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+    final context = tester.element(find.byType(Scaffold));
+    const designs = {
+      AuthStep.login: 'auth_login',
+      AuthStep.otp: 'auth_otp',
+      AuthStep.forgot: 'auth_forgot',
+      AuthStep.prompt: 'auth_prompt',
+      AuthStep.resetOtp: 'auth_reset_otp',
+      AuthStep.reset: 'auth_reset',
+    };
+    for (final design in designs.entries) {
+      final path = 'assets/images/design/${design.value}.webp';
+      await tester.runAsync(() async {
+        await precacheImage(
+          AssetImage(path),
+          context,
+          onError: (error, _) => throw error,
+        );
+      });
+    }
+    for (final design in designs.entries) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AuthFlowPage(key: ValueKey(design.key), initial: design.key),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final art = find.byKey(ValueKey(design.value));
+      final pixels = find.descendant(of: art, matching: find.byType(RawImage));
+      expect(
+        tester.widget<RawImage>(pixels).image,
+        isNotNull,
+        reason: design.value,
+      );
+      expect(tester.getSize(art).height, greaterThanOrEqualTo(176));
+    }
+  });
+
   testWidgets('reset OTP has resend and opens a separate password-only form', (
     tester,
   ) async {
